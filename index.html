@@ -3581,6 +3581,18 @@
     .cl-item ul { margin: 0 0 12px 22px; padding: 0; color: var(--text-secondary); font-size: 13.5px; line-height: 1.55; }
     .cl-item li { margin: 3px 0; }
     .cl-empty { padding: 14px 2px; color: var(--text-tertiary); font-size: 13px; }
+
+    /* ==========================================================================
+       Hairline icons: thin, round-capped strokes. Small icons get a heavier
+       stroke so they stay legible (effective width stays about 1.1 to 1.5px).
+       ========================================================================== */
+    :root { --icon-stroke: 1.5; }
+    svg[stroke="currentColor"], .ico-svg { stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
+    svg[width="12"], svg[width="13"], svg[width="14"] { stroke-width: 2; }
+    svg[width="15"], svg[width="16"], svg[width="17"], svg[width="18"], svg[width="19"] { stroke-width: 1.7; }
+    .mobile-tabbar .mobile-tab svg { stroke-width: 1.6; }
+    .mobile-tabbar .mobile-tab.active svg { stroke-width: 1.9; }
+    .mobile-fab svg { stroke-width: 2; }
   </style>
 </head>
 <body class="signed-out">
@@ -3919,7 +3931,7 @@
               <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">Add Lumen to your iPhone Home Screen (Safari → Share → Add to Home Screen) to keep your search right at your fingertips.</div>
               <div class="app-version-row">
                 <span id="app-version" style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);"></span>
-                <button type="button" class="btn btn-sm" id="update-app-btn">Update app</button>
+                <button type="button" class="btn btn-sm" id="update-app-btn"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg><span class="btn-label">Update app</span></button>
               </div>
             </div>
           </div>
@@ -3939,15 +3951,15 @@
         </div>
         <div class="sync-grid">
           <div class="sync-card glass" id="version-card" style="grid-column: 1 / -1;">
-            <span class="sync-tag" style="background: var(--accent-soft); color: var(--accent-text);">Version &amp; updates</span>
+            <span class="sync-tag" style="background: var(--accent-soft); color: var(--accent-text); display:inline-flex; align-items:center; gap:6px;"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><polyline points="12 7 12 12 15 14"></polyline></svg>Version &amp; updates</span>
             <div class="vc-head">
               <div class="vc-info">
                 <div class="vc-version" id="vc-version"></div>
                 <div class="vc-status" id="vc-status">Checking for updates…</div>
               </div>
               <div class="vc-actions">
-                <button type="button" class="btn btn-sm" id="vc-check">Check for updates</button>
-                <button type="button" class="btn btn-sm btn-primary" id="vc-update" hidden>Update now</button>
+                <button type="button" class="btn btn-sm" id="vc-check"><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg><span class="btn-label">Check for updates</span></button>
+                <button type="button" class="btn btn-sm btn-primary" id="vc-update" hidden><svg class="ico-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg><span class="btn-label">Update now</span></button>
               </div>
             </div>
             <div class="changelog" id="changelog-list" aria-label="Changelog"></div>
@@ -4536,6 +4548,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     const UI_ICONS = {
+      refresh: '<polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',
+      download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>',
+      history: '<path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><polyline points="12 7 12 12 15 14"></polyline>',
       sun: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
       moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>',
       sunrise: '<path d="M17 18a5 5 0 0 0-10 0"></path><line x1="12" y1="2" x2="12" y2="9"></line><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"></line><line x1="1" y1="18" x2="3" y2="18"></line><line x1="21" y1="18" x2="23" y2="18"></line><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"></line><line x1="23" y1="22" x2="1" y2="22"></line><polyline points="8 6 12 2 16 6"></polyline>',
@@ -9466,7 +9481,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v20';
+    const APP_VERSION = 'v21';
     const APP_VERSION_DATE = '2026-12-01';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
@@ -9486,7 +9501,7 @@ create policy "Users manage own Lumen data"
     async function updateApp(opts = {}) {
       const btn = document.getElementById('update-app-btn');
       const reload = opts.reload || (() => location.replace(location.pathname + '?u=' + Date.now()));
-      const setBtn = (t, dis) => { if (btn) { btn.textContent = t; btn.disabled = Boolean(dis); } };
+      const setBtn = (t, dis) => { if (btn) { const l = btn.querySelector('.btn-label'); if (l) l.textContent = t; else btn.textContent = t; btn.disabled = Boolean(dis); } };
       setBtn('Checking…', true);
       let latest = '';
       try {

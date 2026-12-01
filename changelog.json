@@ -1,6 +1,16 @@
 {
-  "latest": "v20",
+  "latest": "v21",
   "releases": [
+    {
+      "version": "v21",
+      "date": "2026-12-01",
+      "title": "Hairline icons",
+      "highlights": [
+        "Thinner, lighter icon strokes throughout the app",
+        "Small icons keep a slightly heavier stroke so they stay readable",
+        "New refresh and history icons on the update controls in Settings"
+      ]
+    },
     {
       "version": "v20",
       "date": "2026-12-01",
