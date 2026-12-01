@@ -3709,6 +3709,115 @@
     /* Toasts: size to their text instead of the half-screen left of centre */
     .toast { width: max-content; max-width: calc(100vw - 32px); }
     .toast.has-action { border-radius: 22px; }
+
+    /* ==========================================================================
+       People as a CRM: table, quick actions and a slide-in contact panel
+       ========================================================================== */
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .people-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .people-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .people-chips .pill.is-alert:not(.active) { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--glass-border-subtle)); }
+    .people-tools { display: flex; gap: 8px; }
+
+    .crm-table-wrap { border-radius: var(--radius-xl); }
+    .crm-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 14px; }
+    .crm-table thead th {
+      position: sticky; top: 76px; z-index: 5; padding: 0; text-align: left;
+      background: var(--glass-bg-subtle); border-bottom: 1px solid var(--glass-border-subtle);
+    }
+    .crm-table thead th:first-child { border-top-left-radius: var(--radius-xl); }
+    .crm-table thead th:last-child { border-top-right-radius: var(--radius-xl); }
+    .crm-table thead th button {
+      width: 100%; display: flex; align-items: center; gap: 4px; padding: 12px 14px; background: none; border: 0; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary);
+    }
+    .crm-table thead th button:hover, .crm-table thead th[aria-sort="ascending"] button, .crm-table thead th[aria-sort="descending"] button { color: var(--text-primary); }
+    .crm-table td { padding: 10px 14px; border-bottom: 1px solid var(--divider); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .crm-table tbody tr:last-child td { border-bottom: 0; }
+    .crm-table tbody tr:last-child td:first-child { border-bottom-left-radius: var(--radius-xl); }
+    .crm-table tbody tr:last-child td:last-child { border-bottom-right-radius: var(--radius-xl); }
+    .crm-row { cursor: pointer; }
+    .crm-row:hover td { background: var(--glass-bg-subtle); }
+    .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
+    .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+    .col-name { width: 19%; } .col-company { width: 11%; } .col-role { width: 13%; } .col-rel { width: 12%; }
+    .col-last { width: 11%; } .col-next { width: 15%; } .col-jobs { width: 5%; } .col-acts { width: 14%; }
+    .crm-table td.col-rel, .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
+    .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
+    .crm-table td { padding: 10px 10px; }
+    .crm-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .crm-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; }
+    .crm-sub { font-size: 12.5px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; }
+    .col-last { color: var(--text-secondary); font-size: 13px; }
+    .col-last.is-stale, .crm-last.is-stale { color: var(--amber); font-weight: 600; }
+    .crm-dash { color: var(--text-tertiary); }
+
+    .rel-wrap { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 3px 22px 3px 9px; border-radius: 999px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); }
+    .rel-wrap::after { content: "›"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 14px; line-height: 1; color: var(--text-tertiary); pointer-events: none; }
+    .rel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rel); flex-shrink: 0; }
+    .rel-select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer; padding: 2px 0; max-width: 100%; }
+    .rel-select:focus-visible { outline: 2px solid var(--accent); border-radius: 6px; }
+
+    .crm-next {
+      display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--text-secondary); font: inherit; font-size: 12.5px; font-weight: 650;
+    }
+    .crm-next span { overflow: hidden; text-overflow: ellipsis; }
+    .crm-next:hover { border-color: var(--accent); color: var(--accent-text); }
+    .crm-next.tone-overdue { background: var(--red-soft); color: var(--red); border-color: transparent; }
+    .crm-next.tone-today { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+    .crm-next.none { background: transparent; border-style: dashed; color: var(--text-tertiary); }
+
+    .crm-acts { display: flex; gap: 4px; justify-content: flex-end; }
+    .crm-act {
+      width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; text-decoration: none; padding: 0;
+      border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--text-secondary);
+    }
+    .crm-act:hover { color: var(--accent-text); border-color: var(--accent); }
+    .crm-act.is-empty { opacity: 0.45; }
+    .crm-count { margin-top: 10px; font-size: 12.5px; color: var(--text-tertiary); }
+    .crm-cards { display: none; }
+
+    @media (max-width: 1180px) { .col-jobs, .col-rel { display: none; } }
+    @media (max-width: 980px) {
+      .crm-table-wrap { display: none; }
+      .crm-cards { display: flex; flex-direction: column; gap: 10px; }
+      .crm-card { padding: 12px; border-radius: var(--radius-lg); background: var(--glass-bg); border: 1px solid var(--glass-border-subtle); display: flex; flex-direction: column; gap: 10px; }
+      .crm-card.selected { border-color: color-mix(in srgb, var(--accent) 35%, var(--glass-border-subtle)); }
+      .crm-card-top { display: flex; align-items: center; gap: 10px; }
+      .crm-card-id { flex: 1; }
+      .crm-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+      .crm-last { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-secondary); }
+      .crm-card .crm-acts { justify-content: flex-start; }
+      .crm-act { width: 44px; height: 44px; }
+      .people-tools { display: none; }
+    }
+
+    /* Slide-in contact panel */
+    .person-backdrop { position: fixed; inset: 0; z-index: 89; background: rgba(15, 15, 20, 0.38); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .person-backdrop.open { opacity: 1; pointer-events: auto; }
+    #person-detail.person-drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; z-index: 90; width: min(600px, 100vw); max-height: none; overflow-y: auto; overscroll-behavior: contain;
+      border-radius: 22px 0 0 22px; padding: 24px 28px 48px; transform: translateX(104%); visibility: hidden;
+      transition: transform .3s var(--ease-spring), visibility 0s .3s; box-shadow: -18px 0 50px -14px rgba(0, 0, 0, 0.35);
+    }
+    #person-detail.person-drawer.open { transform: none; visibility: visible; transition: transform .3s var(--ease-spring), visibility 0s; }
+    #person-detail .mobile-back-btn { display: inline-flex; }
+    body.drawer-open { overflow: hidden; }
+    @media (max-width: 980px) {
+      #person-detail.person-drawer { width: 100vw; border-radius: 0; padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(48px + env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (prefers-reduced-motion: reduce) { #person-detail.person-drawer, .person-backdrop { transition: none; } }
+
+    /* People polish: opaque side panel, tidy info tiles, scrollable chips on phones */
+    #person-detail.person-drawer { background: var(--bg-solid); }
+    #person-detail .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 980px) {
+      .people-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; width: 100%; }
+      .people-chips::-webkit-scrollbar { display: none; }
+      .people-chips .pill { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -3945,12 +4054,8 @@
 
       <!-- VIEW 2: PEOPLE -->
       <section class="view" id="view-people" aria-label="People CRM">
-        <div class="visual-hero glass" id="people-visual-hero"></div>
-        <div class="filter-bar" id="people-filters"></div>
-        <div class="split-pane" id="people-split">
-          <div class="list-panel glass" id="people-list"></div>
-          <div class="detail-panel glass" id="person-detail"></div>
-        </div>
+        <div class="people-bar" id="people-toolbar"></div>
+        <div id="people-table"></div>
       </section>
 
       <!-- VIEW: TASKS -->
@@ -4279,6 +4384,10 @@
   <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal glass-elevated" id="modal-content"></div>
   </div>
+
+  <!-- Contact panel (slides in from the right) -->
+  <div class="person-backdrop" id="person-backdrop"></div>
+  <aside class="detail-panel glass person-drawer" id="person-detail" aria-label="Contact details"></aside>
 
   <!-- Update available banner -->
   <div class="update-banner" id="update-banner" role="status" aria-live="polite" hidden>
@@ -4788,6 +4897,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     function switchView(viewName) {
+      closePersonDrawer();
       if (viewName === 'home' && ui.view !== 'home') ui._heroPlayed = false;
       ui.view = viewName;
       ui.mobileDetailOpen = false;
@@ -6296,120 +6406,225 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ==========================================================================
        VIEW 2: PEOPLE CRM
        ========================================================================== */
+    /* ==========================================================================
+       PEOPLE: CRM table. Sortable columns, relationship, last contact, next
+       follow-up (from Tasks), quick actions, and a slide-in contact panel.
+       ========================================================================== */
+    const REL_OPTIONS = ['Cold', 'Warm', 'Active'];
+    const REL_RANK = { Active: 3, Warm: 2, Cold: 1 };
+    const ROLE_SHORT = { 'Peer / Coffee Chat': 'Coffee chat', 'Hiring Manager': 'Hiring mgr' };
+    const roleShort = (r) => ROLE_SHORT[r] || r;
+    const relColor = (w) => (w === 'Active' ? 'var(--green)' : w === 'Cold' ? 'var(--slate)' : 'var(--amber)');
+    ui.peopleSort = ui.peopleSort || { key: 'name', dir: 1 };
+
+    function lastContactInfo(iso) {
+      if (!iso) return { label: '—', days: null, stale: false };
+      const days = daysBetween(localToday(), String(iso).slice(0, 10));
+      if (isNaN(days)) return { label: '—', days: null, stale: false };
+      let label;
+      if (days <= 0) label = 'Today';
+      else if (days === 1) label = 'Yesterday';
+      else if (days < 30) label = `${days} days ago`;
+      else if (days < 60) label = '1 month ago';
+      else label = `${Math.floor(days / 30)} months ago`;
+      return { label, days, stale: days >= 30 };
+    }
+
+    function personNeedsAttention(p) {
+      const nt = nextPersonTask(p.id);
+      return !nt || Boolean(nt.due && nt.due < localToday());
+    }
+
+    function personSortValue(p, key) {
+      const jobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id)).length;
+      if (key === 'name') return (p.name || '').toLowerCase();
+      if (key === 'company') return (p.company || '').toLowerCase() || '￿';
+      if (key === 'role') return PEOPLE_ROLES.indexOf(p.roleType);
+      if (key === 'rel') return REL_RANK[p.warmth || 'Warm'] || 0;
+      if (key === 'last') return p.lastContact ? String(p.lastContact).slice(0, 10) : '';
+      if (key === 'next') { const nt = nextPersonTask(p.id); return nt ? (nt.due || '9998') : '9999'; }
+      if (key === 'jobs') return jobs;
+      return '';
+    }
+
+    function personRowHTML(p) {
+      const [bg, fg] = tintFor(p.name);
+      const jobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id));
+      const lc = lastContactInfo(p.lastContact);
+      const nt = nextPersonTask(p.id);
+      const d = nt ? taskDue(nt) : null;
+      const sel = p.id === ui.selectedPersonId && ui.mobileDetailOpen ? 'selected' : '';
+      const relSel = `<span class="rel-wrap" style="--rel:${relColor(p.warmth || 'Warm')}"><span class="rel-dot"></span><select class="rel-select" data-rel="${p.id}" aria-label="Relationship with ${esc(p.name)}">${REL_OPTIONS.concat(REL_OPTIONS.includes(p.warmth || 'Warm') ? [] : [p.warmth]).map((o) => `<option value="${esc(o)}" ${o === (p.warmth || 'Warm') ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></span>`;
+      const nextCell = nt
+        ? `<button type="button" class="crm-next tone-${d.tone}" data-task-edit="${nt.id}" title="${esc(nt.title)}">${ico(TASK_KINDS[nt.kind]?.icon || 'checkSquare', 13)}<span>${esc(d.label)}</span></button>`
+        : `<button type="button" class="crm-next none" data-p-act="task" data-pid="${p.id}">${ico('plus', 13)}<span>Schedule</span></button>`;
+      const acts = `<div class="crm-acts">
+        ${p.phone ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>` : `<button type="button" class="crm-act is-empty" data-p-act="addphone" data-pid="${p.id}" aria-label="Add a phone number for ${esc(p.name)}" title="Add phone number">${ico('phone', 15)}</button>`}
+        ${p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : ''}
+        <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
+        <button type="button" class="crm-act" data-p-act="task" data-pid="${p.id}" aria-label="Add a follow-up for ${esc(p.name)}" title="Add follow-up">${ico('plus', 15)}</button>
+      </div>`;
+      return { bg, fg, jobs, lc, nextCell, relSel, acts, sel };
+    }
+
     function renderPeople() {
-      const counts = { All: state.people.length };
+      const counts = { All: state.people.length, Attention: state.people.filter(personNeedsAttention).length };
       PEOPLE_ROLES.forEach((r) => (counts[r] = state.people.filter((p) => p.roleType === r).length));
+      const f = ui.peopleFilter || 'All';
 
-      const roleStyles = {
-        Recruiter: { bg: 'var(--accent-soft)', fg: 'var(--accent)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>' },
-        'Hiring Manager': { bg: 'var(--amber-soft)', fg: 'var(--amber)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>' },
-        Referral: { bg: 'var(--green-soft)', fg: 'var(--green)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>' },
-        'Peer / Coffee Chat': { bg: 'var(--teal-soft)', fg: 'var(--teal)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' }
-      };
-      const upcomingFollowUps = (state.tasks || []).filter((t) => !t.done && t.personId).length;
-
-      $('#people-visual-hero').innerHTML = `
-        <div class="network-orbs">
-          ${PEOPLE_ROLES.map((r) => {
-            const st = roleStyles[r] || roleStyles.Recruiter;
-            return `
-              <div class="network-orb-tile" data-hero-role="${r}">
-                <div class="orb-dot-wrap" style="background:${st.bg}; color:${st.fg}; font-size:13px;">${st.icon}</div>
-                <div class="u-min0">
-                  <div style="font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.1;">${counts[r]}</div>
-                  <div style="font-size: 12px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${r}</div>
-                </div>
-              </div>`;
-          }).join('')}
-        </div>
-        <div class="hero-gauge">
-          <div>
-            <div class="hero-kicker">Follow-Ups</div>
-            <div style="font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; margin-top:2px;">${upcomingFollowUps} scheduled</div>
-          </div>
-        </div>
-      `;
-
-      $$('[data-hero-role]').forEach((el) =>
-        el.addEventListener('click', () => {
-          ui.peopleFilter = ui.peopleFilter === el.dataset.heroRole ? 'All' : el.dataset.heroRole;
-          renderPeople();
-        })
-      );
-
-      $('#people-filters').innerHTML = [
-        `<button class="cat-tab ${ui.peopleFilter === 'All' ? 'active' : ''}" data-pfilter="All">${ico('users', 24)}<span class="cat-label">All</span><span class="cat-count">${counts.All}</span></button>`,
-        ...PEOPLE_ROLES.map(
-          (r) =>
-            `<button class="cat-tab ${ui.peopleFilter === r ? 'active' : ''}" data-pfilter="${r}">${ico(ROLE_ICONS[r] || 'user', 24)}<span class="cat-label">${r}</span><span class="cat-count">${counts[r]}</span></button>`
-        )
-      ].join('');
-
-      $$('[data-pfilter]').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          ui.peopleFilter = btn.dataset.pfilter;
-          renderPeople();
-        })
-      );
+      const chips = [['All', 'All', 'users', counts.All]]
+        .concat(PEOPLE_ROLES.map((r) => [r, r, ROLE_ICONS[r] || 'user', counts[r]]))
+        .concat([['Attention', 'Needs attention', 'clock', counts.Attention]]);
+      $('#people-toolbar').innerHTML = `
+        <div class="people-chips">${chips.map(([id, label, icon, n]) => `<button type="button" class="pill ${f === id ? 'active' : ''} ${id === 'Attention' && n ? 'is-alert' : ''}" data-pfilter="${id}">${ico(icon, 13)} ${label} <span style="opacity:0.65">${n}</span></button>`).join('')}</div>
+        <div class="people-tools">
+          <button type="button" class="btn btn-sm" id="people-export" ${state.people.length ? '' : 'disabled'}>${ico('download', 14)} Export CSV</button>
+        </div>`;
 
       const q = ui.search.trim().toLowerCase();
-      const filtered = state.people.filter((p) => {
-        if (ui.peopleFilter !== 'All' && p.roleType !== ui.peopleFilter) return false;
-        if (!q) return true;
-        return [p.name, p.company, p.title, p.roleType, p.notes].some((f) => (f || '').toLowerCase().includes(q));
-      });
+      const { key, dir } = ui.peopleSort;
+      const filtered = state.people
+        .filter((p) => {
+          if (f === 'Attention' ? !personNeedsAttention(p) : f !== 'All' && p.roleType !== f) return false;
+          if (!q) return true;
+          return [p.name, p.company, p.title, p.roleType, p.notes, p.email, p.phone].some((x) => (x || '').toLowerCase().includes(q));
+        })
+        .sort((a, b) => {
+          const va = personSortValue(a, key), vb = personSortValue(b, key);
+          const c = typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb));
+          return (c || (a.name || '').localeCompare(b.name || '')) * dir;
+        });
 
-      if (filtered.length && !filtered.some((p) => p.id === ui.selectedPersonId)) {
-        ui.selectedPersonId = filtered[0].id;
-      }
-
-      const listEl = $('#people-list');
+      const el = $('#people-table');
       if (!filtered.length) {
-        listEl.innerHTML = `
-          <div class="empty-state">
-            <div class="empty-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg></div>
-            <div style="font-weight:600; color:var(--text-primary)">No contacts yet</div>
-            <div style="font-size:13px">Keep track of recruiters, referrals, and coffee chats.</div>
-            <button class="btn btn-primary btn-sm" onclick="openPersonModal()">+ Add Person</button>
-          </div>`;
-      } else {
-        listEl.innerHTML = filtered
-          .map((p) => {
-            const [bg, fg] = tintFor(p.name);
-            const linkedJobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id));
-            return `
-              <div class="item-card ${p.id === ui.selectedPersonId ? 'selected' : ''}" data-person-id="${p.id}">
-                <div class="item-card-top">
-                  <div class="item-identity">
-                    <div class="monogram avatar-circle" style="background:${bg}; color:${fg}">${esc(initials(p.name))}</div>
-                    <div class="u-min0">
-                      <div class="item-title">${esc(p.name)}</div>
-                      <div class="item-subtitle">${esc(p.title)}${p.company ? ' · ' + esc(p.company) : ''}</div>
-                    </div>
-                  </div>
-                  <span class="badge badge-applied">${esc(p.roleType)}</span>
-                </div>
-                <div class="item-meta-row">
-                  ${p.warmth ? `<span class="chip">${esc(p.warmth)}</span>` : ''}
-                  ${(() => { const nt = nextPersonTask(p.id); return nt ? `<span class="chip">${ico('phone', 12)} ${esc(taskDue(nt).label.split(' · ')[0])}</span>` : ''; })()}
-                  ${linkedJobs.length ? `<span class="chip">${linkedJobs.length} linked job${linkedJobs.length > 1 ? 's' : ''}</span>` : ''}
-                </div>
-              </div>`;
-          })
-          .join('');
-
-        $$('[data-person-id]').forEach((card) =>
-          card.addEventListener('click', () => {
-            ui.selectedPersonId = card.dataset.personId;
-            ui.mobileDetailOpen = true;
-            renderPeople();
-          })
-        );
+        el.innerHTML = state.people.length
+          ? `<div class="task-empty big"><div class="task-empty-icon">${ico('users', 26)}</div><div><strong>No contacts match</strong><span>Try a different filter or search.</span></div></div>`
+          : `<div class="task-empty big"><div class="task-empty-icon">${ico('users', 26)}</div><div><strong>No contacts yet</strong><span>Keep track of recruiters, hiring managers, referrals and coffee chats.</span></div><button class="btn btn-primary" onclick="openPersonModal()">${ico('plus', 14)} Add person</button></div>`;
+        closePersonDrawer();
+        return;
       }
 
-      $('#people-split').classList.toggle('detail-open', ui.mobileDetailOpen);
-      renderPersonDetail();
+      const th = (k, label, cls = '') => `<th class="${cls}" aria-sort="${key === k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-psort="${k}">${label}<span class="sort-ind">${key === k ? (dir === 1 ? '↑' : '↓') : ''}</span></button></th>`;
+      const rows = filtered.map((p) => {
+        const r = personRowHTML(p);
+        return `<tr class="crm-row ${r.sel}" data-person-id="${p.id}" tabindex="0">
+          <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}</div><div class="crm-sub">${esc(p.title || '')}</div></div></div></td>
+          <td class="col-company">${esc(p.company || '—')}</td>
+          <td class="col-role"><span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span></td>
+          <td class="col-rel">${r.relSel}</td>
+          <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
+          <td class="col-next">${r.nextCell}</td>
+          <td class="col-jobs">${r.jobs.length ? `<span class="chip" title="${esc(r.jobs.map((j) => j.company).join(', '))}">${ico('briefcase', 12)}${r.jobs.length}</span>` : '<span class="crm-dash">—</span>'}</td>
+          <td class="col-acts">${r.acts}</td>
+        </tr>`;
+      }).join('');
+      const cards = filtered.map((p) => {
+        const r = personRowHTML(p);
+        return `<div class="crm-card ${r.sel}" data-person-id="${p.id}">
+          <div class="crm-card-top">
+            <div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div>
+            <div class="u-min0 crm-card-id"><div class="crm-name">${esc(p.name)}</div><div class="crm-sub">${esc([p.title, p.company].filter(Boolean).join(' · '))}</div></div>
+            <span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span>
+          </div>
+          <div class="crm-card-meta">
+            ${r.relSel}
+            <span class="crm-last ${r.lc.stale ? 'is-stale' : ''}">${ico('clock', 12)} ${esc(r.lc.label)}</span>
+            ${r.nextCell}
+          </div>
+          ${r.acts}
+        </div>`;
+      }).join('');
+
+      el.innerHTML = `
+        <div class="crm-table-wrap glass"><table class="crm-table">
+          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('rel', 'Relationship', 'col-rel')}${th('last', 'Last contact', 'col-last')}${th('next', 'Next follow-up', 'col-next')}${th('jobs', 'Jobs', 'col-jobs')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table></div>
+        <div class="crm-cards">${cards}</div>
+        <div class="crm-count">${filtered.length} of ${state.people.length} contact${state.people.length === 1 ? '' : 's'}</div>`;
+
+      if (ui.mobileDetailOpen && state.people.some((p) => p.id === ui.selectedPersonId)) openPersonDrawer();
+      else closePersonDrawer();
     }
+
+    function openPersonDrawer() {
+      renderPersonDetail();
+      document.getElementById('person-detail')?.classList.add('open');
+      document.getElementById('person-backdrop')?.classList.add('open');
+      document.body.classList.add('drawer-open');
+    }
+    function closePersonDrawer() {
+      document.getElementById('person-detail')?.classList.remove('open');
+      document.getElementById('person-backdrop')?.classList.remove('open');
+      document.body.classList.remove('drawer-open');
+    }
+
+    function exportPeopleCSV() {
+      const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const head = ['Name', 'Title', 'Company', 'Category', 'Relationship', 'Email', 'Phone', 'LinkedIn', 'Last contact', 'Next follow-up', 'Next follow-up due', 'Linked jobs'];
+      const lines = state.people.map((p) => {
+        const nt = nextPersonTask(p.id);
+        const jobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id)).map((j) => j.company + ' - ' + j.role).join('; ');
+        return [p.name, p.title, p.company, p.roleType, p.warmth || 'Warm', p.email, p.phone, p.linkedin, p.lastContact, nt ? nt.title : '', nt ? nt.due : '', jobs].map(q).join(',');
+      });
+      const blob = new Blob(['﻿' + [head.map(q).join(',')].concat(lines).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lumen-people-${localToday()}.csv`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast(`Exported ${state.people.length} contact${state.people.length === 1 ? '' : 's'}`);
+    }
+
+    (function initPeopleCRM() {
+      document.addEventListener('click', (e) => {
+        const t = e.target;
+        const sort = t.closest('[data-psort]');
+        if (sort) {
+          const k = sort.dataset.psort;
+          ui.peopleSort = ui.peopleSort.key === k ? { key: k, dir: -ui.peopleSort.dir } : { key: k, dir: k === 'last' || k === 'rel' || k === 'jobs' ? -1 : 1 };
+          renderPeople(); return;
+        }
+        const flt = t.closest('#people-toolbar [data-pfilter]');
+        if (flt) { ui.peopleFilter = flt.dataset.pfilter; renderPeople(); return; }
+        if (t.closest('#people-export')) { exportPeopleCSV(); return; }
+        if (t.closest('#person-backdrop')) { ui.mobileDetailOpen = false; closePersonDrawer(); renderPeople(); return; }
+        const act = t.closest('[data-p-act]');
+        if (act) {
+          const p = state.people.find((x) => x.id === act.dataset.pid);
+          if (!p) return;
+          const what = act.dataset.pAct;
+          if (what === 'task') openTaskModal(null, { personId: p.id, kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: addDaysISO(localToday(), 1) });
+          else if (what === 'addphone') openPersonModal(p);
+          else if (what === 'log') {
+            const prev = p.lastContact;
+            p.lastContact = localToday();
+            logActivity({ kind: 'person', title: `Contacted ${p.name}`, detail: [p.roleType, p.company].filter(Boolean).join(' · '), targetType: 'person', targetId: p.id });
+            saveState(); renderPeople();
+            toast(`Logged contact with ${p.name}`, { label: 'Undo', run: () => { p.lastContact = prev; saveState(); renderPeople(); } });
+          }
+          return;
+        }
+        if (t.closest('a, button, select, label, input')) return;
+        const row = t.closest('#people-table [data-person-id]');
+        if (row) { ui.selectedPersonId = row.dataset.personId; ui.mobileDetailOpen = true; renderPeople(); }
+      });
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest && e.target.closest('.rel-select');
+        if (!sel) return;
+        const p = state.people.find((x) => x.id === sel.dataset.rel);
+        if (!p) return;
+        p.warmth = sel.value;
+        saveState(); renderPeople();
+        toast(`${p.name}: ${sel.value}`);
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && ui.view === 'people' && ui.mobileDetailOpen && !document.querySelector('.modal-backdrop.open')) {
+          ui.mobileDetailOpen = false; closePersonDrawer(); renderPeople();
+        }
+        if ((e.key === 'Enter') && e.target && e.target.matches && e.target.matches('.crm-row')) { e.preventDefault(); e.target.click(); }
+      });
+    })();
 
     function renderPersonDetail() {
       const detailEl = $('#person-detail');
@@ -8611,6 +8826,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <div class="field"><label>Email</label><input id="m-p-email" class="input" type="email" value="${esc(p.email)}" placeholder="name@company.com" /></div>
           <div class="field"><label>Phone</label><input id="m-p-phone" class="input" type="tel" inputmode="tel" value="${esc(p.phone || '')}" placeholder="(555) 123-4567" /></div>
         </div>
+        <div class="field"><label for="m-p-warmth">Relationship</label>
+          <select id="m-p-warmth" class="select">${REL_OPTIONS.concat(REL_OPTIONS.includes(p.warmth || 'Warm') ? [] : [p.warmth]).map((o) => `<option value="${esc(o)}" ${o === (p.warmth || 'Warm') ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
+        </div>
         <div class="modal-footer">
           <button class="btn" onclick="closeModal()">Cancel</button>
           <button class="btn btn-primary" id="save-person-modal-btn">${existing ? 'Save Changes' : 'Add Contact'}</button>
@@ -8673,6 +8891,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           roleType: $('#m-p-role').value,
           email: $('#m-p-email').value.trim(),
           phone: $('#m-p-phone').value.trim(),
+          warmth: $('#m-p-warmth').value,
           linkedin: $('#m-p-linkedin').value.trim(),
           lastContact: existing?.lastContact || '',
           followUpDate: existing?.followUpDate || '',
@@ -8683,7 +8902,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           Object.assign(existing, payload);
           toast('Contact updated');
         } else {
-          const newPerson = { id: uid('person'), warmth: 'Warm', ...payload };
+          const newPerson = { id: uid('person'), ...payload };
           state.people.unshift(newPerson);
           logActivity({
             kind: 'person',
@@ -8699,6 +8918,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             }
           });
           ui.selectedPersonId = newPerson.id;
+          ui.mobileDetailOpen = true;
           toast('Contact added');
         }
         saveState();
@@ -10134,7 +10354,7 @@ create policy "Users manage own Lumen data"
         const dy = Math.abs(t.clientY - b.y);
         b = null;
         if (dx > 70 && dx > dy * 1.5) {
-          const back = document.querySelector('#view-jobs.active #job-mobile-back, #view-people.active #person-mobile-back');
+          const back = document.querySelector('#view-jobs.active #job-mobile-back') || (ui.view === 'people' ? document.getElementById('person-mobile-back') : null);
           if (back) back.click();
         }
       }, { passive: true });
@@ -10156,7 +10376,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v22';
+    const APP_VERSION = 'v23';
     const APP_VERSION_DATE = '2026-12-01';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
