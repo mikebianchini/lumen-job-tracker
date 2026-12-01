@@ -1,6 +1,15 @@
 {
-  "latest": "v23",
+  "latest": "v24",
   "releases": [
+    {
+      "version": "v24",
+      "date": "2026-12-01",
+      "title": "Simpler contacts",
+      "highlights": [
+        "Removed the Cold / Warm / Active relationship labels from the People table, contact form, profile panel and CSV export",
+        "The profile panel shows the number of linked jobs instead"
+      ]
+    },
     {
       "version": "v23",
       "date": "2026-12-01",
