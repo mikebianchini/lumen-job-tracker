@@ -1,0 +1,109 @@
+{
+  "latest": "v21",
+  "releases": [
+    {
+      "version": "v21",
+      "date": "2026-12-01",
+      "title": "Hairline icons",
+      "highlights": [
+        "Thinner, lighter icon strokes throughout the app",
+        "Small icons keep a slightly heavier stroke so they stay readable",
+        "New refresh and history icons on the update controls in Settings"
+      ]
+    },
+    {
+      "version": "v20",
+      "date": "2026-12-01",
+      "title": "Changelog and update alerts",
+      "highlights": [
+        "New Version & updates card in Settings with the full changelog",
+        "In-app banner and a dot on Settings when a new version is available",
+        "\"What's new\" prompt after the app updates"
+      ]
+    },
+    {
+      "version": "v19",
+      "date": "2026-11-26",
+      "title": "Sign-in fix",
+      "highlights": [
+        "Restored the default cloud sync project so fresh installs can sign in and reset passwords"
+      ]
+    },
+    {
+      "version": "v18",
+      "date": "2026-11-26",
+      "title": "Update app button",
+      "highlights": [
+        "Settings now has an Update app button that clears cached files and reloads, keeping your saved data"
+      ]
+    },
+    {
+      "version": "v17",
+      "date": "2026-11-26",
+      "title": "Header polish",
+      "highlights": [
+        "Header has its own tinted background and soft shadow so it separates from the page"
+      ]
+    },
+    {
+      "version": "v16",
+      "date": "2026-11-26",
+      "title": "Floating tab bar",
+      "highlights": [
+        "Phone tab bar is a floating glass pill with Home, Jobs, People and Settings",
+        "Raised centre + button adds a job (or a person on People)"
+      ]
+    },
+    {
+      "version": "v15",
+      "date": "2026-11-26",
+      "title": "Menu bar polish",
+      "highlights": [
+        "Desktop menu: raised pill with a solid coral active tab",
+        "Phone tab bar fills the full width with larger icons",
+        "Includes the v14 desktop menu refresh"
+      ]
+    },
+    {
+      "version": "v13",
+      "date": "2026-11-26",
+      "title": "Subtler selected cards",
+      "highlights": [
+        "Selected job and person cards use a faint tint and slim accent bar instead of a heavy outline"
+      ]
+    },
+    {
+      "version": "v12",
+      "date": "2026-11-26",
+      "title": "New Home header",
+      "highlights": [
+        "Bold coral Home header with an animated entrance",
+        "Weekly goal ring shows applications this week",
+        "Animations respect the reduced-motion setting"
+      ]
+    },
+    {
+      "version": "v11",
+      "date": "2026-11-26",
+      "title": "Airbnb-inspired redesign",
+      "highlights": [
+        "White canvas, flat cards and an icon category bar for job stages and people roles",
+        "Icons on chips and action buttons",
+        "Fixed job and people cards overflowing the screen on phones"
+      ]
+    },
+    {
+      "version": "v10",
+      "date": "2026-11-26",
+      "title": "Security, swipes and design cleanup",
+      "highlights": [
+        "Swipe job cards right to advance a stage, left to archive, with Undo; swipe from the left edge to go back",
+        "AI API key stays on your device and is no longer synced to the cloud",
+        "Job, LinkedIn and profile links only open http, https or mailto addresses",
+        "Stage badges carry a symbol as well as a colour; 12px minimum text size",
+        "Core files are cached for faster, more reliable loading",
+        "Version label added to Settings"
+      ]
+    }
+  ]
+}

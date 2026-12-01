@@ -13,3 +13,11 @@ A calm, Apple Liquid Glass web app (PWA) for tracking job applications, networki
 1. **GitHub Pages / Vercel / Netlify**: Push this folder to a repo and enable Pages (zero build step required — pure HTML/CSS/JS).
 2. **Install on iPhone**: Open your deployed URL in Safari → tap **Share** → **Add to Home Screen**.
 3. **Enable Cross-Device Sync**: Open **Sync & Cloud** inside Lumen and connect either **Supabase** (recommended for real-time desktop + iPhone sync) or **Google Sheets**.
+
+## Releasing a new version
+The app checks `changelog.json` (on the deployed site) to learn the latest version and shows an in-app banner to anyone running an older one. For each release:
+1. Add a new entry at the top of `changelog.json` (`version` like `v21`, `date`, `title`, `highlights`).
+2. Set `APP_VERSION` and `APP_VERSION_DATE` in `index.html` to match.
+3. Set `CACHE_NAME` in `sw.js` to `lumen-<version>`.
+4. Run `node scripts/check-version.js`. It fails if the three disagree, which would show a permanent false "update available" notice.
+5. Merge to `main`; Cloudflare Pages deploys it.
