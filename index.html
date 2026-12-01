@@ -3593,6 +3593,122 @@
     .mobile-tabbar .mobile-tab svg { stroke-width: 1.6; }
     .mobile-tabbar .mobile-tab.active svg { stroke-width: 1.9; }
     .mobile-fab svg { stroke-width: 2; }
+
+    /* ==========================================================================
+       Tasks and follow-ups
+       ========================================================================== */
+    .task-quick { border-radius: var(--radius-xl); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .task-quick-row { display: flex; gap: 8px; align-items: center; }
+    .task-quick-row .input { flex: 1; min-width: 0; height: 46px; font-size: 15px; }
+    .task-quick-row .btn { height: 46px; padding: 0 20px; }
+    .task-quick-opts { display: flex; gap: 8px 18px; flex-wrap: wrap; }
+    .tq-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tq-pick { position: relative; overflow: hidden; cursor: pointer; }
+    .tq-pick input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .tq-preview { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 26px; }
+    .tq-hint { font-size: 12.5px; color: var(--text-tertiary); }
+    .tq-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 650; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+    .tasks-summary { font-size: 13px; color: var(--text-secondary); margin: 0 2px; }
+    #tasks-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tasks-list-wrap { display: flex; flex-direction: column; }
+    .task-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+    .task-group-head { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); }
+    .task-group.is-overdue .task-group-head { color: var(--red); }
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+    .task-row {
+      position: relative; display: flex; align-items: center; gap: 12px; padding: 12px;
+      background: var(--glass-bg); border: 1px solid var(--glass-border-subtle); border-radius: var(--radius-lg);
+      touch-action: pan-y; transition: transform .22s var(--ease-spring), opacity .22s, border-color .2s, box-shadow .2s;
+    }
+    .task-row:hover { border-color: var(--glass-border); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+    .task-row.tone-overdue { box-shadow: inset 3px 0 0 var(--red); }
+    .task-row.tone-today { box-shadow: inset 3px 0 0 var(--accent); }
+    .task-row.completing { opacity: 0.55; transform: translateX(8px); }
+    .task-check {
+      width: 28px; height: 28px; flex-shrink: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+      border: 2px solid var(--glass-border); background: transparent; color: transparent; transition: all .2s var(--ease-spring);
+    }
+    .task-check:hover { border-color: var(--green); color: var(--green); }
+    .task-row.completing .task-check, .task-row.is-done .task-check { background: var(--green); border-color: var(--green); color: #fff; }
+    .task-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; cursor: pointer; }
+    .task-title { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 640; font-size: 14.5px; }
+    .task-title-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .task-kind { display: inline-flex; flex-shrink: 0; }
+    .task-row.completing .task-title-text, .task-row.is-done .task-title-text { text-decoration: line-through; }
+    .task-row.is-done .task-title-text { color: var(--text-tertiary); }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .task-due { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650; color: var(--text-secondary); }
+    .task-due.tone-overdue { color: var(--red); }
+    .task-due.tone-today { color: var(--accent-text); }
+    .task-due.tone-done { color: var(--green); }
+    .task-due.tone-none { color: var(--text-tertiary); }
+    .task-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .task-act {
+      width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; text-decoration: none;
+      border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--text-secondary);
+    }
+    .task-act:hover { color: var(--accent-text); border-color: var(--accent); }
+    @media (pointer: coarse) { .task-act { width: 44px; height: 44px; } .task-check { width: 32px; height: 32px; } }
+    .task-empty { display: flex; align-items: center; gap: 12px; padding: 14px 6px; color: var(--text-secondary); }
+    .task-empty strong { display: block; color: var(--text-primary); }
+    .task-empty span { font-size: 13px; }
+    .task-empty-icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--green-soft); color: var(--green); }
+    .task-empty.big { flex-direction: column; text-align: center; padding: 48px 16px; }
+    .task-empty-inline { font-size: 13px; color: var(--text-tertiary); }
+    .task-viewall { align-self: flex-start; margin-top: 8px; }
+
+    .task-menu {
+      position: fixed; z-index: 1100; width: 180px; padding: 6px; display: flex; flex-direction: column;
+      border-radius: 14px; background: var(--glass-bg); border: 1px solid var(--glass-border);
+      box-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.35);
+    }
+    .task-menu button, .tm-pick { position: relative; text-align: left; padding: 10px 12px; min-height: 40px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--text-primary); cursor: pointer; }
+    .task-menu button:hover, .tm-pick:hover { background: var(--accent-soft); color: var(--accent-text); }
+    .tm-pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+
+    .nav-count.is-alert { background: var(--red-soft); color: var(--red); }
+    .hub-nav.hub-nav .nav-btn.active .nav-count.is-alert { background: rgba(255, 255, 255, 0.3); color: #fff; }
+    .tab-badge {
+      position: absolute; top: 2px; right: calc(50% - 28px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      display: grid; place-items: center; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
+      box-shadow: 0 0 0 2px var(--glass-bg);
+    }
+    .tab-badge[hidden] { display: none; }
+
+    /* Swipe on task rows (same behaviour as job cards) */
+    .task-row.swiping { transition: none; z-index: 2; }
+    .task-row.swipe-settle { transition: transform .22s var(--ease-spring), opacity .22s; }
+    .task-row.swiping::after {
+      content: attr(data-swipe-label); position: absolute; top: 50%; transform: translateY(-50%);
+      width: 130px; text-align: center; font-size: 13px; font-weight: 700; color: var(--swipe-fg, var(--text-secondary)); opacity: var(--swipe-progress, 0);
+    }
+    .task-row.swiping[data-swipe-dir="right"]::after { right: calc(100% + 8px); }
+    .task-row.swiping[data-swipe-dir="left"]::after { left: calc(100% + 8px); }
+    .task-row.swiping.swipe-armed { outline: 2px solid var(--swipe-fg); }
+    .is-swiping { overflow-x: clip; }
+    @media (prefers-reduced-motion: reduce) { .task-row, .task-row.swipe-settle { transition: none; } }
+
+    /* Tasks on phones: compact quick-add, one-line scrollable pill rows, two-line titles */
+    @media (max-width: 980px) {
+      .task-quick { padding: 12px; gap: 8px; }
+      .task-quick-row .input { height: 44px; }
+      .task-quick-row .btn { height: 44px; padding: 0 16px; }
+      .task-quick-opts { flex-direction: column; gap: 6px; }
+      .tq-group:not(.wrap) { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -2px; padding: 2px; }
+      .tq-group:not(.wrap)::-webkit-scrollbar { display: none; }
+      .tq-group .pill { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; }
+      .tq-hint { display: none; }
+      .tq-preview { min-height: 0; }
+      #tasks-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      #tasks-filters::-webkit-scrollbar { display: none; }
+      #tasks-filters .pill { flex: 0 0 auto; min-height: 36px; }
+      .task-title-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+      .task-row { padding: 10px 10px; gap: 10px; }
+    }
+
+    /* Toasts: size to their text instead of the half-screen left of centre */
+    .toast { width: max-content; max-width: calc(100vw - 32px); }
+    .toast.has-action { border-radius: 22px; }
   </style>
 </head>
 <body class="signed-out">
@@ -3744,6 +3860,13 @@
             </span>
             <span class="nav-count" id="top-count-jobs"></span>
           </button>
+          <button class="nav-btn" data-view="tasks">
+            <span class="nav-btn-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              Tasks
+            </span>
+            <span class="nav-count" id="top-count-tasks" style="display:none"></span>
+          </button>
           <button class="nav-btn" data-view="people">
             <span class="nav-btn-left">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
@@ -3828,6 +3951,24 @@
           <div class="list-panel glass" id="people-list"></div>
           <div class="detail-panel glass" id="person-detail"></div>
         </div>
+      </section>
+
+      <!-- VIEW: TASKS -->
+      <section class="view" id="view-tasks" aria-label="Tasks and follow-ups">
+        <div class="task-quick glass">
+          <div class="task-quick-row">
+            <input id="task-input" class="input" type="text" placeholder="Add a task, e.g. Call Maya tomorrow at 3pm" autocomplete="off" enterkeyhint="done" aria-label="New task" />
+            <button type="button" class="btn btn-primary" id="task-add-btn">Add</button>
+          </div>
+          <div class="task-quick-opts">
+            <div class="tq-group" id="tq-kinds" aria-label="Task type"></div>
+            <div class="tq-group" id="tq-dates" aria-label="Due date"></div>
+          </div>
+          <div class="tq-preview" id="tq-preview" aria-live="polite"></div>
+        </div>
+        <div class="tasks-summary" id="tasks-summary"></div>
+        <div class="filter-bar" id="tasks-filters"></div>
+        <div class="tasks-list-wrap" id="tasks-list"></div>
       </section>
 
       <!-- VIEW 3: RESUME STUDIO -->
@@ -4124,13 +4265,13 @@
     <button type="button" class="mobile-fab" id="mobile-fab" aria-label="Add">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
     </button>
+    <button class="mobile-tab" data-view="tasks">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+      Tasks<span class="tab-badge" id="tab-badge-tasks" hidden></span>
+    </button>
     <button class="mobile-tab" data-view="people">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
       People
-    </button>
-    <button class="mobile-tab" data-view="sync">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-      Settings
     </button>
   </nav>
 
@@ -4309,7 +4450,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         weeklyGoal: 5,
         timeline: [],
         events: [],
-        homeOrder: ['kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
+        homeOrder: ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
+        tasks: [],
         profile: {
           name: '',
           headline: '',
@@ -4353,6 +4495,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       selectedPersonId: state.people[0]?.id || null,
       studioJobId: state.jobs[0]?.id || '',
       mobileDetailOpen: false,
+      taskFilter: 'open',
       guestMode: false,
       resumeMatchCollapsed: true
     };
@@ -4449,7 +4592,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             supaUrl: (parsed.sync && parsed.sync.supaUrl) || 'https://qyrzolvejabspgyuikba.supabase.co',
             supaKey: (parsed.sync && parsed.sync.supaKey) || 'sb_publishable_7IVH5r3zpjW9_rDebvSK6A_QwDK0L2J'
           },
-          profile: { ...getDefaultState().profile, ...(parsed.profile || {}) }
+          profile: { ...getDefaultState().profile, ...(parsed.profile || {}) },
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
         };
       } catch {
         return getDefaultState();
@@ -4548,6 +4692,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     const UI_ICONS = {
+      mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>',
       refresh: '<polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>',
       history: '<path d="M3 3v5h5"></path><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"></path><polyline points="12 7 12 12 15 14"></polyline>',
@@ -4650,7 +4795,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $$('.nav-btn').forEach((b) => { const on = b.dataset.view === viewName; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       $$('.mobile-tab').forEach((b) => b.classList.toggle('active', b.dataset.view === viewName));
 
-      const titles = { home: 'Home', jobs: 'Jobs', people: 'People', resume: 'Resume Studio', sync: 'Settings' };
+      const titles = { home: 'Home', jobs: 'Jobs', people: 'People', resume: 'Resume Studio', sync: 'Settings', tasks: 'Tasks' };
       const gear = $('#hub-settings-btn');
       if (gear) { gear.style.borderColor = viewName === 'sync' ? 'var(--accent)' : ''; gear.style.color = viewName === 'sync' ? 'var(--accent)' : ''; }
       $('#page-title').textContent = titles[viewName];
@@ -4666,6 +4811,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (viewName === 'people') {
           hubAdd.style.display = '';
           if (span) span.textContent = 'New Person';
+        } else if (viewName === 'tasks') {
+          hubAdd.style.display = '';
+          if (span) span.textContent = 'New Task';
         } else if (viewName === 'home' || viewName === 'jobs') {
           hubAdd.style.display = '';
           if (span) span.textContent = 'New Job';
@@ -4678,6 +4826,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     function updateSidebarStats() {
+      if (typeof updateTaskBadges === 'function') updateTaskBadges();
       $('#nav-count-jobs').textContent = state.jobs.length;
       $('#nav-count-people').textContent = state.people.length;
       if ($('#top-count-jobs')) $('#top-count-jobs').textContent = state.jobs.length;
@@ -4705,6 +4854,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       else if (ui.view === 'people') renderPeople();
       else if (ui.view === 'resume') renderResumeStudio();
       else if (ui.view === 'sync') renderSyncView();
+      else if (ui.view === 'tasks') renderTasks();
     }
 
     /* ==========================================================================
@@ -4727,6 +4877,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const heroPct = Math.min(100, Math.round((heroApplied / heroGoal) * 100));
       const heroPlay = !ui._heroPlayed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       ui._heroPlayed = true;
+      const heroTasksDue = (() => { const b = taskBuckets(); return b.overdue.length + b.today.length; })();
 
       const activeJobs = state.jobs.filter((j) => j.status !== 'Archived');
       const interviewing = state.jobs.filter((j) => j.status === 'Interviewing').length;
@@ -4811,7 +4962,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <div class="hero-kicker hero-rise" style="--i:0">${ico(hour < 6 || hour >= 18 ? 'moon' : hour < 10 ? 'sunrise' : 'sun', 15)} ${esc(todayLabel)}</div>
             <h2 class="home-greeting hero-rise" style="--i:1">${greeting}</h2>
             <p class="hero-sub hero-rise" style="--i:2">
-              You have <strong>${activeJobs.length}</strong> active role${activeJobs.length === 1 ? '' : 's'}, <strong>${interviewing}</strong> interview loop${interviewing === 1 ? '' : 's'}, and <strong>${agenda.length}</strong> upcoming event${agenda.length === 1 ? '' : 's'}.
+              You have <strong>${activeJobs.length}</strong> active role${activeJobs.length === 1 ? '' : 's'}, <strong>${interviewing}</strong> interview loop${interviewing === 1 ? '' : 's'}, <strong>${agenda.length}</strong> upcoming event${agenda.length === 1 ? '' : 's'}, and <strong>${heroTasksDue}</strong> task${heroTasksDue === 1 ? '' : 's'} due.
             </p>
             <div class="hero-actions hero-rise" style="--i:3">
               <button class="btn hero-btn hero-btn-primary" id="home-add-job">${ico('plus', 14)} Add Job</button>
@@ -5046,6 +5197,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
         </div>
 
+        <div class="home-section-wrap" data-home-section="tasks" draggable="true"><div class="home-section-controls"><button type="button" class="home-move-btn" data-move-section="tasks" data-dir="-1" title="Move up" aria-label="Move section up">↑</button><button type="button" class="home-move-btn" data-move-section="tasks" data-dir="1" title="Move down" aria-label="Move section down">↓</button><span class="home-drag-grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span></div>
+        ${homeTasksSectionHTML()}
+        </div>
+
         <!-- Smart Career Nudges -->
         <div class="home-section-wrap" data-home-section="nudges" draggable="true"><div class="home-section-controls"><button type="button" class="home-move-btn" data-move-section="nudges" data-dir="-1" title="Move up" aria-label="Move section up">↑</button><button type="button" class="home-move-btn" data-move-section="nudges" data-dir="1" title="Move down" aria-label="Move section down">↓</button><span class="home-drag-grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span></div>
         <div class="home-panel glass">
@@ -5153,8 +5308,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       (() => {
         const stack = $('#home-sections-stack');
         if (!stack) return;
-        const defaultOrder = ['kpis', 'timeline', 'upcoming', 'recent', 'nudges'];
+        const defaultOrder = ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'];
         const saved = Array.isArray(state.homeOrder) ? state.homeOrder.filter((k) => defaultOrder.includes(k)) : [];
+        if (!saved.includes('tasks')) saved.unshift('tasks');
         const order = [...saved, ...defaultOrder.filter((k) => !saved.includes(k))];
         order.forEach((key) => {
           const el = stack.querySelector(`[data-home-section="${key}"]`);
@@ -5870,6 +6026,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           </div>
         </div>
 
+        ${taskSectionHTML({ jobId: job.id })}
+
         <!-- Resume Match Comparison (Collapsible) -->
         <div class="resume-callout" style="flex-direction:column; align-items:stretch; gap:14px;">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -6148,7 +6306,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         Referral: { bg: 'var(--green-soft)', fg: 'var(--green)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>' },
         'Peer / Coffee Chat': { bg: 'var(--teal-soft)', fg: 'var(--teal)', icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>' }
       };
-      const upcomingFollowUps = state.people.filter((p) => p.followUpDate).length;
+      const upcomingFollowUps = (state.tasks || []).filter((t) => !t.done && t.personId).length;
 
       $('#people-visual-hero').innerHTML = `
         <div class="network-orbs">
@@ -6233,7 +6391,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
                 </div>
                 <div class="item-meta-row">
                   ${p.warmth ? `<span class="chip">${esc(p.warmth)}</span>` : ''}
-                  ${p.followUpDate ? `<span class="chip">Follow-up ${formatDate(p.followUpDate)}</span>` : ''}
+                  ${(() => { const nt = nextPersonTask(p.id); return nt ? `<span class="chip">${ico('phone', 12)} ${esc(taskDue(nt).label.split(' · ')[0])}</span>` : ''; })()}
                   ${linkedJobs.length ? `<span class="chip">${linkedJobs.length} linked job${linkedJobs.length > 1 ? 's' : ''}</span>` : ''}
                 </div>
               </div>`;
@@ -6320,16 +6478,19 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           </div>
           <div class="meta-tile">
             <span class="meta-label">${ico("calendar", 13, "var(--amber)")} Next Follow-Up</span>
-            <span class="meta-value">${formatDate(person.followUpDate)}</span>
+            <span class="meta-value">${(() => { const nt = nextPersonTask(person.id); return nt ? esc(taskDue(nt).label) : 'None scheduled'; })()}</span>
           </div>
         </div>
 
-        ${person.email || person.linkedin ? `
+        ${person.phone || person.email || person.linkedin ? `
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            ${person.phone ? `<a class="btn btn-sm" href="${esc(telHref(person.phone))}" style="text-decoration:none;">${ico('phone', 14)} ${esc(person.phone)}</a>` : ''}
             ${person.email ? `<a class="btn btn-sm" href="mailto:${esc(person.email)}" style="text-decoration:none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> ${esc(person.email)}</a>` : ''}
             ${safeUrl(person.linkedin) ? `<a class="btn btn-sm" href="${esc(safeUrl(person.linkedin))}" target="_blank" rel="noopener" style="text-decoration:none;">LinkedIn ↗</a>` : ''}
           </div>
         ` : ''}
+
+        ${taskSectionHTML({ personId: person.id })}
 
         <!-- Linked Jobs -->
         <div class="section-block">
@@ -7101,7 +7262,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         people: state.people,
         timeline: state.timeline || [],
         events: state.events || [],
-        homeOrder: state.homeOrder || ['kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
+        tasks: state.tasks || [],
+        homeOrder: state.homeOrder || ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
         profile: state.profile || {},
         baseResume: state.baseResume,
         baseResumeName: state.baseResumeName,
@@ -7119,6 +7281,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (Array.isArray(data.people)) state.people = data.people;
       if (Array.isArray(data.timeline)) state.timeline = data.timeline;
       if (Array.isArray(data.events)) state.events = data.events;
+      if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+      migrateFollowUps(true);
       if (Array.isArray(data.homeOrder) && data.homeOrder.length) state.homeOrder = data.homeOrder;
       if (data.profile && typeof data.profile === 'object') state.profile = { ...state.profile, ...data.profile };
       if (typeof data.baseResume === 'string') state.baseResume = data.baseResume;
@@ -8443,7 +8607,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <select id="m-p-role" class="select">${PEOPLE_ROLES.map((r) => `<option value="${r}" ${r === p.roleType ? 'selected' : ''}>${r}</option>`).join('')}</select>
           </div>
         </div>
-        <div class="field"><label>Email</label><input id="m-p-email" class="input" type="email" value="${esc(p.email)}" placeholder="name@company.com" /></div>
+        <div class="form-row">
+          <div class="field"><label>Email</label><input id="m-p-email" class="input" type="email" value="${esc(p.email)}" placeholder="name@company.com" /></div>
+          <div class="field"><label>Phone</label><input id="m-p-phone" class="input" type="tel" inputmode="tel" value="${esc(p.phone || '')}" placeholder="(555) 123-4567" /></div>
+        </div>
         <div class="modal-footer">
           <button class="btn" onclick="closeModal()">Cancel</button>
           <button class="btn btn-primary" id="save-person-modal-btn">${existing ? 'Save Changes' : 'Add Contact'}</button>
@@ -8505,6 +8672,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           title: $('#m-p-title').value.trim(),
           roleType: $('#m-p-role').value,
           email: $('#m-p-email').value.trim(),
+          phone: $('#m-p-phone').value.trim(),
           linkedin: $('#m-p-linkedin').value.trim(),
           lastContact: existing?.lastContact || '',
           followUpDate: existing?.followUpDate || '',
@@ -8623,6 +8791,488 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     /* ==========================================================================
+       TASKS: follow-up calls, emails and to-dos, linked to people and jobs.
+       ========================================================================== */
+    const TASK_KINDS = {
+      call: { label: 'Call', icon: 'phone', color: 'var(--green)' },
+      email: { label: 'Email', icon: 'mail', color: 'var(--accent)' },
+      message: { label: 'Message', icon: 'message', color: 'var(--teal)' },
+      apply: { label: 'Apply', icon: 'send', color: 'var(--accent)' },
+      prep: { label: 'Prep', icon: 'fileText', color: 'var(--amber)' },
+      other: { label: 'Task', icon: 'checkSquare', color: 'var(--slate)' }
+    };
+    const QUICK_KINDS = ['call', 'email', 'message', 'prep', 'other'];
+
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const toISO = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const parseISO = (s) => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+    const localToday = () => toISO(new Date());
+    const addDaysISO = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
+    const daysBetween = (a, b) => Math.round((parseISO(a) - parseISO(b)) / 86400000);
+    const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    function newTask(p = {}) {
+      return { id: uid('task'), title: '', kind: 'other', due: '', time: '', done: false, doneAt: '', jobId: '', personId: '', notes: '', createdAt: new Date().toISOString(), ...p };
+    }
+
+    function cmpTask(a, b) {
+      return (a.due || '9999').localeCompare(b.due || '9999') || (a.time || '99:99').localeCompare(b.time || '99:99') || String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
+    }
+
+    function taskDue(t) {
+      if (!t.due) return { group: 'none', tone: 'none', label: 'No date' };
+      const today = localToday();
+      const days = daysBetween(t.due, today);
+      const tm = t.time ? ` · ${formatEventTimeGlobal(t.time)}` : '';
+      if (days < 0) return { group: 'overdue', tone: 'overdue', label: days === -1 ? 'Yesterday' + tm : `${-days} days overdue` };
+      if (days === 0) return { group: 'today', tone: 'today', label: 'Today' + tm };
+      if (days === 1) return { group: 'tomorrow', tone: 'soon', label: 'Tomorrow' + tm };
+      if (days <= 6) return { group: 'week', tone: 'soon', label: WEEKDAYS[parseISO(t.due).getDay()] + tm };
+      return { group: 'later', tone: 'later', label: formatDate(t.due) + tm };
+    }
+
+    function taskBuckets() {
+      const today = localToday();
+      const all = Array.isArray(state.tasks) ? state.tasks : [];
+      const open = all.filter((t) => !t.done).sort(cmpTask);
+      return {
+        open,
+        overdue: open.filter((t) => t.due && t.due < today),
+        today: open.filter((t) => t.due === today),
+        upcoming: open.filter((t) => t.due && t.due > today),
+        none: open.filter((t) => !t.due),
+        done: all.filter((t) => t.done).sort((a, b) => String(b.doneAt || '').localeCompare(String(a.doneAt || '')))
+      };
+    }
+
+    function telHref(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
+    function nextPersonTask(personId) { return (state.tasks || []).filter((t) => !t.done && t.personId === personId).sort(cmpTask)[0] || null; }
+
+    /* ---- Quick-add parsing: "Call Maya tomorrow at 3pm" ---- */
+    function parseQuickTask(raw) {
+      let text = String(raw || '').trim();
+      const out = { title: '', kind: 'other', due: '', time: '', personId: '', jobId: '' };
+      if (!text) return out;
+      const kinds = [[/^(call|phone|ring)\b/i, 'call'], [/^(e-?mail)\b/i, 'email'], [/^(message|text|dm|ping)\b/i, 'message'], [/^(apply|submit)\b/i, 'apply'], [/^(prep|prepare|research|practice)\b/i, 'prep']];
+      for (const [re, k] of kinds) if (re.test(text)) { out.kind = k; break; }
+      const today = localToday();
+      const dow = parseISO(today).getDay();
+      const plus = (n) => addDaysISO(today, n);
+      let m;
+      if ((m = text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i))) {
+        let h = Number(m[1]) % 12; if (/pm/i.test(m[3])) h += 12;
+        out.time = `${pad2(h)}:${m[2] || '00'}`; text = text.replace(m[0], ' ');
+      } else if ((m = text.match(/\bat\s+(\d{1,2}):(\d{2})\b/i))) {
+        out.time = `${pad2(Number(m[1]))}:${m[2]}`; text = text.replace(m[0], ' ');
+      }
+      if ((m = text.match(/\b(today|tonight)\b/i))) { out.due = today; text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\b(tomorrow|tmrw|tmw)\b/i))) { out.due = plus(1); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\bnext\s+week\b/i))) { out.due = plus(((8 - dow) % 7) || 7); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\bin\s+(\d+)\s*(days?|d|weeks?|w)\b/i))) { out.due = plus(Number(m[1]) * (/^w/i.test(m[2]) ? 7 : 1)); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\b(?:on\s+|next\s+|this\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thur?s?|fri|sat)\b/i))) {
+        const idx = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[1].slice(0, 3).toLowerCase());
+        out.due = plus(((idx - dow + 7) % 7) || 7); text = text.replace(m[0], ' ');
+      } else if ((m = text.match(/\b(\d{1,2})\/(\d{1,2})\b/))) {
+        const mo = Number(m[1]), da = Number(m[2]);
+        if (mo >= 1 && mo <= 12 && da >= 1 && da <= 31) {
+          let y = new Date().getFullYear();
+          let iso = `${y}-${pad2(mo)}-${pad2(da)}`;
+          if (iso < today) iso = `${y + 1}-${pad2(mo)}-${pad2(da)}`;
+          out.due = iso; text = text.replace(m[0], ' ');
+        }
+      }
+      if (out.time && !out.due) out.due = today;
+      let title = text.replace(/\s{2,}/g, ' ').replace(/\b(on|at|by|for)\s*$/i, '').replace(/[,\-–]\s*$/, '').trim();
+      out.title = title || String(raw).trim();
+
+      const lower = String(raw).toLowerCase();
+      const hasWord = (w) => new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b').test(lower);
+      const person = state.people.find((p) => p.name && hasWord(p.name.toLowerCase())) ||
+        state.people.find((p) => { const f = (p.name || '').split(/\s+/)[0].toLowerCase(); return f.length >= 3 && hasWord(f); });
+      if (person) out.personId = person.id;
+      const job = state.jobs.find((j) => j.company && j.company.length >= 3 && hasWord(j.company.toLowerCase())) ||
+        (person ? state.jobs.find((j) => (j.personIds || []).includes(person.id)) : null);
+      if (job) out.jobId = job.id;
+      return out;
+    }
+
+    /* ---- Actions ---- */
+    function refreshTaskViews() { renderCurrentView(); updateTaskBadges(); }
+
+    function addTask(p) {
+      if (!Array.isArray(state.tasks)) state.tasks = [];
+      const t = newTask(p);
+      state.tasks.unshift(t);
+      saveState();
+      refreshTaskViews();
+      return t;
+    }
+
+    function setTaskDone(id, done, opts = {}) {
+      const t = (state.tasks || []).find((x) => x.id === id);
+      if (!t) return;
+      const prev = { done: t.done, doneAt: t.doneAt };
+      t.done = done;
+      t.doneAt = done ? new Date().toISOString() : '';
+      if (done) {
+        logActivity({ kind: 'note', title: `Completed: ${t.title}`, detail: TASK_KINDS[t.kind]?.label || 'Task', targetType: t.personId ? 'person' : t.jobId ? 'job' : '', targetId: t.personId || t.jobId || '' });
+      }
+      saveState();
+      refreshTaskViews();
+      if (!opts.silent) toast(done ? 'Task done' : 'Task reopened', { label: 'Undo', run: () => { t.done = prev.done; t.doneAt = prev.doneAt; saveState(); refreshTaskViews(); } });
+    }
+
+    function snoozeTask(id, days, absoluteDate) {
+      const t = (state.tasks || []).find((x) => x.id === id);
+      if (!t) return;
+      const prev = { due: t.due, time: t.time };
+      const today = localToday();
+      t.due = absoluteDate || addDaysISO(t.due && t.due > today ? t.due : today, days);
+      saveState();
+      refreshTaskViews();
+      toast(`Snoozed to ${taskDue(t).label.split(' · ')[0] === 'Today' ? 'today' : formatDate(t.due)}`, { label: 'Undo', run: () => { t.due = prev.due; t.time = prev.time; saveState(); refreshTaskViews(); } });
+    }
+
+    function deleteTask(id) {
+      const i = (state.tasks || []).findIndex((x) => x.id === id);
+      if (i < 0) return;
+      const [t] = state.tasks.splice(i, 1);
+      saveState();
+      refreshTaskViews();
+      toast('Task deleted', { label: 'Undo', run: () => { state.tasks.splice(Math.min(i, state.tasks.length), 0, t); saveState(); refreshTaskViews(); } });
+    }
+
+    /* One-time (idempotent) migration of the old per-person follow-up date into tasks. */
+    function migrateFollowUps(silent = false) {
+      if (!Array.isArray(state.tasks)) state.tasks = [];
+      let changed = false;
+      (state.people || []).forEach((p) => {
+        if (!p.followUpDate) return;
+        const exists = state.tasks.some((t) => t.personId === p.id && t.due === p.followUpDate && t.migrated);
+        if (!exists) state.tasks.push(newTask({ title: `Follow up with ${p.name}`, kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: p.followUpDate, personId: p.id, migrated: true }));
+        p.followUpDate = '';
+        changed = true;
+      });
+      if (changed && !silent) saveState();
+    }
+
+    /* ---- Calendar export (.ics) so a task can become an iPhone reminder ---- */
+    function taskICS(t) {
+      const esc2 = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+      const day = t.due || localToday();
+      const ymd = day.replace(/-/g, '');
+      const person = t.personId ? state.people.find((p) => p.id === t.personId) : null;
+      const job = t.jobId ? state.jobs.find((j) => j.id === t.jobId) : null;
+      const desc = [t.notes, person ? `Contact: ${person.name}${person.phone ? ' ' + person.phone : ''}` : '', job ? `Role: ${job.role} at ${job.company}` : ''].filter(Boolean).join('\n');
+      let times, alarm;
+      if (t.time) {
+        const start = parseISO(day); const [hh, mm] = t.time.split(':').map(Number); start.setHours(hh, mm, 0, 0);
+        const end = new Date(start.getTime() + 30 * 60000);
+        const f = (d) => `${toISO(d).replace(/-/g, '')}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+        times = `DTSTART:${f(start)}\r\nDTEND:${f(end)}`; alarm = '-PT15M';
+      } else {
+        times = `DTSTART;VALUE=DATE:${ymd}\r\nDTEND;VALUE=DATE:${addDaysISO(day, 1).replace(/-/g, '')}`; alarm = 'PT9H';
+      }
+      return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lumen//Tasks//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', `UID:${t.id}@lumen`, `DTSTAMP:${stamp}`, times, `SUMMARY:${esc2((TASK_KINDS[t.kind]?.label || 'Task') + ': ' + t.title)}`, desc ? `DESCRIPTION:${esc2(desc)}` : '', 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc2(t.title)}`, `TRIGGER:${alarm}`, 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+    }
+    function downloadTaskICS(t) {
+      const blob = new Blob([taskICS(t)], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'lumen-task.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    /* ---- Rendering ---- */
+    function taskRowHTML(t, opts = {}) {
+      const k = TASK_KINDS[t.kind] || TASK_KINDS.other;
+      const d = taskDue(t);
+      const person = t.personId ? state.people.find((p) => p.id === t.personId) : null;
+      const job = t.jobId ? state.jobs.find((j) => j.id === t.jobId) : null;
+      const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      let contact = '';
+      if (!t.done && person) {
+        if (t.kind === 'call' && person.phone) contact = `<a class="task-act" href="${esc(telHref(person.phone))}" aria-label="Call ${esc(person.name)}" title="Call ${esc(person.phone)}">${ico('phone', 15)}</a>`;
+        else if ((t.kind === 'email' || t.kind === 'message') && person.email) contact = `<a class="task-act" href="mailto:${esc(person.email)}" aria-label="Email ${esc(person.name)}" title="Email ${esc(person.email)}">${ico('mail', 15)}</a>`;
+      }
+      const doneMeta = t.done && t.doneAt ? `<span class="task-due tone-done">${ico('checkSquare', 12)} Done ${esc(formatDate(String(t.doneAt).slice(0, 10)))}</span>` : `<span class="task-due tone-${d.tone}">${ico(d.tone === 'overdue' ? 'clock' : 'calendar', 12)} ${esc(d.label)}</span>`;
+      return `<div class="task-row ${t.done ? 'is-done' : ''} tone-${t.done ? 'done' : d.tone}" data-task-id="${t.id}">
+        <button type="button" class="task-check" data-task-check="${t.id}" role="checkbox" aria-checked="${t.done}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${checkSvg}</button>
+        <div class="task-main" data-task-edit="${t.id}" role="button" tabindex="0">
+          <div class="task-title"><span class="task-kind" style="color:${k.color}" title="${k.label}">${ico(k.icon, 14)}</span><span class="task-title-text">${esc(t.title)}</span></div>
+          <div class="task-meta">${doneMeta}${person && !opts.hidePerson ? `<span class="chip">${ico('user', 12)}${esc(person.name)}</span>` : ''}${job && !opts.hideJob ? `<span class="chip">${ico('briefcase', 12)}${esc(job.company)}</span>` : ''}</div>
+        </div>
+        <div class="task-actions">${contact}${t.done ? '' : `<button type="button" class="task-act" data-task-snooze="${t.id}" aria-label="Snooze" title="Snooze">${ico('clock', 15)}</button>`}</div>
+      </div>`;
+    }
+
+    function taskSectionHTML({ personId = '', jobId = '' }) {
+      const list = (state.tasks || []).filter((t) => !t.done && ((personId && t.personId === personId) || (jobId && t.jobId === jobId))).sort(cmpTask);
+      return `<div class="section-block">
+        <div class="section-head">
+          <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Tasks &amp; follow-ups (${list.length})</span>
+          <button type="button" class="btn btn-sm" data-task-add data-person-id="${esc(personId)}" data-job-id="${esc(jobId)}" data-kind="${personId ? 'call' : 'other'}">${ico('plus', 14)} Add</button>
+        </div>
+        <div class="task-list">${list.length ? list.map((t) => taskRowHTML(t, { hidePerson: Boolean(personId), hideJob: Boolean(jobId) })).join('') : '<span class="task-empty-inline">No open tasks. Add a follow-up so nothing slips.</span>'}</div>
+      </div>`;
+    }
+
+    function homeTasksSectionHTML() {
+      const b = taskBuckets();
+      const due = [...b.overdue, ...b.today];
+      const rows = due.slice(0, 5).map((t) => taskRowHTML(t)).join('');
+      const more = due.length > 5 ? due.length - 5 : 0;
+      return `<div class="home-panel glass">
+        <div class="section-head">
+          <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Today's tasks</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${b.overdue.length ? `<span class="badge badge-archived">${b.overdue.length} overdue</span>` : ''}
+            <span class="chip">${b.today.length} today</span>
+            <button type="button" class="btn btn-sm" data-task-add data-kind="call">${ico('plus', 14)} Add task</button>
+          </div>
+        </div>
+        <div class="task-list">
+          ${rows || `<div class="task-empty"><div class="task-empty-icon">${ico('checkSquare', 22)}</div><div><strong>${b.open.length ? 'Nothing due today' : 'No tasks yet'}</strong><span>${b.open.length ? 'You are clear. ' + b.upcoming.length + ' coming up.' : 'Add a follow-up call or email so nothing slips.'}</span></div></div>`}
+        </div>
+        ${more || b.open.length ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>${more ? `+${more} more · ` : ''}View all tasks →</button>` : ''}
+      </div>`;
+    }
+
+    const TASK_GROUPS = [['overdue', 'Overdue'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'This week'], ['later', 'Later'], ['none', 'No date']];
+
+    function renderTasks() {
+      const list = document.getElementById('tasks-list');
+      if (!list) return;
+      const b = taskBuckets();
+      const f = ui.taskFilter || 'open';
+      const filters = [['open', 'Open', b.open.length], ['today', 'Today', b.today.length + b.overdue.length], ['overdue', 'Overdue', b.overdue.length], ['upcoming', 'Upcoming', b.upcoming.length], ['done', 'Done', b.done.length]];
+      document.getElementById('tasks-filters').innerHTML = filters.map(([id, label, n]) => `<button type="button" class="pill ${f === id ? 'active' : ''}" data-task-filter="${id}">${label} <span style="opacity:0.65">${n}</span></button>`).join('');
+      const summary = document.getElementById('tasks-summary');
+      if (summary) summary.textContent = b.open.length ? `${b.overdue.length} overdue · ${b.today.length} due today · ${b.upcoming.length} upcoming` : 'Nothing open. Add a follow-up above.';
+
+      let html = '';
+      if (f === 'done') {
+        html = b.done.length ? `<div class="task-group"><div class="task-group-head"><span>Completed</span><span class="task-group-count">${b.done.length}</span></div>${b.done.map((t) => taskRowHTML(t)).join('')}</div>` : '';
+      } else {
+        const pool = f === 'today' ? [...b.overdue, ...b.today] : f === 'overdue' ? b.overdue : f === 'upcoming' ? b.upcoming : b.open;
+        const byGroup = {};
+        pool.forEach((t) => { (byGroup[taskDue(t).group] = byGroup[taskDue(t).group] || []).push(t); });
+        html = TASK_GROUPS.filter(([g]) => byGroup[g]).map(([g, label]) => `<div class="task-group ${g === 'overdue' ? 'is-overdue' : ''}"><div class="task-group-head"><span>${label}</span><span class="task-group-count">${byGroup[g].length}</span></div>${byGroup[g].map((t) => taskRowHTML(t)).join('')}</div>`).join('');
+      }
+      if (!html) {
+        const msg = { open: ['No open tasks', 'Add a follow-up call or email above. Try "Call Maya tomorrow at 3pm".'], today: ['Nothing due today', 'You are all caught up.'], overdue: ['Nothing overdue', 'Nice. Nothing is slipping.'], upcoming: ['Nothing coming up', 'Give your next follow-up a date.'], done: ['Nothing completed yet', 'Finished tasks show up here.'] }[f];
+        html = `<div class="task-empty big"><div class="task-empty-icon">${ico('checkSquare', 26)}</div><div><strong>${msg[0]}</strong><span>${msg[1]}</span></div></div>`;
+      }
+      list.innerHTML = html;
+      renderQuickAddOptions();
+    }
+
+    /* ---- Quick add bar ---- */
+    ui.quick = ui.quick || { kind: '', due: '' };
+    function renderQuickAddOptions() {
+      const q = ui.quick;
+      const kinds = document.getElementById('tq-kinds');
+      const dates = document.getElementById('tq-dates');
+      if (!kinds || !dates) return;
+      kinds.innerHTML = QUICK_KINDS.map((k) => `<button type="button" class="pill ${q.kind === k ? 'active' : ''}" data-qkind="${k}" aria-pressed="${q.kind === k}">${ico(TASK_KINDS[k].icon, 13)} ${TASK_KINDS[k].label}</button>`).join('');
+      const today = localToday();
+      const opts = [['today', 'Today', today], ['tomorrow', 'Tomorrow', addDaysISO(today, 1)], ['week', 'Next week', addDaysISO(today, ((8 - parseISO(today).getDay()) % 7) || 7)]];
+      dates.innerHTML = opts.map(([id, label, iso]) => `<button type="button" class="pill ${q.due === iso ? 'active' : ''}" data-qdue="${iso}" aria-pressed="${q.due === iso}">${label}</button>`).join('') +
+        `<label class="pill ${q.due && !opts.some((o) => o[2] === q.due) ? 'active' : ''} tq-pick">${ico('calendar', 13)} ${q.due && !opts.some((o) => o[2] === q.due) ? esc(formatDate(q.due)) : 'Pick'}<input type="date" id="tq-date" value="${esc(q.due || '')}" aria-label="Pick a due date" /></label>`;
+      updateQuickPreview();
+    }
+    function resolvedQuick() {
+      const p = parseQuickTask(document.getElementById('task-input')?.value || '');
+      return { ...p, kind: ui.quick.kind || p.kind, due: ui.quick.due || p.due };
+    }
+    function updateQuickPreview() {
+      const el = document.getElementById('tq-preview');
+      if (!el) return;
+      const input = document.getElementById('task-input');
+      if (!input || !input.value.trim()) { el.innerHTML = '<span class="tq-hint">Tip: type "Call Maya tomorrow at 3pm". Lumen picks up the type, person and date.</span>'; return; }
+      const r = resolvedQuick();
+      const person = r.personId ? state.people.find((p) => p.id === r.personId) : null;
+      const job = r.jobId ? state.jobs.find((j) => j.id === r.jobId) : null;
+      const bits = [`<span class="tq-chip">${ico(TASK_KINDS[r.kind].icon, 12)} ${TASK_KINDS[r.kind].label}</span>`];
+      if (person) bits.push(`<span class="tq-chip">${ico('user', 12)} ${esc(person.name)}</span>`);
+      if (job) bits.push(`<span class="tq-chip">${ico('briefcase', 12)} ${esc(job.company)}</span>`);
+      bits.push(`<span class="tq-chip">${ico('calendar', 12)} ${esc(taskDue({ due: r.due, time: r.time }).label)}</span>`);
+      el.innerHTML = bits.join('');
+    }
+    function submitQuickTask() {
+      const input = document.getElementById('task-input');
+      if (!input || !input.value.trim()) { input?.focus(); return; }
+      const r = resolvedQuick();
+      addTask({ title: r.title, kind: r.kind, due: r.due, time: r.time, personId: r.personId, jobId: r.jobId });
+      input.value = '';
+      ui.quick = { kind: '', due: '' };
+      renderTasks();
+      input.focus();
+      toast(r.due ? `Task added · ${taskDue({ due: r.due, time: r.time }).label}` : 'Task added');
+    }
+
+    /* ---- Task modal ---- */
+    function openTaskModal(existing = null, defaults = {}) {
+      const t = existing ? { ...existing } : newTask({ kind: defaults.kind || 'other', due: defaults.due || '', time: defaults.time || '', jobId: defaults.jobId || '', personId: defaults.personId || '', title: defaults.title || '' });
+      let kind = t.kind;
+      const today = localToday();
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">${existing ? 'Edit Task' : 'New Task'}</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+        <div class="field">
+          <label for="m-t-title">What needs doing? *</label>
+          <input id="m-t-title" class="input" value="${esc(t.title)}" placeholder="Call Maya about next steps" />
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <div class="tq-group wrap" id="m-t-kinds">${QUICK_KINDS.concat(['apply']).map((k) => `<button type="button" class="pill ${kind === k ? 'active' : ''}" data-mk="${k}">${ico(TASK_KINDS[k].icon, 13)} ${TASK_KINDS[k].label}</button>`).join('')}</div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="m-t-due">Due date</label>
+            <input id="m-t-due" class="input" type="date" value="${esc(t.due)}" />
+            <div class="tq-group wrap" style="margin-top:6px;">
+              <button type="button" class="pill" data-md="${today}">Today</button>
+              <button type="button" class="pill" data-md="${addDaysISO(today, 1)}">Tomorrow</button>
+              <button type="button" class="pill" data-md="${addDaysISO(today, 7)}">Next week</button>
+              <button type="button" class="pill" data-md="">No date</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="m-t-time">Time (optional)</label>
+            <input id="m-t-time" class="input" type="time" value="${esc(t.time || '')}" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="m-t-person">Person</label>
+            <select id="m-t-person" class="select"><option value="">None</option>${state.people.map((p) => `<option value="${p.id}" ${p.id === t.personId ? 'selected' : ''}>${esc(p.name)}${p.company ? ' · ' + esc(p.company) : ''}</option>`).join('')}</select>
+          </div>
+          <div class="field">
+            <label for="m-t-job">Job</label>
+            <select id="m-t-job" class="select"><option value="">None</option>${state.jobs.map((j) => `<option value="${j.id}" ${j.id === t.jobId ? 'selected' : ''}>${esc(j.company)} — ${esc(j.role)}</option>`).join('')}</select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="m-t-notes">Notes (optional)</label>
+          <textarea id="m-t-notes" class="notes-area" style="min-height:70px;" placeholder="Talking points, questions to ask, number to call…">${esc(t.notes || '')}</textarea>
+        </div>
+        <div class="modal-footer" style="justify-content:space-between;">
+          <div class="u-row8">
+            ${existing ? `<button type="button" class="btn btn-danger btn-sm" id="del-task-btn">${ico('trash', 14)} Delete</button>` : ''}
+            <button type="button" class="btn btn-sm" id="ics-task-btn" title="Download a calendar reminder">${ico('calendar', 14)} Add to calendar</button>
+          </div>
+          <div class="u-row8">
+            <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" id="save-task-btn">${existing ? 'Save' : 'Add task'}</button>
+          </div>
+        </div>`);
+      const read = () => ({
+        title: $('#m-t-title').value.trim(), kind, due: $('#m-t-due').value, time: $('#m-t-time').value,
+        personId: $('#m-t-person').value, jobId: $('#m-t-job').value, notes: $('#m-t-notes').value.trim()
+      });
+      $$('#m-t-kinds [data-mk]').forEach((b) => b.addEventListener('click', () => { kind = b.dataset.mk; $$('#m-t-kinds [data-mk]').forEach((x) => x.classList.toggle('active', x === b)); }));
+      $$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#m-t-due').value = b.dataset.md; }));
+      $('#ics-task-btn').addEventListener('click', () => { const r = read(); if (!r.title) return toast('Add a title first'); downloadTaskICS({ ...t, ...r }); });
+      $('#del-task-btn')?.addEventListener('click', () => { closeModal(); deleteTask(existing.id); });
+      $('#save-task-btn').addEventListener('click', () => {
+        const r = read();
+        const el = $('#m-t-title'); el.classList.toggle('input-error', !r.title);
+        if (!r.title) { el.focus(); return toast('Please describe the task'); }
+        if (existing) { Object.assign(existing, r); saveState(); closeModal(); refreshTaskViews(); toast('Task updated'); }
+        else { closeModal(); addTask(r); toast('Task added'); }
+      });
+      setTimeout(() => $('#m-t-title')?.focus(), 60);
+    }
+
+    /* ---- Snooze menu ---- */
+    function closeTaskMenu() { document.querySelectorAll('.task-menu').forEach((m) => m.remove()); }
+    function openSnoozeMenu(btn, id) {
+      closeTaskMenu();
+      const m = document.createElement('div');
+      m.className = 'task-menu';
+      m.setAttribute('role', 'menu');
+      m.innerHTML = `<button type="button" role="menuitem" data-snz="1">Tomorrow</button><button type="button" role="menuitem" data-snz="3">In 3 days</button><button type="button" role="menuitem" data-snz="7">Next week</button><label class="tm-pick" role="menuitem">Pick a date…<input type="date" aria-label="Snooze until" /></label>`;
+      document.body.appendChild(m);
+      const r = btn.getBoundingClientRect();
+      m.style.top = Math.min(window.innerHeight - 190, r.bottom + 6) + 'px';
+      m.style.left = Math.max(8, Math.min(window.innerWidth - 188, r.right - 180)) + 'px';
+      m.querySelectorAll('[data-snz]').forEach((b) => b.addEventListener('click', () => { closeTaskMenu(); snoozeTask(id, Number(b.dataset.snz)); }));
+      m.querySelector('input').addEventListener('change', (e) => { if (e.target.value) { closeTaskMenu(); snoozeTask(id, 0, e.target.value); } });
+    }
+
+    /* ---- Badges, reminders ---- */
+    function updateTaskBadges() {
+      const b = taskBuckets();
+      const n = b.overdue.length + b.today.length;
+      const top = document.getElementById('top-count-tasks');
+      if (top) { top.textContent = String(n); top.style.display = n ? '' : 'none'; top.classList.toggle('is-alert', b.overdue.length > 0); }
+      const tab = document.getElementById('tab-badge-tasks');
+      if (tab) { tab.textContent = n > 9 ? '9+' : String(n); tab.hidden = !n; }
+      try { if (navigator.setAppBadge) { n ? navigator.setAppBadge(n) : navigator.clearAppBadge && navigator.clearAppBadge(); } } catch {}
+    }
+    function maybeTaskReminder() {
+      if (document.body.classList.contains('signed-out') || document.querySelector('.modal-backdrop.open')) return;
+      const b = taskBuckets();
+      const n = b.overdue.length + b.today.length;
+      if (!n) return;
+      const key = 'lumen-task-reminder';
+      if (lsGet(key) === localToday()) return;
+      lsSet(key, localToday());
+      toast(`${n} task${n === 1 ? '' : 's'} need attention${b.overdue.length ? ' (' + b.overdue.length + ' overdue)' : ' today'}`, { label: 'View', run: () => { ui.taskFilter = 'today'; switchView('tasks'); } });
+    }
+
+    /* ---- Delegated events ---- */
+    document.addEventListener('click', (e) => {
+      const t = e.target;
+      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]')) closeTaskMenu();
+      const chk = t.closest('[data-task-check]');
+      if (chk) {
+        const id = chk.dataset.taskCheck;
+        const task = (state.tasks || []).find((x) => x.id === id);
+        const row = chk.closest('.task-row');
+        if (row && task && !task.done) { row.classList.add('completing'); setTimeout(() => setTaskDone(id, true), 260); } else setTaskDone(id, !task?.done);
+        return;
+      }
+      const snz = t.closest('[data-task-snooze]');
+      if (snz) { openSnoozeMenu(snz, snz.dataset.taskSnooze); return; }
+      const edit = t.closest('[data-task-edit]');
+      if (edit) { const task = (state.tasks || []).find((x) => x.id === edit.dataset.taskEdit); if (task) openTaskModal(task); return; }
+      const add = t.closest('[data-task-add]');
+      if (add) {
+        const person = add.dataset.personId || '';
+        openTaskModal(null, { personId: person, jobId: add.dataset.jobId || '', kind: add.dataset.kind || 'other', due: person || add.dataset.jobId ? addDaysISO(localToday(), 1) : '' });
+        return;
+      }
+      const flt = t.closest('[data-task-filter]');
+      if (flt) { ui.taskFilter = flt.dataset.taskFilter; renderTasks(); return; }
+      if (t.closest('[data-goto-tasks]')) { ui.taskFilter = 'open'; switchView('tasks'); return; }
+      const qk = t.closest('[data-qkind]');
+      if (qk) { ui.quick.kind = ui.quick.kind === qk.dataset.qkind ? '' : qk.dataset.qkind; renderQuickAddOptions(); return; }
+      const qd = t.closest('[data-qdue]');
+      if (qd) { ui.quick.due = ui.quick.due === qd.dataset.qdue ? '' : qd.dataset.qdue; renderQuickAddOptions(); return; }
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'tq-date') { ui.quick.due = e.target.value; renderQuickAddOptions(); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeTaskMenu();
+      if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.task-main')) { e.preventDefault(); e.target.click(); }
+      if (e.key === 'Enter' && e.target && e.target.id === 'task-input') { e.preventDefault(); submitQuickTask(); }
+    });
+    document.addEventListener('input', (e) => { if (e.target && e.target.id === 'task-input') updateQuickPreview(); });
+    document.getElementById('task-add-btn')?.addEventListener('click', submitQuickTask);
+
+    migrateFollowUps();
+    updateTaskBadges();
+    setTimeout(maybeTaskReminder, 6500);
+
+
+    /* ==========================================================================
        EVENT BINDINGS & INIT
        ========================================================================== */
     $$('.nav-btn, .mobile-tab').forEach((btn) =>
@@ -8634,11 +9284,13 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     $('#settings-theme-btn')?.addEventListener('click', toggleTheme);
     $('#hub-settings-btn')?.addEventListener('click', () => switchView('sync'));
     $('#hub-quick-add')?.addEventListener('click', () => {
-      if (ui.view === 'people') openPersonModal();
+      if (ui.view === 'tasks') openTaskModal();
+      else if (ui.view === 'people') openPersonModal();
       else openJobModal();
     });
     $('#mobile-fab')?.addEventListener('click', () => {
-      if (ui.view === 'people') openPersonModal();
+      if (ui.view === 'tasks') openTaskModal();
+      else if (ui.view === 'people') openPersonModal();
       else openJobModal();
     });
     $('#theme-toggle-mobile').addEventListener('click', toggleTheme);
@@ -8657,7 +9309,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     });
 
     $('#primary-add-btn').addEventListener('click', () => {
-      if (ui.view === 'people') openPersonModal();
+      if (ui.view === 'tasks') openTaskModal();
+      else if (ui.view === 'people') openPersonModal();
       else openJobModal();
     });
 
@@ -9320,16 +9973,94 @@ create policy "Users manage own Lumen data"
     }
 
     /* ==========================================================================
-       Touch gestures: swipe job cards (right = advance, left = archive/restore),
-       swipe from the left edge to go back from a detail view.
+       Touch gestures. attachSwipe() is shared by job cards and task rows:
+       right = advance / complete, left = archive / snooze, with Undo.
+       Swipe from the left edge to go back from a detail view.
        Buttons and menus remain the non-gesture path for every action.
        ========================================================================== */
-    (function initSwipeGestures() {
+    function attachSwipe(list, cfg) {
+      if (!list) return;
       const COMMIT_PX = 88;
       const LOCK_PX = 10;
+      let lastSwipeAt = 0;
+      let g = null;
+
+      list.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        const card = e.target.closest(cfg.itemSel);
+        if (!card) return;
+        const t = e.touches[0];
+        g = { card, x: t.clientX, y: t.clientY, dx: 0, locked: false, dead: false, armed: false };
+      }, { passive: true });
+
+      list.addEventListener('touchmove', (e) => {
+        if (!g || g.dead) return;
+        const t = e.touches[0];
+        const dx = t.clientX - g.x;
+        const dy = t.clientY - g.y;
+        if (!g.locked) {
+          if (Math.abs(dy) > LOCK_PX && Math.abs(dy) > Math.abs(dx)) { g.dead = true; return; }
+          if (Math.abs(dx) < LOCK_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+          g.locked = true;
+          g.card.classList.add('swiping');
+          g.card.classList.remove('swipe-settle');
+          list.classList.add('is-swiping');
+        }
+        const item = cfg.getItem(g.card);
+        const dir = dx > 0 ? 'right' : 'left';
+        const p = item && cfg.plan(item, dir);
+        // Rubber-band when there is nothing to do in this direction.
+        g.dx = p ? dx : dx * 0.25;
+        g.plan = p;
+        g.dir = dir;
+        const prog = Math.min(1, Math.abs(g.dx) / COMMIT_PX);
+        g.card.dataset.swipeDir = dir;
+        g.card.dataset.swipeLabel = p ? p.label : (dir === 'right' ? 'Nothing here' : 'Nothing here');
+        g.card.style.setProperty('--swipe-fg', p ? p.color : 'var(--text-tertiary)');
+        g.card.style.setProperty('--swipe-progress', String(prog));
+        g.card.style.transform = `translateX(${g.dx}px)`;
+        const armed = Boolean(p) && Math.abs(g.dx) >= COMMIT_PX;
+        if (armed !== g.armed) {
+          g.armed = armed;
+          g.card.classList.toggle('swipe-armed', armed);
+          if (armed && navigator.vibrate) navigator.vibrate(8);
+        }
+      }, { passive: true });
+
+      const end = (cancel) => {
+        if (!g) return;
+        const cur = g; g = null;
+        list.classList.remove('is-swiping');
+        if (!cur.locked) return;
+        lastSwipeAt = Date.now();
+        const card = cur.card;
+        const reset = () => {
+          card.classList.remove('swiping', 'swipe-armed');
+          card.removeAttribute('data-swipe-dir');
+          card.style.transform = '';
+        };
+        card.classList.add('swipe-settle');
+        if (!cancel && cur.armed && cur.plan) {
+          card.style.transform = `translateX(${cur.dir === 'right' ? 110 : -110}%)`;
+          card.style.opacity = '0';
+          setTimeout(() => cur.plan.run(), 180);
+        } else {
+          card.style.transform = 'translateX(0)';
+          setTimeout(() => { card.classList.remove('swipe-settle'); reset(); }, 230);
+        }
+      };
+      list.addEventListener('touchend', () => end(false));
+      list.addEventListener('touchcancel', () => end(true));
+
+      // A swipe must not also open the item.
+      list.addEventListener('click', (e) => {
+        if (Date.now() - lastSwipeAt < 400) { e.stopPropagation(); e.preventDefault(); }
+      }, true);
+    }
+
+    (function initSwipeGestures() {
       const EDGE_PX = 32;
       const flow = JOB_STATUSES.filter((x) => x.id !== 'Archived').map((x) => x.id);
-      let lastSwipeAt = 0;
 
       function moveJob(job, status) {
         const prev = job.status;
@@ -9356,94 +10087,35 @@ create policy "Users manage own Lumen data"
         });
       }
 
-      function plan(job, dir) {
+      function jobPlan(job, dir) {
         if (dir === 'right') {
-          if (job.status === 'Archived') return { to: 'Saved', label: 'Restore', color: 'var(--green)' };
+          if (job.status === 'Archived') return { label: 'Restore', color: 'var(--green)', run: () => moveJob(job, 'Saved') };
           const i = flow.indexOf(job.status);
           if (i < 0 || i >= flow.length - 1) return null;
-          return { to: flow[i + 1], label: `${flow[i + 1]} →`, color: 'var(--green)' };
+          return { label: `${flow[i + 1]} →`, color: 'var(--green)', run: () => moveJob(job, flow[i + 1]) };
         }
         if (job.status === 'Archived') return null;
-        return { to: 'Archived', label: '← Archive', color: 'var(--red)' };
+        return { label: '← Archive', color: 'var(--red)', run: () => moveJob(job, 'Archived') };
       }
 
-      const list = document.getElementById('jobs-list');
-      if (list) {
-        let g = null;
-        list.addEventListener('touchstart', (e) => {
-          if (e.touches.length !== 1) return;
-          const card = e.target.closest('.item-card[data-job-id]');
-          if (!card) return;
-          const t = e.touches[0];
-          g = { card, x: t.clientX, y: t.clientY, dx: 0, locked: false, dead: false, armed: false };
-        }, { passive: true });
-
-        list.addEventListener('touchmove', (e) => {
-          if (!g || g.dead) return;
-          const t = e.touches[0];
-          const dx = t.clientX - g.x;
-          const dy = t.clientY - g.y;
-          if (!g.locked) {
-            if (Math.abs(dy) > LOCK_PX && Math.abs(dy) > Math.abs(dx)) { g.dead = true; return; }
-            if (Math.abs(dx) < LOCK_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-            g.locked = true;
-            g.card.classList.add('swiping');
-            g.card.classList.remove('swipe-settle');
-            list.classList.add('is-swiping');
-          }
-          const job = state.jobs.find((j) => j.id === g.card.dataset.jobId);
-          const dir = dx > 0 ? 'right' : 'left';
-          const p = job && plan(job, dir);
-          // Rubber-band when there is nothing to do in this direction.
-          g.dx = p ? dx : dx * 0.25;
-          g.plan = p;
-          g.dir = dir;
-          const prog = Math.min(1, Math.abs(g.dx) / COMMIT_PX);
-          g.card.dataset.swipeDir = dir;
-          g.card.dataset.swipeLabel = p ? p.label : (dir === 'right' ? 'Last stage' : 'Archived');
-          g.card.style.setProperty('--swipe-fg', p ? p.color : 'var(--text-tertiary)');
-          g.card.style.setProperty('--swipe-progress', String(prog));
-          g.card.style.transform = `translateX(${g.dx}px)`;
-          const armed = Boolean(p) && Math.abs(g.dx) >= COMMIT_PX;
-          if (armed !== g.armed) {
-            g.armed = armed;
-            g.card.classList.toggle('swipe-armed', armed);
-            if (armed && navigator.vibrate) navigator.vibrate(8);
-          }
-        }, { passive: true });
-
-        const end = (cancel) => {
-          if (!g) return;
-          const cur = g; g = null;
-          list.classList.remove('is-swiping');
-          if (!cur.locked) return;
-          lastSwipeAt = Date.now();
-          const card = cur.card;
-          const finish = () => {
-            card.classList.remove('swiping', 'swipe-armed');
-            card.removeAttribute('data-swipe-dir');
-            card.style.transform = '';
-          };
-          if (!cancel && cur.armed && cur.plan) {
-            const job = state.jobs.find((j) => j.id === card.dataset.jobId);
-            card.classList.add('swipe-settle');
-            card.style.transform = `translateX(${cur.dir === 'right' ? 110 : -110}%)`;
-            card.style.opacity = '0';
-            setTimeout(() => { if (job) moveJob(job, cur.plan.to); }, 180);
-          } else {
-            card.classList.add('swipe-settle');
-            card.style.transform = 'translateX(0)';
-            setTimeout(() => { card.classList.remove('swipe-settle'); finish(); }, 230);
-          }
-        };
-        list.addEventListener('touchend', () => end(false));
-        list.addEventListener('touchcancel', () => end(true));
-
-        // A swipe must not also open the card.
-        list.addEventListener('click', (e) => {
-          if (Date.now() - lastSwipeAt < 400) { e.stopPropagation(); e.preventDefault(); }
-        }, true);
+      function taskPlan(task, dir) {
+        if (task.done) return dir === 'right' ? { label: 'Reopen', color: 'var(--green)', run: () => setTaskDone(task.id, false) } : null;
+        if (dir === 'right') return { label: '✓ Done', color: 'var(--green)', run: () => setTaskDone(task.id, true) };
+        return { label: '← Snooze 1 day', color: 'var(--amber)', run: () => snoozeTask(task.id, 1) };
       }
+
+      attachSwipe(document.getElementById('jobs-list'), {
+        itemSel: '.item-card[data-job-id]',
+        getItem: (card) => state.jobs.find((j) => j.id === card.dataset.jobId),
+        plan: jobPlan
+      });
+      ['tasks-list', 'home-dashboard', 'job-detail', 'person-detail'].forEach((id) =>
+        attachSwipe(document.getElementById(id), {
+          itemSel: '.task-row[data-task-id]',
+          getItem: (row) => (state.tasks || []).find((t) => t.id === row.dataset.taskId),
+          plan: taskPlan
+        })
+      );
 
       // Edge-swipe back from a detail view (Jobs / People).
       let b = null;
@@ -9474,6 +10146,9 @@ create policy "Users manage own Lumen data"
             if (ui.view === 'jobs' && state.jobs.length) {
               toast('Tip: swipe a job right to advance, left to archive');
               localStorage.setItem('lumen-swipe-hint', '1');
+            } else if (ui.view === 'tasks' && (state.tasks || []).length) {
+              toast('Tip: swipe a task right to finish it, left to snooze');
+              localStorage.setItem('lumen-swipe-hint', '1');
             }
           }, 2500);
         }
@@ -9481,7 +10156,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v21';
+    const APP_VERSION = 'v22';
     const APP_VERSION_DATE = '2026-12-01';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

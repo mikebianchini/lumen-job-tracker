@@ -1,6 +1,20 @@
 {
-  "latest": "v21",
+  "latest": "v22",
   "releases": [
+    {
+      "version": "v22",
+      "date": "2026-12-01",
+      "title": "Tasks and follow-ups",
+      "highlights": [
+        "New Tasks tab for follow-up calls, emails, messages and prep, with Overdue, Today, Tomorrow and This week groups",
+        "Quick add understands plain text like \"Call Maya tomorrow at 3pm\" and links the person and job for you",
+        "Snooze, undo, edit and delete; swipe a task right to finish it or left to snooze on your phone",
+        "Today's tasks on Home, and tasks and follow-ups on every person and job",
+        "Phone numbers on contacts with tap-to-call; due counts on the Tasks tab and the app icon",
+        "Add any task to your calendar as a reminder (.ics); a daily nudge when tasks are due",
+        "Tasks sync with your account. Existing follow-up dates became tasks automatically"
+      ]
+    },
     {
       "version": "v21",
       "date": "2026-12-01",
