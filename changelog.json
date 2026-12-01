@@ -1,6 +1,18 @@
 {
-  "latest": "v22",
+  "latest": "v23",
   "releases": [
+    {
+      "version": "v23",
+      "date": "2026-12-01",
+      "title": "People as a CRM table",
+      "highlights": [
+        "People is now a sortable table: name, company, category, relationship, last contact, next follow-up and linked jobs",
+        "One-tap actions on every row: call, email, log a contact, or add a follow-up",
+        "Set a relationship (Cold, Warm, Active) right in the table; stale contacts are highlighted",
+        "Filter by category or by Needs attention (no next step or an overdue follow-up); export everyone to CSV",
+        "Click a person to open their full profile in a side panel; phones get compact cards"
+      ]
+    },
     {
       "version": "v22",
       "date": "2026-12-01",
