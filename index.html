@@ -3741,9 +3741,9 @@
     .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
     .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-    .col-name { width: 19%; } .col-company { width: 11%; } .col-role { width: 13%; } .col-rel { width: 12%; }
-    .col-last { width: 11%; } .col-next { width: 15%; } .col-jobs { width: 5%; } .col-acts { width: 14%; }
-    .crm-table td.col-rel, .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
+    .col-name { width: 22%; } .col-company { width: 13%; } .col-role { width: 14%; }
+    .col-last { width: 12%; } .col-next { width: 17%; } .col-jobs { width: 6%; } .col-acts { width: 16%; }
+    .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
     .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
     .crm-table td { padding: 10px 10px; }
     .crm-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -3753,11 +3753,6 @@
     .col-last.is-stale, .crm-last.is-stale { color: var(--amber); font-weight: 600; }
     .crm-dash { color: var(--text-tertiary); }
 
-    .rel-wrap { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 3px 22px 3px 9px; border-radius: 999px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); }
-    .rel-wrap::after { content: "›"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 14px; line-height: 1; color: var(--text-tertiary); pointer-events: none; }
-    .rel-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rel); flex-shrink: 0; }
-    .rel-select { appearance: none; -webkit-appearance: none; border: 0; background: transparent; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-primary); cursor: pointer; padding: 2px 0; max-width: 100%; }
-    .rel-select:focus-visible { outline: 2px solid var(--accent); border-radius: 6px; }
 
     .crm-next {
       display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 5px 10px; border-radius: 999px; cursor: pointer;
@@ -3779,7 +3774,7 @@
     .crm-count { margin-top: 10px; font-size: 12.5px; color: var(--text-tertiary); }
     .crm-cards { display: none; }
 
-    @media (max-width: 1180px) { .col-jobs, .col-rel { display: none; } }
+    @media (max-width: 1180px) { .col-jobs { display: none; } }
     @media (max-width: 980px) {
       .crm-table-wrap { display: none; }
       .crm-cards { display: flex; flex-direction: column; gap: 10px; }
@@ -4512,7 +4507,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             roleType: 'Recruiter',
             email: 'c.bennett@apple.com',
             linkedin: 'https://linkedin.com',
-            warmth: 'Active',
             lastContact: '2026-11-19',
             followUpDate: '2026-11-25',
             notes: 'Super responsive and transparent about the interview loop. Send thank-you note after the craft deep dive.'
@@ -4525,7 +4519,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             roleType: 'Hiring Manager',
             email: 'dpark@apple.com',
             linkedin: 'https://linkedin.com',
-            warmth: 'Warm',
             lastContact: '2026-11-15',
             followUpDate: '2026-11-27',
             notes: 'Met during portfolio review. Cares deeply about typography, motion restraint, and shipping with engineering.'
@@ -4538,7 +4531,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             roleType: 'Referral',
             email: 'maya@linear.app',
             linkedin: 'https://linkedin.com',
-            warmth: 'Warm',
             lastContact: '2026-11-12',
             followUpDate: '',
             notes: 'Former colleague from Airbnb. Put in a strong internal referral and shared tips on the work trial.'
@@ -5556,7 +5548,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           if (btn.dataset.nudgeAction === 'outreach') {
             openOutreachModal({ name: 'Hiring Team', company: job.company, role: job.role });
           } else if (btn.dataset.nudgeAction === 'person') {
-            openPersonModal({ name: '', title: '', company: job.company, roleType: 'Referral', email: '', linkedin: '', warmth: 'Warm', lastContact: new Date().toISOString().slice(0, 10), followUpDate: '', notes: '' });
+            openPersonModal({ name: '', title: '', company: job.company, roleType: 'Referral', email: '', linkedin: '', lastContact: new Date().toISOString().slice(0, 10), followUpDate: '', notes: '' });
           } else if (btn.dataset.nudgeAction === 'resume') {
             ui.selectedJobId = job.id;
             switchView('jobs');
@@ -6410,11 +6402,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
        PEOPLE: CRM table. Sortable columns, relationship, last contact, next
        follow-up (from Tasks), quick actions, and a slide-in contact panel.
        ========================================================================== */
-    const REL_OPTIONS = ['Cold', 'Warm', 'Active'];
-    const REL_RANK = { Active: 3, Warm: 2, Cold: 1 };
     const ROLE_SHORT = { 'Peer / Coffee Chat': 'Coffee chat', 'Hiring Manager': 'Hiring mgr' };
     const roleShort = (r) => ROLE_SHORT[r] || r;
-    const relColor = (w) => (w === 'Active' ? 'var(--green)' : w === 'Cold' ? 'var(--slate)' : 'var(--amber)');
     ui.peopleSort = ui.peopleSort || { key: 'name', dir: 1 };
 
     function lastContactInfo(iso) {
@@ -6440,7 +6429,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (key === 'name') return (p.name || '').toLowerCase();
       if (key === 'company') return (p.company || '').toLowerCase() || '￿';
       if (key === 'role') return PEOPLE_ROLES.indexOf(p.roleType);
-      if (key === 'rel') return REL_RANK[p.warmth || 'Warm'] || 0;
       if (key === 'last') return p.lastContact ? String(p.lastContact).slice(0, 10) : '';
       if (key === 'next') { const nt = nextPersonTask(p.id); return nt ? (nt.due || '9998') : '9999'; }
       if (key === 'jobs') return jobs;
@@ -6454,7 +6442,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const nt = nextPersonTask(p.id);
       const d = nt ? taskDue(nt) : null;
       const sel = p.id === ui.selectedPersonId && ui.mobileDetailOpen ? 'selected' : '';
-      const relSel = `<span class="rel-wrap" style="--rel:${relColor(p.warmth || 'Warm')}"><span class="rel-dot"></span><select class="rel-select" data-rel="${p.id}" aria-label="Relationship with ${esc(p.name)}">${REL_OPTIONS.concat(REL_OPTIONS.includes(p.warmth || 'Warm') ? [] : [p.warmth]).map((o) => `<option value="${esc(o)}" ${o === (p.warmth || 'Warm') ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></span>`;
       const nextCell = nt
         ? `<button type="button" class="crm-next tone-${d.tone}" data-task-edit="${nt.id}" title="${esc(nt.title)}">${ico(TASK_KINDS[nt.kind]?.icon || 'checkSquare', 13)}<span>${esc(d.label)}</span></button>`
         : `<button type="button" class="crm-next none" data-p-act="task" data-pid="${p.id}">${ico('plus', 13)}<span>Schedule</span></button>`;
@@ -6464,7 +6451,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
         <button type="button" class="crm-act" data-p-act="task" data-pid="${p.id}" aria-label="Add a follow-up for ${esc(p.name)}" title="Add follow-up">${ico('plus', 15)}</button>
       </div>`;
-      return { bg, fg, jobs, lc, nextCell, relSel, acts, sel };
+      return { bg, fg, jobs, lc, nextCell, acts, sel };
     }
 
     function renderPeople() {
@@ -6511,7 +6498,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}</div><div class="crm-sub">${esc(p.title || '')}</div></div></div></td>
           <td class="col-company">${esc(p.company || '—')}</td>
           <td class="col-role"><span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span></td>
-          <td class="col-rel">${r.relSel}</td>
           <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
           <td class="col-next">${r.nextCell}</td>
           <td class="col-jobs">${r.jobs.length ? `<span class="chip" title="${esc(r.jobs.map((j) => j.company).join(', '))}">${ico('briefcase', 12)}${r.jobs.length}</span>` : '<span class="crm-dash">—</span>'}</td>
@@ -6527,7 +6513,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span>
           </div>
           <div class="crm-card-meta">
-            ${r.relSel}
             <span class="crm-last ${r.lc.stale ? 'is-stale' : ''}">${ico('clock', 12)} ${esc(r.lc.label)}</span>
             ${r.nextCell}
           </div>
@@ -6537,7 +6522,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
       el.innerHTML = `
         <div class="crm-table-wrap glass"><table class="crm-table">
-          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('rel', 'Relationship', 'col-rel')}${th('last', 'Last contact', 'col-last')}${th('next', 'Next follow-up', 'col-next')}${th('jobs', 'Jobs', 'col-jobs')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last contact', 'col-last')}${th('next', 'Next follow-up', 'col-next')}${th('jobs', 'Jobs', 'col-jobs')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
         <div class="crm-cards">${cards}</div>
@@ -6561,11 +6546,11 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     function exportPeopleCSV() {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const head = ['Name', 'Title', 'Company', 'Category', 'Relationship', 'Email', 'Phone', 'LinkedIn', 'Last contact', 'Next follow-up', 'Next follow-up due', 'Linked jobs'];
+      const head = ['Name', 'Title', 'Company', 'Category', 'Email', 'Phone', 'LinkedIn', 'Last contact', 'Next follow-up', 'Next follow-up due', 'Linked jobs'];
       const lines = state.people.map((p) => {
         const nt = nextPersonTask(p.id);
         const jobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id)).map((j) => j.company + ' - ' + j.role).join('; ');
-        return [p.name, p.title, p.company, p.roleType, p.warmth || 'Warm', p.email, p.phone, p.linkedin, p.lastContact, nt ? nt.title : '', nt ? nt.due : '', jobs].map(q).join(',');
+        return [p.name, p.title, p.company, p.roleType, p.email, p.phone, p.linkedin, p.lastContact, nt ? nt.title : '', nt ? nt.due : '', jobs].map(q).join(',');
       });
       const blob = new Blob(['﻿' + [head.map(q).join(',')].concat(lines).join('\r\n')], { type: 'text/csv;charset=utf-8' });
       const a = document.createElement('a');
@@ -6582,7 +6567,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const sort = t.closest('[data-psort]');
         if (sort) {
           const k = sort.dataset.psort;
-          ui.peopleSort = ui.peopleSort.key === k ? { key: k, dir: -ui.peopleSort.dir } : { key: k, dir: k === 'last' || k === 'rel' || k === 'jobs' ? -1 : 1 };
+          ui.peopleSort = ui.peopleSort.key === k ? { key: k, dir: -ui.peopleSort.dir } : { key: k, dir: k === 'last' || k === 'jobs' ? -1 : 1 };
           renderPeople(); return;
         }
         const flt = t.closest('#people-toolbar [data-pfilter]');
@@ -6608,15 +6593,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (t.closest('a, button, select, label, input')) return;
         const row = t.closest('#people-table [data-person-id]');
         if (row) { ui.selectedPersonId = row.dataset.personId; ui.mobileDetailOpen = true; renderPeople(); }
-      });
-      document.addEventListener('change', (e) => {
-        const sel = e.target.closest && e.target.closest('.rel-select');
-        if (!sel) return;
-        const p = state.people.find((x) => x.id === sel.dataset.rel);
-        if (!p) return;
-        p.warmth = sel.value;
-        saveState(); renderPeople();
-        toast(`${p.name}: ${sel.value}`);
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && ui.view === 'people' && ui.mobileDetailOpen && !document.querySelector('.modal-backdrop.open')) {
@@ -6684,8 +6660,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <span class="meta-value">${esc(person.roleType)}</span>
           </div>
           <div class="meta-tile">
-            <span class="meta-label">${ico("heart", 13, "var(--accent)")} Relationship</span>
-            <span class="meta-value">${esc(person.warmth || 'Warm')}</span>
+            <span class="meta-label">${ico("briefcase", 13, "var(--accent)")} Linked jobs</span>
+            <span class="meta-value">${linkedJobs.length}</span>
           </div>
           <div class="meta-tile">
             <span class="meta-label">${ico("clock", 13, "var(--teal)")} Last Talked</span>
@@ -8797,7 +8773,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     window.openPersonModal = function (existing = null) {
       const p = existing || {
         name: '', title: '', company: '', roleType: 'Recruiter', email: '', linkedin: '',
-        warmth: 'Warm', lastContact: new Date().toISOString().slice(0, 10), followUpDate: '', notes: ''
+        lastContact: new Date().toISOString().slice(0, 10), followUpDate: '', notes: ''
       };
       openModal(`
         <div class="modal-header">
@@ -8825,9 +8801,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <div class="form-row">
           <div class="field"><label>Email</label><input id="m-p-email" class="input" type="email" value="${esc(p.email)}" placeholder="name@company.com" /></div>
           <div class="field"><label>Phone</label><input id="m-p-phone" class="input" type="tel" inputmode="tel" value="${esc(p.phone || '')}" placeholder="(555) 123-4567" /></div>
-        </div>
-        <div class="field"><label for="m-p-warmth">Relationship</label>
-          <select id="m-p-warmth" class="select">${REL_OPTIONS.concat(REL_OPTIONS.includes(p.warmth || 'Warm') ? [] : [p.warmth]).map((o) => `<option value="${esc(o)}" ${o === (p.warmth || 'Warm') ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>
         </div>
         <div class="modal-footer">
           <button class="btn" onclick="closeModal()">Cancel</button>
@@ -8891,7 +8864,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           roleType: $('#m-p-role').value,
           email: $('#m-p-email').value.trim(),
           phone: $('#m-p-phone').value.trim(),
-          warmth: $('#m-p-warmth').value,
           linkedin: $('#m-p-linkedin').value.trim(),
           lastContact: existing?.lastContact || '',
           followUpDate: existing?.followUpDate || '',
@@ -10376,7 +10348,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v23';
+    const APP_VERSION = 'v24';
     const APP_VERSION_DATE = '2026-12-01';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
