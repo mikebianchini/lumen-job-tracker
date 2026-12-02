@@ -3741,8 +3741,8 @@
     .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
     .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-    .col-name { width: 34%; } .col-company { width: 15%; } .col-role { width: 15%; }
-    .col-last { width: 13%; } .col-jobs { width: 7%; } .col-acts { width: 16%; }
+    .col-name { width: 31%; } .col-company { width: 14%; } .col-role { width: 16%; }
+    .col-last { width: 12%; } .col-jobs { width: 7%; } .col-acts { width: 20%; }
     .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
     .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
     .crm-table td { padding: 10px 10px; }
@@ -3786,7 +3786,7 @@
       .crm-last { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-secondary); }
       .crm-card .crm-acts { justify-content: flex-start; }
       .crm-act { width: 44px; height: 44px; }
-      .people-tools { display: none; }
+      .people-tools #people-export { display: none; }
     }
 
     /* Slide-in contact panel */
@@ -3940,6 +3940,26 @@
       .task-empty span { line-height: 1.45; }
       .task-empty .btn { flex: 1 1 100%; }
     }
+
+    /* Editable categories, notes */
+    .cat-wrap { position: relative; display: inline-flex; max-width: 100%; }
+    .cat-wrap::after { content: "›"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 13px; line-height: 1; color: var(--accent-text); pointer-events: none; }
+    .cat-select {
+      appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; max-width: 100%; text-overflow: ellipsis;
+      font: inherit; font-size: 12.5px; font-weight: 650; padding: 4px 24px 4px 11px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent-text);
+    }
+    .cat-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .cat-wrap.in-tile .cat-select { font-size: 16px; font-weight: 600; padding: 0 22px 0 0; background: transparent; color: var(--text-primary); }
+    .cat-wrap.in-tile::after { right: 2px; color: var(--text-tertiary); }
+    .cat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .cat-row .cat-name { flex: 1; min-width: 0; }
+    .cat-add { display: flex; gap: 8px; margin-top: 6px; }
+    .cat-add .input { flex: 1; min-width: 0; }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .hint { margin: 0 0 10px; font-size: 12.5px; color: var(--text-tertiary); }
+    .muted { color: var(--text-tertiary); font-weight: 450; }
   </style>
 </head>
 <body class="signed-out">
@@ -4681,6 +4701,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         events: [],
         homeOrder: ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
         tasks: [],
+        peopleRoles: ['Recruiter', 'Hiring Manager', 'Referral', 'Peer / Coffee Chat'],
         profile: {
           name: '',
           headline: '',
@@ -5163,7 +5184,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <div class="crm-acts">
             ${p.phone ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>` : ''}
             ${p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : ''}
-            <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
+            <button type="button" class="crm-act" data-p-act="note" data-pid="${p.id}" aria-label="Add a note about ${esc(p.name)}" title="Add note">${ico('message', 15)}</button>
+        <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
             <button type="button" class="crm-act" data-p-act="task" data-pid="${p.id}" aria-label="Schedule a follow-up with ${esc(p.name)}" title="Schedule follow-up">${ico('plus', 15)}</button>
           </div>
         </div>`;
@@ -6473,6 +6495,170 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
        VIEW 2: PEOPLE CRM
        ========================================================================== */
     /* ==========================================================================
+       PEOPLE CATEGORIES (editable) and QUICK NOTES
+       ========================================================================== */
+    const DEFAULT_ROLES = ['Recruiter', 'Hiring Manager', 'Referral', 'Peer / Coffee Chat'];
+    const NOTE_TAGS = ['Call', 'Coffee Chat', 'Referral', 'Follow-Up', 'Note'];
+
+    /* PEOPLE_ROLES is shared by filters, sorting and forms, so it is updated in place. */
+    function syncPeopleRoles() {
+      const list = Array.isArray(state.peopleRoles) && state.peopleRoles.length ? state.peopleRoles.map(String) : DEFAULT_ROLES.slice();
+      (state.people || []).forEach((p) => { if (p.roleType && !list.includes(p.roleType)) list.push(p.roleType); });
+      state.peopleRoles = list;
+      PEOPLE_ROLES.length = 0;
+      PEOPLE_ROLES.push(...list);
+    }
+    function addPeopleRole(name) {
+      const n = String(name || '').trim();
+      if (!n) return '';
+      const existing = PEOPLE_ROLES.find((r) => r.toLowerCase() === n.toLowerCase());
+      if (existing) return existing;
+      state.peopleRoles = [...PEOPLE_ROLES, n];
+      syncPeopleRoles();
+      return n;
+    }
+    function roleOptionsHTML(selected, withNew = true) {
+      const opts = PEOPLE_ROLES.concat(!selected || PEOPLE_ROLES.includes(selected) ? [] : [selected]);
+      return opts.map((r) => `<option value="${esc(r)}" ${r === selected ? 'selected' : ''}>${esc(r)}</option>`).join('') + (withNew ? '<option value="__new__">+ New category…</option>' : '');
+    }
+    /* Category shown as an editable pill (table, cards, profile panel) */
+    function catSelectHTML(p, o = {}) {
+      const cur = p.roleType || PEOPLE_ROLES[0] || '';
+      const opts = PEOPLE_ROLES.concat(PEOPLE_ROLES.includes(cur) ? [] : [cur]);
+      return `<span class="cat-wrap ${o.tile ? 'in-tile' : ''}"><select class="cat-select" data-cat="${p.id}" aria-label="Category for ${esc(p.name)}" title="${esc(cur)}">${opts.map((r) => `<option value="${esc(r)}" ${r === cur ? 'selected' : ''}>${esc(o.tile ? r : roleShort(r))}</option>`).join('')}<option value="__new__">+ New category…</option></select></span>`;
+    }
+
+    function addPersonNote(person, text, tag = 'Note', opts = {}) {
+      if (!Array.isArray(person.comments)) person.comments = [];
+      const note = { id: uid('pn'), tag, text, createdAt: new Date().toISOString(), pinned: false };
+      person.comments.unshift(note);
+      const prevContact = person.lastContact;
+      if (opts.logContact !== false) person.lastContact = localToday();
+      logActivity({ kind: 'person', title: `${tag} note on ${person.name}${person.company ? ' (' + person.company + ')' : ''}`, detail: text.slice(0, 140), targetType: 'person', targetId: person.id });
+      return { note, prevContact };
+    }
+
+    function openPersonNoteModal(person) {
+      let tag = 'Note';
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Note about ${esc(person.name)}</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+        <div class="field">
+          <label for="m-n-text">What should you remember?</label>
+          <textarea id="m-n-text" class="notes-area" style="min-height:110px;" placeholder="A call takeaway, how you met, what they care about, what to ask next time…"></textarea>
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <div class="tq-group wrap" id="m-n-tags">${NOTE_TAGS.map((t) => `<button type="button" class="pill ${t === tag ? 'active' : ''}" data-nt="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+        </div>
+        <label class="check-row"><input type="checkbox" id="m-n-log" checked /> <span>Also log this as contact today</span></label>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" id="save-note-btn">Save note</button>
+        </div>`);
+      $$('#m-n-tags [data-nt]').forEach((b) => b.addEventListener('click', () => { tag = b.dataset.nt; $$('#m-n-tags [data-nt]').forEach((x) => x.classList.toggle('active', x === b)); }));
+      $('#save-note-btn').addEventListener('click', () => {
+        const text = $('#m-n-text').value.trim();
+        $('#m-n-text').classList.toggle('input-error', !text);
+        if (!text) { $('#m-n-text').focus(); return toast('Write a note first'); }
+        const { note, prevContact } = addPersonNote(person, text, tag, { logContact: $('#m-n-log').checked });
+        saveState();
+        closeModal();
+        renderCurrentView();
+        toast('Note saved', { label: 'Undo', run: () => { person.comments = person.comments.filter((c) => c.id !== note.id); person.lastContact = prevContact; saveState(); renderCurrentView(); } });
+      });
+      setTimeout(() => $('#m-n-text')?.focus(), 60);
+    }
+
+    function openNewCategoryModal(personId) {
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">New category</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+        <div class="field"><label for="m-c-name">Category name</label><input id="m-c-name" class="input" placeholder="Mentor, Investor, Alumni…" /></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" id="save-cat-btn">Add category</button>
+        </div>`);
+      const save = () => {
+        const name = $('#m-c-name').value.trim();
+        if (!name) { $('#m-c-name').focus(); return toast('Name the category'); }
+        const role = addPeopleRole(name);
+        const p = state.people.find((x) => x.id === personId);
+        if (p) p.roleType = role;
+        saveState(); closeModal(); renderCurrentView();
+        toast(p ? `${p.name}: ${role}` : `Added ${role}`);
+      };
+      $('#save-cat-btn').addEventListener('click', save);
+      $('#m-c-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+      setTimeout(() => $('#m-c-name')?.focus(), 60);
+    }
+
+    /* Manage categories: rename, add, delete (only when nobody uses it) */
+    function openCategoriesModal() {
+      const rowHTML = (name, count) => `<div class="cat-row" data-orig="${esc(name)}">
+        <input class="input cat-name" value="${esc(name)}" aria-label="Category name" />
+        <span class="chip">${count} ${count === 1 ? 'person' : 'people'}</span>
+        <button type="button" class="btn btn-sm btn-danger" data-cat-del ${count ? 'disabled title="Move these people to another category first"' : ''} aria-label="Delete category">${ico('trash', 14)}</button>
+      </div>`;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Categories</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+        <p class="hint">Rename a category to update everyone in it. A category can be deleted once nobody is in it.</p>
+        <div id="cat-rows">${PEOPLE_ROLES.map((r) => rowHTML(r, state.people.filter((p) => p.roleType === r).length)).join('')}</div>
+        <div class="cat-add">
+          <input id="cat-new" class="input" placeholder="Add a category, e.g. Mentor" />
+          <button type="button" class="btn btn-sm" id="cat-add-btn">${ico('plus', 14)} Add</button>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" id="cat-save-btn">Save</button>
+        </div>`);
+      const rows = $('#cat-rows');
+      rows.addEventListener('click', (e) => { const d = e.target.closest('[data-cat-del]'); if (d && !d.disabled) d.closest('.cat-row').remove(); });
+      const addRow = () => {
+        const inp = $('#cat-new'); const v = inp.value.trim();
+        if (!v) return inp.focus();
+        const div = document.createElement('div');
+        div.innerHTML = rowHTML(v, 0).trim();
+        const row = div.firstElementChild; row.dataset.orig = '';
+        rows.appendChild(row); inp.value = ''; inp.focus();
+      };
+      $('#cat-add-btn').addEventListener('click', addRow);
+      $('#cat-new').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addRow(); } });
+      $('#cat-save-btn').addEventListener('click', () => {
+        const list = [];
+        const renames = {};
+        let bad = '';
+        rows.querySelectorAll('.cat-row').forEach((row) => {
+          const name = row.querySelector('.cat-name').value.trim();
+          if (!name) { bad = 'Category names can not be empty'; return; }
+          if (list.some((x) => x.toLowerCase() === name.toLowerCase())) { bad = `"${name}" appears twice`; return; }
+          list.push(name);
+          const orig = row.dataset.orig;
+          if (orig && orig !== name) renames[orig] = name;
+        });
+        if (!bad && !list.length) bad = 'Keep at least one category';
+        if (bad) return toast(bad);
+        state.people.forEach((p) => { if (renames[p.roleType]) p.roleType = renames[p.roleType]; });
+        if (renames[ui.peopleFilter]) ui.peopleFilter = renames[ui.peopleFilter];
+        state.peopleRoles = list;
+        syncPeopleRoles();
+        if (ui.peopleFilter !== 'All' && ui.peopleFilter !== 'Attention' && !PEOPLE_ROLES.includes(ui.peopleFilter)) ui.peopleFilter = 'All';
+        saveState(); closeModal(); renderCurrentView();
+        toast('Categories updated');
+      });
+    }
+
+    syncPeopleRoles();
+
+
+    /* ==========================================================================
        PEOPLE: CRM table. Sortable columns, relationship, last contact, next
        follow-up (from Tasks), quick actions, and a slide-in contact panel.
        ========================================================================== */
@@ -6522,6 +6708,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const acts = `<div class="crm-acts">
         ${p.phone ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>` : `<button type="button" class="crm-act is-empty" data-p-act="addphone" data-pid="${p.id}" aria-label="Add a phone number for ${esc(p.name)}" title="Add phone number">${ico('phone', 15)}</button>`}
         ${p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : ''}
+        <button type="button" class="crm-act" data-p-act="note" data-pid="${p.id}" aria-label="Add a note about ${esc(p.name)}" title="Add note">${ico('message', 15)}</button>
         <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
         <button type="button" class="crm-act" data-p-act="task" data-pid="${p.id}" aria-label="Add a follow-up for ${esc(p.name)}" title="Add follow-up">${ico('plus', 15)}</button>
       </div>`;
@@ -6539,6 +6726,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $('#people-toolbar').innerHTML = `
         <div class="people-chips">${chips.map(([id, label, icon, n]) => `<button type="button" class="pill ${f === id ? 'active' : ''} ${id === 'Attention' && n ? 'is-alert' : ''}" data-pfilter="${id}">${ico(icon, 13)} ${label} <span style="opacity:0.65">${n}</span></button>`).join('')}</div>
         <div class="people-tools">
+          <button type="button" class="btn btn-sm" id="people-categories">${ico('layers', 14)} Categories</button>
           <button type="button" class="btn btn-sm" id="people-export" ${state.people.length ? '' : 'disabled'}>${ico('download', 14)} Export CSV</button>
         </div>`;
 
@@ -6571,7 +6759,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         return `<tr class="crm-row ${r.sel}" data-person-id="${p.id}" tabindex="0">
           <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}${p.title ? `<span class="crm-title"> · ${esc(p.title)}</span>` : ''}</div><div class="crm-nextline">${r.nextCell}</div></div></div></td>
           <td class="col-company">${esc(p.company || '—')}</td>
-          <td class="col-role"><span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span></td>
+          <td class="col-role">${catSelectHTML(p)}</td>
           <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
           <td class="col-jobs">${r.jobs.length ? `<span class="chip" title="${esc(r.jobs.map((j) => j.company).join(', '))}">${ico('briefcase', 12)}${r.jobs.length}</span>` : '<span class="crm-dash">—</span>'}</td>
           <td class="col-acts">${r.acts}</td>
@@ -6583,7 +6771,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <div class="crm-card-top">
             <div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div>
             <div class="u-min0 crm-card-id"><div class="crm-name">${esc(p.name)}</div><div class="crm-sub">${esc([p.title, p.company].filter(Boolean).join(' · '))}</div></div>
-            <span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span>
+            ${catSelectHTML(p)}
           </div>
           <div class="crm-card-meta">
             <span class="crm-last ${r.lc.stale ? 'is-stale' : ''}">${ico('clock', 12)} ${esc(r.lc.label)}</span>
@@ -6646,6 +6834,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const flt = t.closest('#people-toolbar [data-pfilter]');
         if (flt) { ui.peopleFilter = flt.dataset.pfilter; renderPeople(); return; }
         if (t.closest('#people-export')) { exportPeopleCSV(); return; }
+        if (t.closest('#people-categories')) { openCategoriesModal(); return; }
         if (t.closest('#person-backdrop')) { ui.mobileDetailOpen = false; closePersonDrawer(); renderPeople(); return; }
         const act = t.closest('[data-p-act]');
         if (act) {
@@ -6654,6 +6843,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           const what = act.dataset.pAct;
           if (what === 'task') openAddChooser({ personId: p.id, suggest: 'task', kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: addDaysISO(localToday(), 1) });
           else if (what === 'addphone') openPersonModal(p);
+          else if (what === 'note') openPersonNoteModal(p);
           else if (what === 'log') {
             const prev = p.lastContact;
             p.lastContact = localToday();
@@ -6666,6 +6856,16 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (t.closest('a, button, select, label, input')) return;
         const row = t.closest('#people-table [data-person-id]');
         if (row) { ui.selectedPersonId = row.dataset.personId; ui.mobileDetailOpen = true; renderPeople(); }
+      });
+      document.addEventListener('change', (e) => {
+        const sel = e.target.closest && e.target.closest('.cat-select');
+        if (!sel) return;
+        const p = state.people.find((x) => x.id === sel.dataset.cat);
+        if (!p) return;
+        if (sel.value === '__new__') { sel.value = p.roleType; openNewCategoryModal(p.id); return; }
+        p.roleType = sel.value;
+        saveState(); renderCurrentView();
+        toast(`${p.name}: ${sel.value}`);
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && ui.view === 'people' && ui.mobileDetailOpen && !document.querySelector('.modal-backdrop.open')) {
@@ -6729,8 +6929,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
         <div class="meta-grid">
           <div class="meta-tile">
-            <span class="meta-label">${ico("user", 13, "var(--accent)")} Role</span>
-            <span class="meta-value">${esc(person.roleType)}</span>
+            <span class="meta-label">${ico("user", 13, "var(--accent)")} Category</span>
+            <span class="meta-value">${catSelectHTML(person, { tile: true })}</span>
           </div>
           <div class="meta-tile">
             <span class="meta-label">${ico("briefcase", 13, "var(--accent)")} Linked jobs</span>
@@ -7527,6 +7727,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         timeline: state.timeline || [],
         events: state.events || [],
         tasks: state.tasks || [],
+        peopleRoles: state.peopleRoles || PEOPLE_ROLES.slice(),
         homeOrder: state.homeOrder || ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
         profile: state.profile || {},
         baseResume: state.baseResume,
@@ -7546,6 +7747,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (Array.isArray(data.timeline)) state.timeline = data.timeline;
       if (Array.isArray(data.events)) state.events = data.events;
       if (Array.isArray(data.tasks)) state.tasks = data.tasks;
+      if (Array.isArray(data.peopleRoles) && data.peopleRoles.length) state.peopleRoles = data.peopleRoles;
+      syncPeopleRoles();
       migrateFollowUps(true);
       if (Array.isArray(data.homeOrder) && data.homeOrder.length) state.homeOrder = data.homeOrder;
       if (data.profile && typeof data.profile === 'object') state.profile = { ...state.profile, ...data.profile };
@@ -8868,18 +9071,30 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <div class="form-row">
           <div class="field"><label>Title</label><input id="m-p-title" class="input" value="${esc(p.title)}" placeholder="Design Manager" /></div>
           <div class="field"><label>Category</label>
-            <select id="m-p-role" class="select">${PEOPLE_ROLES.map((r) => `<option value="${r}" ${r === p.roleType ? 'selected' : ''}>${r}</option>`).join('')}</select>
+            <select id="m-p-role" class="select">${roleOptionsHTML(p.roleType)}</select>
+            <input id="m-p-newrole" class="input" style="display:none; margin-top:6px;" placeholder="New category, e.g. Mentor" />
           </div>
         </div>
         <div class="form-row">
           <div class="field"><label>Email</label><input id="m-p-email" class="input" type="email" value="${esc(p.email)}" placeholder="name@company.com" /></div>
           <div class="field"><label>Phone</label><input id="m-p-phone" class="input" type="tel" inputmode="tel" value="${esc(p.phone || '')}" placeholder="(555) 123-4567" /></div>
         </div>
+        <div class="field">
+          <label for="m-p-note">Add a note about this person <span class="muted">(optional)</span></label>
+          <textarea id="m-p-note" class="notes-area" style="min-height:76px;" placeholder="How you met, what they care about, what to ask next time…"></textarea>
+          ${existing && Array.isArray(existing.comments) && existing.comments.length ? `<div class="hint" style="margin:4px 0 0;">${existing.comments.length} saved note${existing.comments.length === 1 ? '' : 's'}. Open their profile to read or edit them.</div>` : ''}
+        </div>
         <div class="modal-footer">
           <button class="btn" onclick="closeModal()">Cancel</button>
           <button class="btn btn-primary" id="save-person-modal-btn">${existing ? 'Save Changes' : 'Add Contact'}</button>
         </div>
       `);
+
+      $('#m-p-role').addEventListener('change', () => {
+        const isNew = $('#m-p-role').value === '__new__';
+        $('#m-p-newrole').style.display = isNew ? '' : 'none';
+        if (isNew) $('#m-p-newrole').focus();
+      });
 
       async function runPersonAutoFill(forceOverwrite = false) {
         const rawUrl = $('#m-p-linkedin').value.trim();
@@ -8930,11 +9145,18 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $('#save-person-modal-btn').addEventListener('click', () => {
         const name = $('#m-p-name').value.trim();
         const nEl = $('#m-p-name'); nEl.classList.toggle('input-error', !name); if (!name) { nEl.focus(); return toast('Please enter a Full Name'); }
+        let role = $('#m-p-role').value;
+        if (role === '__new__') {
+          const nn = $('#m-p-newrole').value.trim();
+          if (!nn) { $('#m-p-newrole').focus(); return toast('Name the new category'); }
+          role = addPeopleRole(nn);
+        }
+        const noteText = $('#m-p-note').value.trim();
         const payload = {
           name,
           company: $('#m-p-company').value.trim(),
           title: $('#m-p-title').value.trim(),
-          roleType: $('#m-p-role').value,
+          roleType: role,
           email: $('#m-p-email').value.trim(),
           phone: $('#m-p-phone').value.trim(),
           linkedin: $('#m-p-linkedin').value.trim(),
@@ -8945,10 +9167,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
         if (existing) {
           Object.assign(existing, payload);
-          toast('Contact updated');
+          if (noteText) addPersonNote(existing, noteText, 'Note', { logContact: false });
+          toast(noteText ? 'Contact updated, note added' : 'Contact updated');
         } else {
           const newPerson = { id: uid('person'), ...payload };
           state.people.unshift(newPerson);
+          if (noteText) addPersonNote(newPerson, noteText, 'Note', { logContact: false });
           logActivity({
             kind: 'person',
             title: `Added contact ${payload.name}`,
@@ -10515,7 +10739,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v27';
+    const APP_VERSION = 'v28';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
