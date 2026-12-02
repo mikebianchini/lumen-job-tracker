@@ -1,6 +1,19 @@
 {
-  "latest": "v24",
+  "latest": "v25",
   "releases": [
+    {
+      "version": "v25",
+      "date": "2026-12-02",
+      "title": "Tasks and events in one agenda",
+      "highlights": [
+        "Tasks and events now live together on the Agenda tab (formerly Tasks), with a filter for All, Tasks or Events",
+        "Every add button asks whether you are adding a task or an event, and suggests the likelier one",
+        "Quick add has a Task / Event switch; events pick up the type, date and time from what you type",
+        "On People, the next task or event is shown under each person's name",
+        "Job and person profiles show tasks and events in one list; the interview round strip stays on jobs",
+        "Today's agenda on Home includes events; Coming up lists what is next"
+      ]
+    },
     {
       "version": "v24",
       "date": "2026-12-01",
