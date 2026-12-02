@@ -1,6 +1,14 @@
 {
-  "latest": "v30",
+  "latest": "v31",
   "releases": [
+    {
+      "version": "v31",
+      "date": "2026-12-02",
+      "title": "Updates arrive reliably",
+      "highlights": [
+        "The app's version files are now always re-checked with the server, so new releases show up in the update banner and Update app right away"
+      ]
+    },
     {
       "version": "v30",
       "date": "2026-12-02",
