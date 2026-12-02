@@ -3396,7 +3396,7 @@
       .hero-bold .home-greeting { font-size: 24px; }
       .hero-goal { position: absolute; right: 16px; top: 14px; width: 76px; height: 76px; }
       .hero-goal .goal-num { font-size: 20px; }
-      .hero-goal .goal-of { font-size: 11px; }
+      .hero-goal .goal-of { font-size: 12px; }
       .hero-goal .goal-label { display: none; }
       .hero-bold .hero-kicker { padding-right: 84px; }
       .hero-bold .home-greeting { padding-right: 0; }
@@ -3471,7 +3471,7 @@
         background: linear-gradient(180deg, rgba(44, 44, 52, 0.97) 0%, rgba(26, 26, 32, 0.95) 100%);
         box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.16);
       }
-      .mobile-tabbar .mobile-tab { min-height: 52px; padding: 4px 2px; font-size: 12px; font-weight: 650; gap: 3px; border-radius: 999px; }
+      .mobile-tabbar .mobile-tab { min-height: 52px; padding: 4px 2px; font-size: 13px; font-weight: 650; gap: 3px; border-radius: 999px; }
       .mobile-tabbar .mobile-tab svg { padding: 4px 14px; width: 22px; height: 22px; }
       .mobile-tabbar .mobile-tab.active svg { background: var(--accent-soft); }
       .workspace { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
@@ -3712,7 +3712,7 @@
     .th-plain { display: block; padding: 12px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary); }
     .crm-ev-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .crm-ev-line + .crm-ev-line { margin-top: 5px; }
-    .ev-tag { flex: 0 0 56px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
+    .ev-tag { flex: 0 0 56px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; color: var(--text-tertiary); }
     .crm-next.is-prev { background: transparent; border-color: var(--glass-border-subtle); }
     .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
     .crm-table td { padding: 10px 10px; }
@@ -3968,7 +3968,7 @@
     .pc-status { display: flex; flex-direction: column; gap: 7px; min-width: 0; align-items: flex-start; }
     .pc-next { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 14px; border-radius: 12px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--text-primary); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
     .pc-next:hover { border-color: var(--accent); }
-    .pc-lab { font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-tertiary); }
+    .pc-lab { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--text-tertiary); }
     .pc-next strong { font-weight: 700; white-space: nowrap; }
     .pc-next-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
     .pc-next.tone-overdue { background: var(--red-soft); border-color: transparent; color: var(--red); }
@@ -4041,7 +4041,7 @@
     .fab {
       position: fixed; right: 28px; bottom: 28px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
       display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
-      background: linear-gradient(135deg, #ff385c 0%, #d70466 100%);
+      background: linear-gradient(135deg, #e00b41 0%, #d70466 100%);
       box-shadow: 0 14px 28px -8px rgba(215, 4, 102, 0.6), 0 2px 8px rgba(15, 23, 42, 0.2);
     }
     .fab svg { stroke-width: 2.4; transition: transform .22s var(--ease-spring); }
@@ -4124,6 +4124,20 @@
       .home-head .nl-summary { font-size: 15.5px; }
       #view-home::before { height: 320px; }
       .hh-chips { display: none; }
+    }
+
+    /* Accessibility pass (HIG audit): 44pt touch targets, text contrast, increased contrast */
+    .task-check { position: relative; }
+    .task-check::after { content: ""; position: absolute; inset: -8px; }
+    @media (pointer: coarse) {
+      .task-check::after { inset: -6px; }
+      .tq-group .pill, #tasks-filters .pill, .people-chips .pill { min-height: 44px; }
+    }
+    .home-card[data-tab="coming"] .pc-lab, .home-card .ev-tag, .home-head .hh-chip { color: var(--text-secondary); }
+    @media (prefers-contrast: more) {
+      :root { --text-tertiary: #4d4d4d; --text-secondary: #333333; --glass-border: #6b6b6b; --glass-border-subtle: #8a8a8a; }
+      [data-theme="dark"] { --text-tertiary: #cfcfcf; --text-secondary: #e6e6e6; --glass-border: #9a9a9a; --glass-border-subtle: #7a7a7a; }
+      .pc, .home-card, .item-card, .task-row { border-width: 1.5px; }
     }
   </style>
 </head>
@@ -10949,7 +10963,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v43';
+    const APP_VERSION = 'v44';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

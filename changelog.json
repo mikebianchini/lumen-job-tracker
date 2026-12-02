@@ -1,6 +1,16 @@
 {
-  "latest": "v43",
+  "latest": "v44",
   "releases": [
+    {
+      "version": "v44",
+      "date": "2026-12-02",
+      "title": "Easier to read and tap",
+      "highlights": [
+        "Larger tap areas for task checkboxes and filter chips on touch screens",
+        "Small labels are bigger and no longer all caps; tab bar labels are larger",
+        "Stronger contrast on the add button, plus a higher-contrast mode when your device asks for it"
+      ]
+    },
     {
       "version": "v43",
       "date": "2026-12-02",
