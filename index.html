@@ -2672,18 +2672,6 @@
         min-height: 38px;
       }
 
-      #hub-quick-add {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
-        min-height: 38px;
-        padding: 0;
-        border-radius: 50%;
-      }
-
-      #hub-quick-add span {
-        display: none;
-      }
 
       /* Generous mobile workspace with safe bottom clearance above floating glass tabbar */
       .workspace {
@@ -3471,7 +3459,7 @@
       .mobile-tabbar.mobile-tabbar {
         left: 14px; right: 14px; bottom: max(14px, env(safe-area-inset-bottom, 0px));
         max-width: 460px; margin: 0 auto;
-        display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: center;
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center;
         padding: 8px 6px; border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.75);
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.95) 100%);
@@ -3486,20 +3474,9 @@
       .mobile-tabbar .mobile-tab { min-height: 52px; padding: 4px 2px; font-size: 12px; font-weight: 650; gap: 3px; border-radius: 999px; }
       .mobile-tabbar .mobile-tab svg { padding: 4px 14px; width: 22px; height: 22px; }
       .mobile-tabbar .mobile-tab.active svg { background: var(--accent-soft); }
-      .mobile-fab {
-        justify-self: center; align-self: center; width: 62px; height: 62px; margin-top: -30px;
-        border-radius: 50%; border: 4px solid rgba(255, 255, 255, 0.92); cursor: pointer; color: #fff;
-        display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
-        background: linear-gradient(135deg, #ff385c 0%, #d70466 100%);
-        box-shadow: 0 10px 22px -4px rgba(215, 4, 102, 0.55), 0 2px 6px rgba(15, 23, 42, 0.18);
-        transition: transform .2s var(--ease-spring), box-shadow .2s;
-      }
-      [data-theme="dark"] .mobile-fab { border-color: rgba(38, 38, 46, 0.95); }
-      .mobile-fab:active { transform: scale(0.92); }
       .workspace { padding-bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
       .toast { bottom: calc(112px + env(safe-area-inset-bottom, 0px)); }
     }
-    @media (prefers-reduced-motion: reduce) { .mobile-fab { transition: none; } }
 
     /* Header: tinted surface and soft shadow so it separates from the page */
     .hub-topbar.hub-topbar {
@@ -3581,7 +3558,6 @@
     svg[width="15"], svg[width="16"], svg[width="17"], svg[width="18"], svg[width="19"] { stroke-width: 1.7; }
     .mobile-tabbar .mobile-tab svg { stroke-width: 1.6; }
     .mobile-tabbar .mobile-tab.active svg { stroke-width: 1.9; }
-    .mobile-fab svg { stroke-width: 2; }
 
     /* ==========================================================================
        Tasks and follow-ups
@@ -4060,6 +4036,31 @@
       }
       .pc .avatar-circle { transition: transform .22s var(--ease-spring); }
     }
+
+    /* Floating add button (every page) */
+    .fab {
+      position: fixed; right: 28px; bottom: 28px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
+      display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, #ff385c 0%, #d70466 100%);
+      box-shadow: 0 14px 28px -8px rgba(215, 4, 102, 0.6), 0 2px 8px rgba(15, 23, 42, 0.2);
+    }
+    .fab svg { stroke-width: 2.4; transition: transform .22s var(--ease-spring); }
+    .fab[aria-expanded="true"] svg { transform: rotate(45deg); }
+    .fab:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 3px; }
+    body.signed-out .fab { display: none; }
+    .fab-menu { width: 232px; transform-origin: bottom right; }
+    .workspace { padding-bottom: 104px; }
+    @media (max-width: 980px) {
+      .fab { right: 16px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: 56px; height: 56px; }
+      .workspace { padding-bottom: calc(168px + env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes menuIn { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+      .fab-menu { animation: menuIn .18s var(--ease-spring) both; }
+      .fab { transition: transform .2s var(--ease-spring), box-shadow .2s; }
+      .fab:active { transform: scale(0.92); }
+      @media (hover: hover) and (pointer: fine) { .fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 18px 32px -8px rgba(215, 4, 102, 0.65), 0 2px 8px rgba(15, 23, 42, 0.2); } }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -4240,10 +4241,6 @@
           <button class="icon-btn" id="hub-theme-btn" title="Toggle Light/Dark Mode" aria-label="Toggle theme">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
           </button>
-          <button class="btn btn-primary" id="hub-quick-add">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span>New Job</span>
-          </button>
         </div>
       </div>
     </header>
@@ -4263,10 +4260,6 @@
         <div class="topbar-actions">
           <button class="icon-btn" id="theme-toggle-mobile" title="Toggle Theme" aria-label="Toggle Theme" style="display: none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          </button>
-          <button class="btn btn-primary" id="primary-add-btn" style="display: none;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            <span id="primary-add-label">New Job</span>
           </button>
         </div>
       </header>
@@ -4610,9 +4603,6 @@
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="3"></rect><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path></svg>
       Jobs
     </button>
-    <button type="button" class="mobile-fab" id="mobile-fab" aria-label="Add">
-      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-    </button>
     <button class="mobile-tab" data-view="tasks">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
       Agenda<span class="tab-badge" id="tab-badge-tasks" hidden></span>
@@ -4622,6 +4612,10 @@
       People
     </button>
   </nav>
+
+  <button type="button" class="fab" id="fab" data-fab aria-label="Add" aria-haspopup="menu" aria-expanded="false" title="Add">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+  </button>
 
   <!-- Modal Backdrop -->
   <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
@@ -5163,25 +5157,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const searchVisible = viewName === 'jobs' || viewName === 'people';
       $('#search-wrap').style.display = searchVisible ? '' : 'none';
 
-      const addBtn = $('#primary-add-btn');
-      addBtn.style.display = 'none';
-      const hubAdd = $('#hub-quick-add');
-      if (hubAdd) {
-        const span = hubAdd.querySelector('span');
-        if (viewName === 'people') {
-          hubAdd.style.display = '';
-          if (span) span.textContent = 'New Person';
-        } else if (viewName === 'tasks') {
-          hubAdd.style.display = '';
-          if (span) span.textContent = 'Add';
-        } else if (viewName === 'home' || viewName === 'jobs') {
-          hubAdd.style.display = '';
-          if (span) span.textContent = 'New Job';
-        } else {
-          hubAdd.style.display = 'none';
-        }
-      }
-
       renderCurrentView();
     }
 
@@ -5329,19 +5304,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return s.join(' ');
     }
 
-    function openHomeMenu(btn) {
-      closeTaskMenu();
-      const m = document.createElement('div');
-      m.className = 'task-menu home-menu';
-      m.setAttribute('role', 'menu');
-      const item = (k, icon, label) => `<button type="button" role="menuitem" data-home-add="${k}">${ico(icon, 16)}<span>${label}</span></button>`;
-      m.innerHTML = item('chooser', 'checkSquare', 'Task or event…') + item('person', 'user', 'Person') + item('job', 'briefcase', 'Job') + item('paste', 'link', 'Paste job link');
-      document.body.appendChild(m);
-      const r = btn.getBoundingClientRect();
-      m.style.top = Math.min(window.innerHeight - 220, r.bottom + 6) + 'px';
-      m.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.right - 224)) + 'px';
-      m.querySelector('button')?.focus();
-    }
 
     const HOME_SECTIONS = ['coming', 'today'];
     function homeLayout() {
@@ -5425,7 +5387,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
                 <button type="button" class="seg-btn ${t === 'event' ? 'active' : ''}" data-hq-type="event" aria-pressed="${t === 'event'}">Event</button>
               </div>
               <button type="button" class="btn btn-primary" id="home-quick-add">Add</button>
-              <button type="button" class="btn" data-home-menu aria-haspopup="menu">${ico('plus', 14)} New ${ico('chevron', 12)}</button>
             </div>
             <div class="tq-preview" id="home-quick-preview" aria-live="polite"></div>
           </div>
@@ -5452,6 +5413,34 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     /* Delegated Home events */
+    /* Global floating add button: one place to add anything, on every page */
+    function closeAddMenu() {
+      closeTaskMenu();
+      const f = document.getElementById('fab');
+      if (f) f.setAttribute('aria-expanded', 'false');
+    }
+    function openAddMenu(btn) {
+      closeTaskMenu();
+      const m = document.createElement('div');
+      m.className = 'task-menu home-menu fab-menu';
+      m.setAttribute('role', 'menu');
+      const items = {
+        chooser: ['checkSquare', 'Task or event…'],
+        person: ['user', 'Person'],
+        job: ['briefcase', 'Job'],
+        paste: ['link', 'Paste job link']
+      };
+      const first = ui.view === 'people' ? 'person' : ui.view === 'jobs' ? 'job' : 'chooser';
+      const order = [first].concat(Object.keys(items).filter((k) => k !== first));
+      m.innerHTML = order.map((k) => `<button type="button" role="menuitem" data-home-add="${k}">${ico(items[k][0], 16)}<span>${items[k][1]}</span></button>`).join('');
+      document.body.appendChild(m);
+      const r = btn.getBoundingClientRect();
+      m.style.bottom = (window.innerHeight - r.top + 12) + 'px';
+      m.style.right = Math.max(8, window.innerWidth - r.right) + 'px';
+      btn.setAttribute('aria-expanded', 'true');
+      m.querySelector('button')?.focus();
+    }
+
     (function initHome() {
       document.addEventListener('click', (e) => {
         const t = e.target;
@@ -5471,8 +5460,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           return;
         }
         if (t.closest('[data-home-arrange]')) { openArrangeModal(); return; }
-        const hm = t.closest('[data-home-menu]');
-        if (hm) { openHomeMenu(hm); return; }
+        const fab = t.closest('[data-fab]');
+        if (fab) { if (document.querySelector('.fab-menu')) closeAddMenu(); else openAddMenu(fab); return; }
         const add = t.closest('[data-home-add]');
         if (add) {
           closeTaskMenu();
@@ -9968,7 +9957,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ---- Delegated events ---- */
     document.addEventListener('click', (e) => {
       const t = e.target;
-      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]') && !t.closest('[data-home-menu]') && !t.closest('[data-p-menu]')) closeTaskMenu();
+      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]') && !t.closest('[data-fab]') && !t.closest('[data-p-menu]')) closeAddMenu();
       const chk = t.closest('[data-task-check]');
       if (chk) {
         const id = chk.dataset.taskCheck;
@@ -10008,7 +9997,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (e.target && e.target.id === 'tq-date') { ui.quick.due = e.target.value; renderQuickAddOptions(); }
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeTaskMenu();
+      if (e.key === 'Escape') { const had = document.querySelector('.fab-menu'); closeAddMenu(); if (had) document.getElementById('fab')?.focus(); }
       if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.matches && e.target.matches('.task-main')) { e.preventDefault(); e.target.click(); }
       if (e.key === 'Enter' && e.target && e.target.id === 'task-input') { e.preventDefault(); submitQuickTask(); }
     });
@@ -10031,16 +10020,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     $('#hub-theme-btn')?.addEventListener('click', toggleTheme);
     $('#settings-theme-btn')?.addEventListener('click', toggleTheme);
     $('#hub-settings-btn')?.addEventListener('click', () => switchView('sync'));
-    $('#hub-quick-add')?.addEventListener('click', () => {
-      if (ui.view === 'tasks') openAddChooser({ suggest: 'task' });
-      else if (ui.view === 'people') openPersonModal();
-      else openJobModal();
-    });
-    $('#mobile-fab')?.addEventListener('click', () => {
-      if (ui.view === 'tasks') openAddChooser({ suggest: 'task' });
-      else if (ui.view === 'people') openPersonModal();
-      else openJobModal();
-    });
     $('#theme-toggle-mobile').addEventListener('click', toggleTheme);
     $$('[data-bg-pick]').forEach((btn) =>
       btn.addEventListener('click', () => {
@@ -10054,12 +10033,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     $('#global-search').addEventListener('input', (e) => {
       ui.search = e.target.value;
       renderCurrentView();
-    });
-
-    $('#primary-add-btn').addEventListener('click', () => {
-      if (ui.view === 'tasks') openAddChooser({ suggest: 'task' });
-      else if (ui.view === 'people') openPersonModal();
-      else openJobModal();
     });
 
     $('#modal-backdrop').addEventListener('click', (e) => {
@@ -10904,7 +10877,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v41';
+    const APP_VERSION = 'v42';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

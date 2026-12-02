@@ -1,6 +1,15 @@
 {
-  "latest": "v41",
+  "latest": "v42",
   "releases": [
+    {
+      "version": "v42",
+      "date": "2026-12-02",
+      "title": "One floating add button",
+      "highlights": [
+        "A floating + in the bottom right corner on every page opens one menu to add a task or event, person, job, or paste a job link",
+        "Removed the New Job button from the header, the New button on Home and the middle button of the phone tab bar"
+      ]
+    },
     {
       "version": "v41",
       "date": "2026-12-02",
