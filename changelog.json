@@ -1,6 +1,14 @@
 {
-  "latest": "v49",
+  "latest": "v50",
   "releases": [
+    {
+      "version": "v50",
+      "date": "2026-12-02",
+      "title": "Lighter background",
+      "highlights": [
+        "The background is now #fdfdfd, fading to a lighter white at the bottom; the top bar stays a touch darker"
+      ]
+    },
     {
       "version": "v49",
       "date": "2026-12-02",
