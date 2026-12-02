@@ -1,6 +1,15 @@
 {
-  "latest": "v37",
+  "latest": "v38",
   "releases": [
+    {
+      "version": "v38",
+      "date": "2026-12-02",
+      "title": "Add a follow-up to anything",
+      "highlights": [
+        "When you finish a task or event, the confirmation offers Add follow-up",
+        "Open any task or event and tap Add follow-up: it starts a new task for the same person and job, two days later"
+      ]
+    },
     {
       "version": "v37",
       "date": "2026-12-02",
