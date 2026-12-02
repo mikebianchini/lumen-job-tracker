@@ -4976,24 +4976,24 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return palette[Math.abs(hash) % palette.length];
     }
 
-    function toast(msg, action) {
+    function toast(msg, action, action2) {
       const el = $('#toast');
       el.textContent = msg;
       el.classList.toggle('has-action', Boolean(action));
-      if (action) {
+      [action, action2].filter(Boolean).forEach((a) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'toast-action';
-        b.textContent = action.label;
+        b.textContent = a.label;
         b.addEventListener('click', () => {
           el.classList.remove('show');
-          action.run();
+          a.run();
         });
         el.appendChild(b);
-      }
+      });
       el.classList.add('show');
       clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.remove('show'), action ? 5000 : 2600);
+      toast._t = setTimeout(() => el.classList.remove('show'), action2 ? 7000 : action ? 5000 : 2600);
     }
 
     function statusClass(status) {
@@ -5985,6 +5985,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <div class="u-row8">
             ${existing ? `<button type="button" class="btn btn-danger btn-sm" id="del-ev-modal-btn">Delete</button>` : ''}
             ${existing ? `<button type="button" class="btn btn-sm" id="done-ev-modal-btn">${ev.completed ? 'Reopen' : 'Mark Done'}</button>` : ''}
+            ${existing ? `<button type="button" class="btn btn-sm" id="followup-ev-modal-btn">${ico('plus', 14)} Add follow-up</button>` : ''}
           </div>
           <div class="u-row8">
             <button type="button" class="btn" onclick="closeModal()">Cancel</button>
@@ -5993,6 +5994,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         </div>
       `);
 
+      $('#followup-ev-modal-btn')?.addEventListener('click', () => addFollowUpFor(existing.id));
       $('#del-ev-modal-btn')?.addEventListener('click', () => {
         state.events = (state.events || []).filter((x) => x.id !== existing.id);
         saveState();
@@ -9591,6 +9593,18 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return t;
     }
 
+    /* Follow-up task from any task or event: same person and job, a couple of days later */
+    function addFollowUpFor(id) {
+      const it = findAgenda(id);
+      if (!it) return;
+      const today = localToday();
+      const base = it.due && it.due > today ? it.due : today;
+      const p = it.personId ? state.people.find((x) => x.id === it.personId) : null;
+      const title = /^follow[ -]?up\b/i.test(it.title) ? it.title : 'Follow up: ' + it.title;
+      closeModal();
+      openTaskModal(null, { title, personId: it.personId || '', jobId: it.jobId || '', due: addDaysISO(base, 2), kind: p && p.email ? 'email' : 'message' });
+    }
+
     function setTaskDone(id, done, opts = {}) {
       const it = findAgenda(id);
       if (!it) return;
@@ -9607,7 +9621,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       saveState();
       refreshTaskViews();
       const noun = isEv ? 'Event' : 'Task';
-      if (!opts.silent) toast(done ? `${noun} done` : `${noun} reopened`, { label: 'Undo', run: () => { Object.assign(o, prev); saveState(); refreshTaskViews(); } });
+      if (!opts.silent) {
+        const undo = { label: 'Undo', run: () => { Object.assign(o, prev); saveState(); refreshTaskViews(); } };
+        toast(done ? `${noun} done` : `${noun} reopened`, undo, done ? { label: 'Add follow-up', run: () => addFollowUpFor(id) } : undefined);
+      }
     }
 
     function snoozeTask(id, days, absoluteDate) {
@@ -9893,6 +9910,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <div class="modal-footer" style="justify-content:space-between;">
           <div class="u-row8">
             ${existing ? `<button type="button" class="btn btn-danger btn-sm" id="del-task-btn">${ico('trash', 14)} Delete</button>` : ''}
+            ${existing ? `<button type="button" class="btn btn-sm" id="followup-task-btn">${ico('plus', 14)} Add follow-up</button>` : ''}
             <button type="button" class="btn btn-sm" id="ics-task-btn" title="Download a calendar reminder">${ico('calendar', 14)} Add to calendar</button>
           </div>
           <div class="u-row8">
@@ -9908,6 +9926,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $$('[data-md]').forEach((b) => b.addEventListener('click', () => { $('#m-t-due').value = b.dataset.md; }));
       $('#ics-task-btn').addEventListener('click', () => { const r = read(); if (!r.title) return toast('Add a title first'); downloadTaskICS({ ...t, ...r }); });
       $('#del-task-btn')?.addEventListener('click', () => { closeModal(); deleteTask(existing.id); });
+      $('#followup-task-btn')?.addEventListener('click', () => addFollowUpFor(existing.id));
       $('#save-task-btn').addEventListener('click', () => {
         const r = read();
         const el = $('#m-t-title'); el.classList.toggle('input-error', !r.title);
@@ -10919,7 +10938,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v37';
+    const APP_VERSION = 'v38';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
