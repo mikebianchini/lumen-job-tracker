@@ -3730,8 +3730,8 @@
     .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
     .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-    .col-name { width: 31%; } .col-company { width: 14%; } .col-role { width: 16%; }
-    .col-last { width: 12%; } .col-jobs { width: 7%; } .col-acts { width: 20%; }
+    .col-name { width: 25%; } .col-company { width: 10%; } .col-role { width: 13%; }
+    .col-last { width: 10%; } .col-jobs { width: 5%; } .col-acts { width: 37%; }
     .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
     .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
     .crm-table td { padding: 10px 10px; }
@@ -3760,6 +3760,12 @@
     }
     .crm-act:hover { color: var(--accent-text); border-color: var(--accent); }
     .crm-act.is-empty { opacity: 0.45; }
+    .crm-acts { flex-wrap: wrap; align-items: center; }
+    .crm-act.has-label { width: auto; height: 32px; padding: 0 11px; gap: 6px; display: inline-flex; align-items: center; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
+    .crm-act.has-label[data-p-act="task"] { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+    .crm-table .crm-acts { flex-wrap: nowrap; gap: 4px; }
+    .crm-table .crm-act.has-label { padding: 0 9px; gap: 5px; }
+    .crm-acts-contact { display: inline-flex; gap: 4px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--divider); }
     .crm-count { margin-top: 10px; font-size: 12.5px; color: var(--text-tertiary); }
     .crm-cards { display: none; }
 
@@ -3775,6 +3781,8 @@
       .crm-last { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--text-secondary); }
       .crm-card .crm-acts { justify-content: flex-start; }
       .crm-act { width: 44px; height: 44px; }
+      .crm-act.has-label { width: auto; height: 40px; padding: 0 14px; font-size: 13.5px; }
+      .crm-acts-contact { margin-left: 0; padding-left: 0; border-left: 0; width: 100%; }
       .people-tools #people-export { display: none; }
     }
 
@@ -5173,6 +5181,20 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       </div>`;
     }
 
+    function personActsHTML(p, { addPhone = false } = {}) {
+      const lab = (act, icon, text, tip, aria) => `<button type="button" class="crm-act has-label" data-p-act="${act}" data-pid="${p.id}" aria-label="${aria}" title="${tip}">${ico(icon, 14)}<span>${text}</span></button>`;
+      const call = p.phone
+        ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>`
+        : addPhone ? `<button type="button" class="crm-act is-empty" data-p-act="addphone" data-pid="${p.id}" aria-label="Add a phone number for ${esc(p.name)}" title="No phone number yet. Tap to add one">${ico('phone', 15)}</button>` : '';
+      const mail = p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : '';
+      return `<div class="crm-acts">
+        ${lab('log', 'checkSquare', 'Talked today', 'Mark that you spoke with them today', `Log that you talked with ${esc(p.name)} today`)}
+        ${lab('note', 'edit', 'Note', 'Write a note about this person', `Add a note about ${esc(p.name)}`)}
+        ${lab('task', 'plus', 'Follow-up', 'Schedule a task or event with this person', `Schedule a follow-up with ${esc(p.name)}`)}
+        ${call || mail ? `<span class="crm-acts-contact">${call}${mail}</span>` : ''}
+      </div>`;
+    }
+
     function homeFollowUpSectionHTML() {
       const people = followUpPeople();
       const jobs = staleAppliedJobs();
@@ -5188,13 +5210,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <div class="monogram avatar-circle" style="background:${bg}; color:${fg}">${esc(initials(p.name))}</div>
             <div class="u-min0"><div class="fu-name">${esc(p.name)}<span class="crm-title">${p.company || p.title ? ' · ' + esc(p.company || p.title) : ''}</span></div><div class="fu-reason">${reason}</div></div>
           </div>
-          <div class="crm-acts">
-            ${p.phone ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>` : ''}
-            ${p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : ''}
-            <button type="button" class="crm-act" data-p-act="note" data-pid="${p.id}" aria-label="Add a note about ${esc(p.name)}" title="Add note">${ico('message', 15)}</button>
-        <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
-            <button type="button" class="crm-act" data-p-act="task" data-pid="${p.id}" aria-label="Schedule a follow-up with ${esc(p.name)}" title="Schedule follow-up">${ico('plus', 15)}</button>
-          </div>
+          ${personActsHTML(p)}
         </div>`;
       };
       const jobRow = ({ j, days }) => `<div class="fu-row">
@@ -6810,13 +6826,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const nextCell = nt
         ? `<button type="button" class="crm-next tone-${d.tone}" data-task-edit="${nt.id}" title="${esc(nt.title)}">${ico(nt.src === 'event' ? (EVENT_ICON[nt.evType] || 'calendar') : (TASK_KINDS[nt.kind]?.icon || 'checkSquare'), 13)}<span>${esc(d.label)}</span><span class="crm-next-title">${esc(nt.title)}</span></button>`
         : `<button type="button" class="crm-next none" data-p-act="task" data-pid="${p.id}">${ico('plus', 13)}<span>Schedule</span></button>`;
-      const acts = `<div class="crm-acts">
-        ${p.phone ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>` : `<button type="button" class="crm-act is-empty" data-p-act="addphone" data-pid="${p.id}" aria-label="Add a phone number for ${esc(p.name)}" title="Add phone number">${ico('phone', 15)}</button>`}
-        ${p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : ''}
-        <button type="button" class="crm-act" data-p-act="note" data-pid="${p.id}" aria-label="Add a note about ${esc(p.name)}" title="Add note">${ico('message', 15)}</button>
-        <button type="button" class="crm-act" data-p-act="log" data-pid="${p.id}" aria-label="Log contact with ${esc(p.name)} today" title="Log contact today">${ico('checkSquare', 15)}</button>
-        <button type="button" class="crm-act" data-p-act="task" data-pid="${p.id}" aria-label="Add a follow-up for ${esc(p.name)}" title="Add follow-up">${ico('plus', 15)}</button>
-      </div>`;
+      const acts = personActsHTML(p, { addPhone: true });
       return { bg, fg, jobs, lc, nextCell, acts, sel };
     }
 
@@ -10846,7 +10856,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v31';
+    const APP_VERSION = 'v32';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
