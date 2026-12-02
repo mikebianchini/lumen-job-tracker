@@ -1,6 +1,24 @@
 {
-  "latest": "v44",
+  "latest": "v46",
   "releases": [
+    {
+      "version": "v46",
+      "date": "2026-12-02",
+      "title": "Bottom menu",
+      "highlights": [
+        "Navigation moved from the header to a bottom menu on every screen size",
+        "The Add button now sits in the middle of the bottom menu and opens the same add menu",
+        "Home has a plain, flat background"
+      ]
+    },
+    {
+      "version": "v45",
+      "date": "2026-12-02",
+      "title": "Flat Home background",
+      "highlights": [
+        "Home now has a plain background: the colour gradients behind and inside the header are gone"
+      ]
+    },
     {
       "version": "v44",
       "date": "2026-12-02",
