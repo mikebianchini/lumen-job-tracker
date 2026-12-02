@@ -3730,9 +3730,9 @@
     .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
     .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-    .col-name { width: 20%; } .col-company { width: 9%; } .col-role { width: 12%; }
-    .col-last { width: 8%; } .col-ev { width: 22%; } .col-acts { width: 29%; }
-    .crm-table td.col-acts, .crm-table td.col-ev { overflow: visible; }
+    .col-name { width: 26%; } .col-company { width: 12%; } .col-role { width: 14%; }
+    .col-last { width: 12%; } .col-acts { width: 36%; }
+    .crm-table td.col-acts { overflow: visible; }
     .th-plain { display: block; padding: 12px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary); }
     .crm-ev-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .crm-ev-line + .crm-ev-line { margin-top: 5px; }
@@ -3769,6 +3769,14 @@
     .crm-act.has-label { width: auto; height: 32px; padding: 0 11px; gap: 6px; display: inline-flex; align-items: center; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
     .crm-act.has-label[data-p-act="task"] { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
     .crm-table .crm-acts { flex-wrap: wrap; gap: 4px; }
+    .crm-table .crm-row td { border-bottom: 0; padding-bottom: 4px; }
+    .crm-sub-row td { padding: 0 14px 10px 62px; border-bottom: 1px solid var(--divider); white-space: normal; overflow: visible; }
+    .crm-sub-inner { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+    .crm-sub-row .crm-ev-line + .crm-ev-line { margin-top: 0; }
+    .crm-sub-row .ev-tag { flex: 0 0 auto; }
+    .crm-sub-row { cursor: pointer; }
+    .crm-sub-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
+    .crm-row:hover td, .crm-row:hover + .crm-sub-row td { background: var(--glass-bg-subtle); }
     .crm-table .crm-act.has-label { padding: 0 9px; gap: 5px; }
     .crm-acts-contact { display: inline-flex; gap: 4px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--divider); }
     .crm-count { margin-top: 10px; font-size: 12.5px; color: var(--text-tertiary); }
@@ -6884,9 +6892,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <td class="col-company">${esc(p.company || '—')}</td>
           <td class="col-role">${catSelectHTML(p)}</td>
           <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
-          <td class="col-ev"><div class="crm-ev-line"><span class="ev-tag">Previous</span>${r.prevCell}</div><div class="crm-ev-line"><span class="ev-tag">Next</span>${r.nextCell}</div></td>
           <td class="col-acts">${r.acts}</td>
-        </tr>`;
+        </tr>
+        <tr class="crm-sub-row ${r.sel}" data-person-id="${p.id}"><td colspan="5"><div class="crm-sub-inner"><div class="crm-ev-line"><span class="ev-tag">Previous</span>${r.prevCell}</div><div class="crm-ev-line"><span class="ev-tag">Next</span>${r.nextCell}</div></div></td></tr>`;
       }).join('');
       const cards = filtered.map((p) => {
         const r = personRowHTML(p);
@@ -6907,7 +6915,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
       el.innerHTML = `
         <div class="crm-table-wrap glass"><table class="crm-table">
-          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last talked', 'col-last')}<th class="col-ev"><span class="th-plain">Previous &amp; next</span></th><th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last talked', 'col-last')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
         <div class="crm-cards">${cards}</div>
@@ -10859,7 +10867,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v34';
+    const APP_VERSION = 'v35';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
