@@ -1,6 +1,14 @@
 {
-  "latest": "v25",
+  "latest": "v26",
   "releases": [
+    {
+      "version": "v26",
+      "date": "2026-12-02",
+      "title": "Fix: typing in forms",
+      "highlights": [
+        "Removed the T and E keyboard shortcuts from the Task or Event question; typing a t or e in a form's title no longer triggers them"
+      ]
+    },
     {
       "version": "v25",
       "date": "2026-12-02",

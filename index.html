@@ -3842,8 +3842,6 @@
     .choose-text strong { display: flex; align-items: center; gap: 8px; font-size: 16px; }
     .choose-text > span { font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
     .choose-tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
-    .choose-key { position: absolute; top: 10px; right: 12px; padding: 1px 6px; border: 1px solid var(--glass-border-subtle); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text-tertiary); }
-    @media (pointer: coarse) { .choose-key { display: none; } }
     @media (max-width: 560px) { .choose-grid { grid-template-columns: 1fr; } }
 
     .crm-title { color: var(--text-tertiary); font-weight: 450; }
@@ -9455,7 +9453,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const card = (id, icon, title, desc) => `<button type="button" class="choose-card ${suggest === id ? 'is-suggested' : ''}" data-choose="${id}">
         <span class="choose-icon">${ico(icon, 22)}</span>
         <span class="choose-text"><strong>${title}${suggest === id ? '<span class="choose-tag">Suggested</span>' : ''}</strong><span>${desc}</span></span>
-        <span class="choose-key" aria-hidden="true">${id === 'task' ? 'T' : 'E'}</span>
       </button>`;
       openModal(`
         <div class="modal-header">
@@ -9472,11 +9469,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         else openTaskModal(null, { jobId: d.jobId || '', personId: d.personId || '', kind: d.kind || 'other', due: d.due || '' });
       };
       $$('[data-choose]').forEach((b) => b.addEventListener('click', () => go(b.dataset.choose)));
-      const modal = document.getElementById('modal-content');
-      modal.onkeydown = (e) => {
-        const k = e.key.toLowerCase();
-        if (k === 't') { e.preventDefault(); go('task'); } else if (k === 'e') { e.preventDefault(); go('event'); }
-      };
       setTimeout(() => document.querySelector(`[data-choose="${suggest}"]`)?.focus(), 60);
     }
 
@@ -10456,7 +10448,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v25';
+    const APP_VERSION = 'v26';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
