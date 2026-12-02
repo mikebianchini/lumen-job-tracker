@@ -1,6 +1,14 @@
 {
-  "latest": "v38",
+  "latest": "v39",
   "releases": [
+    {
+      "version": "v39",
+      "date": "2026-12-02",
+      "title": "Release refresh",
+      "highlights": [
+        "Re-publishes v38 (add a follow-up from any task or event) after the previous deploy did not go out"
+      ]
+    },
     {
       "version": "v38",
       "date": "2026-12-02",
