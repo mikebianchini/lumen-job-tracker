@@ -20,4 +20,4 @@ The app checks `changelog.json` (on the deployed site) to learn the latest versi
 2. Set `APP_VERSION` and `APP_VERSION_DATE` in `index.html` to match.
 3. Set `CACHE_NAME` in `sw.js` to `lumen-<version>`.
 4. Run `node scripts/check-version.js`. It fails if the three disagree, which would show a permanent false "update available" notice.
-5. Merge to `main`; Cloudflare Pages deploys it.
+5. Merge to `main`; Cloudflare Pages deploys it. Confirm a "Cloudflare Pages" check appears on the merge commit and passes; if it never appears, push another commit to retrigger the build.
