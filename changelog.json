@@ -1,6 +1,14 @@
 {
-  "latest": "v36",
+  "latest": "v37",
   "releases": [
+    {
+      "version": "v37",
+      "date": "2026-12-02",
+      "title": "Quieter categories",
+      "highlights": [
+        "A person's category is now a simple label on the People page and in their panel; change it from Edit, where you can also add a new category"
+      ]
+    },
     {
       "version": "v36",
       "date": "2026-12-02",

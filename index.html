@@ -3919,16 +3919,7 @@
     }
 
     /* Editable categories, notes */
-    .cat-wrap { position: relative; display: inline-flex; max-width: 100%; }
-    .cat-wrap::after { content: "›"; position: absolute; right: 9px; top: 50%; transform: translateY(-50%) rotate(90deg); font-size: 13px; line-height: 1; color: var(--accent-text); pointer-events: none; }
-    .cat-select {
-      appearance: none; -webkit-appearance: none; border: 0; cursor: pointer; max-width: 100%; text-overflow: ellipsis;
-      font: inherit; font-size: 12.5px; font-weight: 650; padding: 4px 24px 4px 11px; border-radius: 999px;
-      background: var(--accent-soft); color: var(--accent-text);
-    }
-    .cat-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .cat-wrap.in-tile .cat-select { font-size: 16px; font-weight: 600; padding: 0 22px 0 0; background: transparent; color: var(--text-primary); }
-    .cat-wrap.in-tile::after { right: 2px; color: var(--text-tertiary); }
+    .cat-badge { display: inline-flex; align-items: center; max-width: 100%; height: 26px; padding: 0 11px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); font-size: 12.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .cat-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
     .cat-row .cat-name { flex: 1; min-width: 0; }
     .cat-add { display: flex; gap: 8px; margin-top: 6px; }
@@ -4005,7 +3996,7 @@
     .pc-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
     .pc-id .monogram { width: 46px; height: 46px; flex: none; font-size: 15px; }
     .pc-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
-    .pc-name .cat-wrap { flex: none; }
+    .pc-name .cat-badge { flex: none; }
     .pc-name .crm-name { font-size: 16.5px; font-weight: 700; color: var(--text-primary); overflow: visible; }
     .pc-sub { margin-top: 2px; font-size: 13.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pc-status { display: flex; flex-direction: column; gap: 7px; min-width: 0; align-items: flex-start; }
@@ -6730,10 +6721,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return opts.map((r) => `<option value="${esc(r)}" ${r === selected ? 'selected' : ''}>${esc(r)}</option>`).join('') + (withNew ? '<option value="__new__">+ New category…</option>' : '');
     }
     /* Category shown as an editable pill (table, cards, profile panel) */
-    function catSelectHTML(p, o = {}) {
+    function catBadgeHTML(p) {
       const cur = p.roleType || PEOPLE_ROLES[0] || '';
-      const opts = PEOPLE_ROLES.concat(PEOPLE_ROLES.includes(cur) ? [] : [cur]);
-      return `<span class="cat-wrap ${o.tile ? 'in-tile' : ''}"><select class="cat-select" data-cat="${p.id}" aria-label="Category for ${esc(p.name)}" title="${esc(cur)}">${opts.map((r) => `<option value="${esc(r)}" ${r === cur ? 'selected' : ''}>${esc(o.tile ? r : roleShort(r))}</option>`).join('')}<option value="__new__">+ New category…</option></select></span>`;
+      return `<span class="cat-badge" title="Category: ${esc(cur)}">${esc(roleShort(cur))}</span>`;
     }
 
     function addPersonNote(person, text, tag = 'Note', opts = {}) {
@@ -6778,31 +6768,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         toast('Note saved', { label: 'Undo', run: () => { person.comments = person.comments.filter((c) => c.id !== note.id); person.lastContact = prevContact; saveState(); renderCurrentView(); } });
       });
       setTimeout(() => $('#m-n-text')?.focus(), 60);
-    }
-
-    function openNewCategoryModal(personId) {
-      openModal(`
-        <div class="modal-header">
-          <h3 class="modal-title">New category</h3>
-          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
-        </div>
-        <div class="field"><label for="m-c-name">Category name</label><input id="m-c-name" class="input" placeholder="Mentor, Investor, Alumni…" /></div>
-        <div class="modal-footer">
-          <button type="button" class="btn" onclick="closeModal()">Cancel</button>
-          <button type="button" class="btn btn-primary" id="save-cat-btn">Add category</button>
-        </div>`);
-      const save = () => {
-        const name = $('#m-c-name').value.trim();
-        if (!name) { $('#m-c-name').focus(); return toast('Name the category'); }
-        const role = addPeopleRole(name);
-        const p = state.people.find((x) => x.id === personId);
-        if (p) p.roleType = role;
-        saveState(); closeModal(); renderCurrentView();
-        toast(p ? `${p.name}: ${role}` : `Added ${role}`);
-      };
-      $('#save-cat-btn').addEventListener('click', save);
-      $('#m-c-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
-      setTimeout(() => $('#m-c-name')?.focus(), 60);
     }
 
     /* Manage categories: rename, add, delete (only when nobody uses it) */
@@ -6918,7 +6883,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <div class="pc-id">
           <div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div>
           <div class="u-min0">
-            <div class="pc-name"><span class="crm-name">${esc(p.name)}</span>${catSelectHTML(p)}</div>
+            <div class="pc-name"><span class="crm-name">${esc(p.name)}</span>${catBadgeHTML(p)}</div>
             <div class="pc-sub">${esc([p.title, p.company].filter(Boolean).join(' · ') || 'No title or company yet')}</div>
           </div>
         </div>
@@ -7084,14 +7049,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
       document.addEventListener('change', (e) => {
         if (e.target.id === 'people-sort') { const [k, d] = e.target.value.split(':'); ui.peopleSort = { key: k, dir: Number(d) }; renderPeople(); return; }
-        const sel = e.target.closest && e.target.closest('.cat-select');
-        if (!sel) return;
-        const p = state.people.find((x) => x.id === sel.dataset.cat);
-        if (!p) return;
-        if (sel.value === '__new__') { sel.value = p.roleType; openNewCategoryModal(p.id); return; }
-        p.roleType = sel.value;
-        saveState(); renderCurrentView();
-        toast(`${p.name}: ${sel.value}`);
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && ui.view === 'people' && ui.mobileDetailOpen && !document.querySelector('.modal-backdrop.open')) {
@@ -7154,7 +7111,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         </div>
 
         <div class="pd-facts">
-          ${catSelectHTML(person)}
+          ${catBadgeHTML(person)}
           <span class="pd-fact">${ico('clock', 14, 'var(--teal)')} Last talked <strong>${person.lastContact ? formatDate(person.lastContact) : 'never'}</strong></span>
           <span class="pd-fact">${ico('calendar', 14, 'var(--amber)')} Next <strong>${(() => { const nt = nextPersonTask(person.id); return nt ? esc(taskDue(nt).label) : 'none scheduled'; })()}</strong></span>
           ${linkedJobs.length ? `<span class="pd-fact">${ico('briefcase', 14, 'var(--accent)')} <strong>${linkedJobs.length}</strong> job${linkedJobs.length === 1 ? '' : 's'}</span>` : ''}
@@ -10962,7 +10919,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v36';
+    const APP_VERSION = 'v37';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
