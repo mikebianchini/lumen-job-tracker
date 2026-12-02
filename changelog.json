@@ -1,6 +1,15 @@
 {
-  "latest": "v46",
+  "latest": "v47",
   "releases": [
+    {
+      "version": "v47",
+      "date": "2026-12-02",
+      "title": "Glass top bar",
+      "highlights": [
+        "The top bar is now frosted glass that fades into the page instead of a solid strip, with the logo on the left and your account, settings and theme on the right",
+        "Home has a soft grey fade from the top, and a more compact header card"
+      ]
+    },
     {
       "version": "v46",
       "date": "2026-12-02",
