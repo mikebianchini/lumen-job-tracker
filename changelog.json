@@ -1,6 +1,15 @@
 {
-  "latest": "v31",
+  "latest": "v32",
   "releases": [
+    {
+      "version": "v32",
+      "date": "2026-12-02",
+      "title": "Clearer person actions",
+      "highlights": [
+        "The round icon buttons on people are now labeled: Talked today, Note and Follow-up, with Call and Email icons set apart beside them",
+        "Follow-up is highlighted as the main action; hovering any button explains what it does"
+      ]
+    },
     {
       "version": "v31",
       "date": "2026-12-02",
