@@ -4171,7 +4171,7 @@
     }
     .hub-topbar::before {
       content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: 0; bottom: -26px; pointer-events: none;
-      background: linear-gradient(180deg, color-mix(in srgb, var(--bg-solid) 74%, transparent) 0%, color-mix(in srgb, var(--bg-solid) 38%, transparent) 70%, transparent 100%);
+      background: linear-gradient(180deg, rgba(var(--top-tint, 255, 255, 255), 0.86) 0%, rgba(var(--top-tint, 255, 255, 255), 0.5) 68%, rgba(var(--top-tint, 255, 255, 255), 0) 100%);
       backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
       -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%); mask-image: linear-gradient(180deg, #000 0%, #000 58%, transparent 100%);
     }
@@ -4194,8 +4194,8 @@
     }
 
     /* Home: a slight grey that fades to the page colour, and a smaller hero */
-    html[data-bg="linen"] body[data-view="home"], html[data-bg="white"] body[data-view="home"] { --bg-canvas: #ffffff linear-gradient(180deg, #e8eaee 0%, #f4f5f7 300px, #ffffff 640px) no-repeat; }
-    html[data-theme="dark"][data-bg="linen"] body[data-view="home"], html[data-theme="dark"][data-bg="white"] body[data-view="home"] { --bg-canvas: #121212 linear-gradient(180deg, #212329 0%, #181a1e 320px, #121212 640px) no-repeat; }
+    html[data-bg="linen"], html[data-bg="white"] { --bg-canvas: #e9ecf2 linear-gradient(180deg, #dce1e9 0%, #e7eaf0 42%, #eef0f5 100%) fixed no-repeat; --top-tint: 193, 201, 214; }
+    html[data-theme="dark"][data-bg="linen"], html[data-theme="dark"][data-bg="white"] { --bg-canvas: #14161b linear-gradient(180deg, #1e222b 0%, #171a20 45%, #121418 100%) fixed no-repeat; --top-tint: 6, 8, 12; }
     .home-head.glass { padding: 14px 20px 14px; gap: 6px; }
     .home-head .home-greeting { font-size: 24px; }
     .home-head .nl-summary { font-size: 15.5px; line-height: 1.55; }
@@ -11030,7 +11030,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v47';
+    const APP_VERSION = 'v48';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
