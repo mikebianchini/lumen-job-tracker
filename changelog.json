@@ -1,6 +1,18 @@
 {
-  "latest": "v27",
+  "latest": "v28",
   "releases": [
+    {
+      "version": "v28",
+      "date": "2026-12-02",
+      "title": "Your own categories and quick notes",
+      "highlights": [
+        "Create your own people categories (Mentor, Investor, Alumni...) from the contact form, from the category menu on any row, or in the new Categories manager",
+        "Change a person's category right in the People table, on phone cards and in their profile",
+        "Categories manager: rename a category to update everyone in it, add new ones, and delete empty ones; categories sync with your account",
+        "Add a note about someone from the Edit Person form, with a one-tap note button on every person row (People and Home), tagged and optionally logged as contact today",
+        "Notes show up under 'Last talked' on Home so you can prepare for the next conversation"
+      ]
+    },
     {
       "version": "v27",
       "date": "2026-12-02",
