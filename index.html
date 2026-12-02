@@ -3843,7 +3843,7 @@
        Home: today, follow up, coming up
        ========================================================================== */
 
-    .home-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
     .home-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
     .home-card { display: flex; flex-direction: column; gap: 12px; }
     .home-head-right { display: flex; align-items: center; gap: 8px; }
@@ -3938,6 +3938,8 @@
     .tab-n { margin-left: 6px; padding: 0 6px; min-width: 18px; border-radius: 999px; background: var(--glass-bg-subtle); color: var(--text-secondary); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
     .seg-btn.active .tab-n { background: var(--accent-soft); color: var(--accent-text); }
     .tab-n.is-alert { background: var(--red-soft) !important; color: var(--red) !important; }
+    .home-move { padding: 0 6px; }
+    .home-move:disabled { opacity: 0.3; cursor: default; }
     .home-menu { width: 224px; }
     .home-menu button { display: flex; align-items: center; gap: 10px; }
     .home-menu button .ico-svg { color: var(--text-tertiary); }
@@ -4945,6 +4947,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     const UI_ICONS = {
       chevron: '<polyline points="6 9 12 15 18 9"></polyline>',
+      arrowUp: '<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>',
+      arrowDown: '<line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline>',
       mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>',
       refresh: '<polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>',
@@ -5294,6 +5298,30 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       m.querySelector('button')?.focus();
     }
 
+    const HOME_SECTIONS = ['coming', 'today', 'follow'];
+    function homeLayout() {
+      const l = Array.isArray(state.homeLayout) ? state.homeLayout.filter((k) => HOME_SECTIONS.includes(k)) : [];
+      HOME_SECTIONS.forEach((k) => { if (!l.includes(k)) l.push(k); });
+      return l;
+    }
+    function moveHomeSection(key, dir) {
+      const l = homeLayout();
+      const i = l.indexOf(key), j = i + dir;
+      if (i < 0 || j < 0 || j >= l.length) return;
+      [l[i], l[j]] = [l[j], l[i]];
+      state.homeLayout = l;
+      saveState();
+      renderHome();
+      const btns = [...document.querySelectorAll(`.home-card[data-tab="${key}"] [data-home-move]`)];
+      (btns.find((x) => x.dataset.homeMove === String(dir) && !x.disabled) || btns.find((x) => !x.disabled))?.focus();
+    }
+    function withArrange(html, key, l) {
+      const i = l.indexOf(key);
+      const btn = (d, icon, label, dis) => `<button type="button" class="btn btn-ghost btn-sm btn-icon home-move" data-home-move="${d}" data-move-key="${key}" aria-label="${label}" title="${label}" ${dis ? 'disabled' : ''}>${ico(icon, 14)}</button>`;
+      const ctl = btn(-1, 'arrowUp', 'Move earlier', i === 0) + btn(1, 'arrowDown', 'Move later', i === l.length - 1);
+      return html.replace('<div class="home-head-right">', '<div class="home-head-right">' + ctl);
+    }
+
     function renderHome() {
       const hour = new Date().getHours();
       const firstName = (state.profile?.name || '').trim().split(/\s+/)[0];
@@ -5310,7 +5338,11 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const tab = ui.homeTab || 'today';
       const dash = $('#home-dashboard');
       dash.dataset.tab = tab;
-      const tabs = [['today', 'Today', todayCount, b.overdue.length > 0], ['follow', 'Follow up', fuCount, false], ['coming', 'Coming up', week, false]];
+      const lay = homeLayout();
+      const secHTML = { today: homeTodaySectionHTML(b), follow: homeFollowUpSectionHTML(), coming: homeComingUpSectionHTML(b) };
+      const sec = (k) => withArrange(secHTML[k], k, lay);
+      const tabInfo = { today: ['today', 'Today', todayCount, b.overdue.length > 0], follow: ['follow', 'Follow up', fuCount, false], coming: ['coming', 'Coming up', week, false] };
+      const tabs = lay.map((k) => tabInfo[k]);
 
       dash.innerHTML = `
         <section class="home-head glass">
@@ -5337,8 +5369,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         </div>
 
         <div class="home-grid">
-          <div class="home-col">${homeTodaySectionHTML(b)}${homeFollowUpSectionHTML()}</div>
-          <div class="home-col">${homeComingUpSectionHTML(b)}</div>
+          <div class="home-col">${sec(lay[0])}</div>
+          <div class="home-col">${sec(lay[1])}${sec(lay[2])}</div>
         </div>
 
         <details class="home-more glass" id="home-more" ${ui.homeMoreOpen ? 'open' : ''}>
@@ -5370,6 +5402,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           document.querySelectorAll('[data-home-tab]').forEach((b) => { const on = b.dataset.homeTab === ui.homeTab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
           return;
         }
+        const mv = t.closest('[data-home-move]');
+        if (mv) { moveHomeSection(mv.dataset.moveKey, Number(mv.dataset.homeMove)); return; }
         const hm = t.closest('[data-home-menu]');
         if (hm) { openHomeMenu(hm); return; }
         const add = t.closest('[data-home-add]');
@@ -7800,6 +7834,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         tasks: state.tasks || [],
         peopleRoles: state.peopleRoles || PEOPLE_ROLES.slice(),
         homeOrder: state.homeOrder || ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
+        homeLayout: state.homeLayout || null,
         profile: state.profile || {},
         baseResume: state.baseResume,
         baseResumeName: state.baseResumeName,
@@ -7822,6 +7857,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       syncPeopleRoles();
       migrateFollowUps(true);
       if (Array.isArray(data.homeOrder) && data.homeOrder.length) state.homeOrder = data.homeOrder;
+      if (Array.isArray(data.homeLayout) && data.homeLayout.length) state.homeLayout = data.homeLayout;
       if (data.profile && typeof data.profile === 'object') state.profile = { ...state.profile, ...data.profile };
       if (typeof data.baseResume === 'string') state.baseResume = data.baseResume;
       if (typeof data.baseResumeName === 'string') state.baseResumeName = data.baseResumeName;
@@ -10810,7 +10846,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v29';
+    const APP_VERSION = 'v30';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

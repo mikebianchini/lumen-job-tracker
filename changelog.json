@@ -1,6 +1,15 @@
 {
-  "latest": "v29",
+  "latest": "v30",
   "releases": [
+    {
+      "version": "v30",
+      "date": "2026-12-02",
+      "title": "Rearrange Home",
+      "highlights": [
+        "Coming up now sits on the left on desktop",
+        "Each Home section has move earlier / later buttons; your order is saved and syncs, and the phone tabs follow it"
+      ]
+    },
     {
       "version": "v29",
       "date": "2026-12-02",
