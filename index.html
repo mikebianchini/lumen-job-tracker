@@ -4204,6 +4204,36 @@
     .hh-chip b { font-size: 14px; }
     .home-head .home-quick { margin-top: 6px; }
     @media (max-width: 980px) { .home-head.glass { padding: 12px 14px; } .home-head .home-greeting { font-size: 21px; } .home-head .nl-summary { font-size: 15px; } }
+
+    /* v49: liquid glass bottom bar */
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.26) 100%);
+      -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.04); backdrop-filter: blur(22px) saturate(190%) brightness(1.04);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+        inset 0 0 18px rgba(255, 255, 255, 0.18),
+        0 16px 40px -12px rgba(20, 30, 60, 0.38),
+        0 2px 8px rgba(20, 30, 60, 0.10);
+    }
+    [data-theme="dark"] body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar {
+      background: linear-gradient(180deg, rgba(70, 74, 90, 0.5) 0%, rgba(30, 32, 42, 0.36) 100%);
+      border-color: rgba(255, 255, 255, 0.16);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+        inset 0 0 18px rgba(255, 255, 255, 0.05),
+        0 18px 44px -12px rgba(0, 0, 0, 0.75);
+    }
+    .mobile-tabbar .mobile-tab.active svg, [data-theme="dark"] .mobile-tabbar .mobile-tab.active svg {
+      background: rgba(255, 255, 255, 0.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 12px -4px rgba(20, 30, 60, 0.25);
+    }
+    [data-theme="dark"] .mobile-tabbar .mobile-tab.active svg { background: rgba(255, 255, 255, 0.14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 12px -4px rgba(0, 0, 0, 0.5); }
+    .mobile-tabbar .mobile-tab:not(.active):not(.tab-add) { color: var(--text-primary); }
+    @media (prefers-reduced-transparency: reduce) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar { background: var(--glass-bg); }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -11030,7 +11060,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v48';
+    const APP_VERSION = 'v49';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

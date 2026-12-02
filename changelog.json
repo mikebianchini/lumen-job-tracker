@@ -1,6 +1,14 @@
 {
-  "latest": "v48",
+  "latest": "v49",
   "releases": [
+    {
+      "version": "v49",
+      "date": "2026-12-02",
+      "title": "Glass bottom bar",
+      "highlights": [
+        "The bottom menu is now frosted liquid glass: translucent, blurred, with a bright edge, so the page shows through"
+      ]
+    },
     {
       "version": "v48",
       "date": "2026-12-02",
