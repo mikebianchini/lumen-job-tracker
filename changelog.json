@@ -1,6 +1,16 @@
 {
-  "latest": "v40",
+  "latest": "v41",
   "releases": [
+    {
+      "version": "v41",
+      "date": "2026-12-02",
+      "title": "Subtle motion",
+      "highlights": [
+        "Lists and cards ease in when you switch pages",
+        "Cards, buttons and icons lift or scale slightly on hover, and buttons give a quick press response on touch",
+        "Light, short and only where it helps; all motion is off if your device asks for reduced motion"
+      ]
+    },
     {
       "version": "v40",
       "date": "2026-12-02",
