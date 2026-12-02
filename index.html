@@ -3485,7 +3485,7 @@
       border-bottom: 1px solid color-mix(in srgb, var(--text-primary) 11%, transparent);
       box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.22);
     }
-    [data-theme="dark"] .hub-topbar.hub-topbar { box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.8); }
+    [data-theme="dark"] .hub-topbar.hub-topbar { box-shadow: none; }
 
     .app-version-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
     .app-version-row .btn { height: 28px; padding: 0 12px; font-size: 12px; }
@@ -4179,7 +4179,7 @@
     .hub-topbar-in .hub-right {
       grid-column: 3; justify-self: end; display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px;
       background: var(--lg-pill); border: 1px solid var(--lg-outer-border);
-      box-shadow: var(--lg-rim), 0 8px 24px -10px rgba(15, 23, 42, 0.22);
+      box-shadow: none;
       backdrop-filter: blur(24px) saturate(200%); -webkit-backdrop-filter: blur(24px) saturate(200%);
     }
     .hub-topbar-in .hub-right .account-chip { background: transparent; border-color: transparent; box-shadow: none; }
@@ -11060,7 +11060,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v50';
+    const APP_VERSION = 'v51';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
