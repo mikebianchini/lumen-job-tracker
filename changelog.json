@@ -1,6 +1,14 @@
 {
-  "latest": "v50",
+  "latest": "v51",
   "releases": [
+    {
+      "version": "v51",
+      "date": "2026-12-02",
+      "title": "Flatter top menu",
+      "highlights": [
+        "Removed the drop shadow from the top menu"
+      ]
+    },
     {
       "version": "v50",
       "date": "2026-12-02",
