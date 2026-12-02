@@ -1576,9 +1576,6 @@
       flex: 1;
     }
 
-    .home-hero {
-      padding: 22px 24px;
-    }
 
     .home-greeting {
       font-size: 26px;
@@ -2742,9 +2739,6 @@
       }
 
       /* Home Dashboard mobile polish */
-      .home-hero {
-        padding: 18px 16px;
-      }
 
       .home-greeting {
         font-size: 22px;
@@ -2949,9 +2943,6 @@
         line-height: 1.18;
       }
 
-      .home-hero p {
-        font-size: 15px !important;
-      }
 
       .kpi-label {
         font-size: 13.5px;
@@ -3111,7 +3102,6 @@
     .nav-btn { font-size: 15.5px; }
     .page-title { font-size: 23px; }
     .home-greeting { font-size: 27px; }
-    .home-hero p { font-size: 16.5px !important; }
     .kpi-label { font-size: 14.5px; }
     .kpi-value { font-size: 32px; }
     .kpi-sub { font-size: 14px; }
@@ -3154,7 +3144,6 @@
       body { font-size: 18px; }
       .page-title { font-size: 27px; }
       .home-greeting { font-size: 25px; }
-      .home-hero p { font-size: 17px !important; }
       .kpi-label { font-size: 15px; }
       .kpi-value { font-size: 30px; }
       .kpi-sub { font-size: 14px; }
@@ -3853,26 +3842,6 @@
     /* ==========================================================================
        Home: today, follow up, coming up
        ========================================================================== */
-    .home-hero.hero-bold { min-height: 0; padding: 26px 28px; }
-    .home-hero .hero-main { gap: 8px; }
-    .home-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; max-width: 760px; }
-    .home-stat {
-      display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; text-align: left; font: inherit; color: #fff; cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.38); border-radius: 14px; background: rgba(255, 255, 255, 0.16);
-      transition: transform .18s var(--ease-spring), background .18s;
-    }
-    .home-stat:hover { background: rgba(255, 255, 255, 0.28); transform: translateY(-2px); }
-    .home-stat strong { font-size: 30px; line-height: 1; font-weight: 780; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-    .home-stat span { font-size: 12.5px; font-weight: 650; opacity: 0.95; }
-    .home-stat.is-alert { background: rgba(255, 255, 255, 0.94); color: #b91c1c; border-color: transparent; }
-    .home-quick { margin-top: 10px; max-width: 760px; }
-    .home-quick-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .home-quick-row .input { flex: 1 1 260px; min-width: 0; height: 46px; font-size: 15px; background: #fff; color: #222; }
-    .home-quick .seg { background: rgba(255, 255, 255, 0.92); border-color: transparent; }
-    .home-quick-row .btn { height: 46px; padding: 0 20px; }
-    .home-quick .tq-preview { margin-top: 8px; min-height: 0; }
-    .home-quick .tq-preview:empty { display: none; }
-    .home-add-row { margin-top: 8px; }
 
     .home-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
     .home-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
@@ -3907,28 +3876,13 @@
     .home-more #home-more-body { padding: 0 16px 16px; }
 
     @media (max-width: 980px) {
-      .home-hero.hero-bold { padding: 20px 16px; flex-direction: column; align-items: stretch; }
       .home-grid { grid-template-columns: minmax(0, 1fr); }
-      .home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .home-stat strong { font-size: 26px; }
-      .home-quick-row .input { flex-basis: 100%; }
-      .home-quick-row .seg { order: 2; }
-      .home-quick-row .btn { order: 3; flex: 1; }
       .fu-row { flex-wrap: wrap; }
       .fu-row .crm-acts { width: 100%; justify-content: flex-start; }
     }
 
     /* Phones: compact status row, scrollable add row, action buttons under the text */
     @media (max-width: 980px) {
-      .home-hero.hero-bold { padding: 16px 14px; }
-      .home-hero .home-greeting { font-size: 22px; }
-      .home-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-      .home-stat { padding: 9px 6px; text-align: center; align-items: center; }
-      .home-stat strong { font-size: 22px; }
-      .home-stat span { font-size: 12px; }
-      .home-add-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-      .home-add-row::-webkit-scrollbar { display: none; }
-      .home-add-row .btn { flex: 0 0 auto; }
       .task-row { flex-wrap: wrap; }
       .task-row .task-main { flex: 1 1 0; }
       .task-row .task-actions { flex: 1 1 100%; padding-left: 42px; justify-content: flex-start; margin-top: -2px; }
@@ -3960,6 +3914,54 @@
     .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
     .hint { margin: 0 0 10px; font-size: 12.5px; color: var(--text-tertiary); }
     .muted { color: var(--text-tertiary); font-weight: 450; }
+
+    /* ==========================================================================
+       Home v2: slim header with a written briefing, + New menu, phone tabs
+       ========================================================================== */
+    .home-head { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px 16px; border-radius: var(--radius-xl); box-shadow: inset 4px 0 0 var(--accent), var(--glass-shadow); }
+    .hh-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+    .home-head .home-greeting { margin: 0; font-size: 22px; color: var(--text-primary); }
+    .nl-summary { margin: 0; max-width: 900px; font-size: 15.5px; line-height: 1.65; color: var(--text-secondary); }
+    .nl-summary strong { color: var(--text-primary); font-weight: 680; }
+    .nl-link {
+      padding: 0; border: 0; background: none; font: inherit; font-weight: 650; color: var(--accent-text); cursor: pointer;
+      text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 3px;
+    }
+    .nl-link:hover { text-decoration-color: var(--accent); }
+    .home-quick { margin-top: 8px; }
+    .home-quick-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-quick-row .input { flex: 1 1 280px; min-width: 0; height: 44px; font-size: 15px; }
+    .home-quick-row .btn { height: 44px; padding: 0 16px; }
+    .home-quick .tq-preview { margin-top: 8px; min-height: 0; }
+    .home-quick .tq-preview:empty { display: none; }
+    .home-tabs { display: none; }
+    .tab-n { margin-left: 6px; padding: 0 6px; min-width: 18px; border-radius: 999px; background: var(--glass-bg-subtle); color: var(--text-secondary); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
+    .seg-btn.active .tab-n { background: var(--accent-soft); color: var(--accent-text); }
+    .tab-n.is-alert { background: var(--red-soft) !important; color: var(--red) !important; }
+    .home-menu { width: 224px; }
+    .home-menu button { display: flex; align-items: center; gap: 10px; }
+    .home-menu button .ico-svg { color: var(--text-tertiary); }
+    .home-menu button:hover .ico-svg { color: var(--accent-text); }
+
+    @media (max-width: 980px) {
+      .home-head { padding: 14px 14px 12px; }
+      .home-head .home-greeting { font-size: 20px; }
+      .nl-summary { font-size: 15px; line-height: 1.6; }
+      .home-quick-row .input { flex-basis: 100%; }
+      .home-quick-row .btn#home-quick-add { flex: 1; }
+      .home-tabs { display: flex; width: 100%; }
+      .home-tabs .seg-btn { flex: 1; justify-content: center; padding: 6px 4px; }
+      .home-card[data-tab] { display: none; }
+      #home-dashboard[data-tab="today"] .home-card[data-tab="today"],
+      #home-dashboard[data-tab="follow"] .home-card[data-tab="follow"],
+      #home-dashboard[data-tab="coming"] .home-card[data-tab="coming"] { display: flex; }
+    }
+
+    .nl-more { display: none; align-self: flex-start; padding: 2px 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 650; color: var(--accent-text); cursor: pointer; }
+    @media (max-width: 980px) {
+      .nl-summary:not(.is-open) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+      .nl-more:not([hidden]) { display: inline-block; }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -4942,6 +4944,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     const UI_ICONS = {
+      chevron: '<polyline points="6 9 12 15 18 9"></polyline>',
       mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>',
       refresh: '<polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>',
       download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line>',
@@ -5159,7 +5162,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         ? `${od.length ? `<div class="home-group is-overdue"><div class="task-group-head"><span>Overdue</span><span class="task-group-count">${od.length}</span></div>${rows(od, 5)}</div>` : ''}
            ${td.length ? `<div class="home-group"><div class="task-group-head"><span>Today</span><span class="task-group-count">${td.length}</span></div>${rows(td, 8)}</div>` : ''}`
         : `<div class="task-empty"><div class="task-empty-icon">${ico('checkSquare', 22)}</div><div><strong>Nothing on your list today</strong><span>Add a conversation or follow-up, or check who needs a nudge below.</span></div></div>`;
-      return `<div class="home-panel glass home-card">
+      return `<div class="home-panel glass home-card" data-tab="today">
         ${homeSectionHead('checkSquare', 'Today', `${od.length ? `<span class="badge badge-archived">${od.length} overdue</span>` : ''}<button type="button" class="btn btn-sm" data-task-add data-suggest="task" data-kind="call">${ico('plus', 14)} Add</button>`)}
         ${body}
         ${hidden ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>+${hidden} more · View full agenda →</button>` : ''}
@@ -5169,8 +5172,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     function homeFollowUpSectionHTML() {
       const people = followUpPeople();
       const jobs = staleAppliedJobs();
-      const shownPeople = people.slice(0, 5);
-      const shownJobs = jobs.slice(0, 2);
+      const shownPeople = people.slice(0, 4);
+      const shownJobs = jobs.slice(0, 1);
       const personRow = ({ p, nt, lc, overdueDays }) => {
         const [bg, fg] = tintFor(p.name);
         const reason = overdueDays
@@ -5199,7 +5202,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         </div>`;
       const total = people.length + jobs.length;
       const more = people.length > shownPeople.length ? people.length - shownPeople.length : 0;
-      return `<div class="home-panel glass home-card">
+      return `<div class="home-panel glass home-card" data-tab="follow">
         ${homeSectionHead('users', 'Follow up', total ? `<span class="chip">${total} to reach out to</span>` : '')}
         ${total
           ? `<div class="fu-list">${shownPeople.map(personRow).join('')}${shownJobs.map(jobRow).join('')}</div>`
@@ -5214,17 +5217,81 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const soon = b.upcoming.filter((t) => t.due <= end);
       const later = b.upcoming.length - soon.length;
       const byDay = {};
-      soon.slice(0, 10).forEach((t) => { (byDay[t.due] = byDay[t.due] || []).push(t); });
+      soon.slice(0, 6).forEach((t) => { (byDay[t.due] = byDay[t.due] || []).push(t); });
       const label = (d) => { const n = daysBetween(d, today); return n === 1 ? 'Tomorrow' : WEEKDAYS[parseISO(d).getDay()] + ', ' + formatDate(d); };
       const body = soon.length
         ? Object.keys(byDay).sort().map((d) => `<div class="home-group"><div class="task-group-head"><span>${label(d)}</span><span class="task-group-count">${byDay[d].length}</span></div>${byDay[d].map((t) => taskRowHTML(t, { prep: true })).join('')}</div>`).join('')
         : `<div class="task-empty"><div class="task-empty-icon">${ico('calendar', 22)}</div><div><strong>Nothing in the next 7 days</strong><span>Schedule your next conversation or follow-up.</span></div></div>`;
-      const hidden = Math.max(0, soon.length - 10) + later;
-      return `<div class="home-panel glass home-card">
+      const hidden = Math.max(0, soon.length - 6) + later;
+      return `<div class="home-panel glass home-card" data-tab="coming">
         ${homeSectionHead('calendar', 'Coming up', `<span class="chip">next 7 days</span><button type="button" class="btn btn-sm" data-task-add data-suggest="event">${ico('plus', 14)} Add</button>`)}
         ${body}
-        ${hidden ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>${soon.length > 10 ? `+${soon.length - 10} more this week` : ''}${soon.length > 10 && later ? ' · ' : ''}${later ? `${later} later` : ''} · View full agenda →</button>` : ''}
+        ${hidden ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>${soon.length > 6 ? `+${soon.length - 6} more this week` : ''}${soon.length > 6 && later ? ' · ' : ''}${later ? `${later} later` : ''} · View full agenda →</button>` : ''}
       </div>`;
+    }
+
+    /* ---- Natural-language briefing ---- */
+    function nlPerson(id) {
+      const p = state.people.find((x) => x.id === id);
+      return p ? `<button type="button" class="nl-link" data-open-person="${p.id}">${esc(p.name)}</button>` : '';
+    }
+    function nlJoin(list) {
+      if (list.length <= 1) return list[0] || '';
+      return list.slice(0, -1).join(', ') + ' and ' + list[list.length - 1];
+    }
+    function nlItem(t, withTime = true) {
+      const p = t.personId ? state.people.find((x) => x.id === t.personId) : null;
+      const first = p ? p.name.split(/\s+/)[0].toLowerCase() : '';
+      const mentions = p && first && String(t.title).toLowerCase().includes(first);
+      const who = p && !mentions ? (t.src === 'event' ? ' with ' : ' for ') + nlPerson(p.id) : '';
+      const time = withTime && t.time ? ' at ' + formatEventTimeGlobal(t.time) : '';
+      return `<strong>${esc(t.title)}</strong>${who}${time}`;
+    }
+    function nlWhen(t) {
+      const g = taskDue(t).group;
+      if (g === 'tomorrow') return 'tomorrow';
+      if (g === 'week') return 'on ' + WEEKDAYS[parseISO(t.due).getDay()];
+      return 'on ' + formatDate(t.due);
+    }
+    function homeSummaryHTML(b) {
+      if (!state.people.length && !state.jobs.length && !agendaAll().length) {
+        return 'Welcome! Add the people you are talking to, then a task or event, and Lumen will keep you ready for every conversation.';
+      }
+      const td = b.today, od = b.overdue, next = b.upcoming[0];
+      const fu = followUpPeople();
+      const stale = staleAppliedJobs();
+      if (!td.length && !od.length && !next && !fu.length && !stale.length) return 'You are all caught up. Nothing is waiting on you right now.';
+      const s = [];
+      if (td.length) {
+        const shown = td.slice(0, 3).map((t) => nlItem(t));
+        s.push(`Today you have ${td.length === 1 ? 'one thing' : td.length + ' things'}: ${nlJoin(shown)}${td.length > 3 ? `, plus ${td.length - 3} more` : ''}.`);
+      } else s.push('Nothing is scheduled for today.');
+      if (od.length) {
+        const days = daysBetween(localToday(), od[0].due);
+        s.push(`You are behind on ${od.length === 1 ? 'one item' : od.length + ' items'}, starting with ${nlItem(od[0])} (${days === 1 ? '1 day' : days + ' days'} overdue).`);
+      }
+      if (next) s.push(`Next up is ${nlItem(next, false)} ${nlWhen(next)}${next.time ? ' at ' + formatEventTimeGlobal(next.time) : ''}.`);
+      if (fu.length) {
+        const f = fu[0];
+        const why = f.overdueDays ? 'a follow-up is overdue' : f.p.lastContact ? 'last talked ' + f.lc.label.toLowerCase() : 'not contacted yet';
+        s.push(`${fu.length === 1 ? 'One person' : fu.length + ' people'} could use a follow-up, starting with ${nlPerson(f.p.id)} (${why}).`);
+      }
+      if (stale.length) s.push(`${stale.length === 1 ? 'One application has' : stale.length + ' applications have'} had no reply for a week or more.`);
+      return s.join(' ');
+    }
+
+    function openHomeMenu(btn) {
+      closeTaskMenu();
+      const m = document.createElement('div');
+      m.className = 'task-menu home-menu';
+      m.setAttribute('role', 'menu');
+      const item = (k, icon, label) => `<button type="button" role="menuitem" data-home-add="${k}">${ico(icon, 16)}<span>${label}</span></button>`;
+      m.innerHTML = item('chooser', 'checkSquare', 'Task or event…') + item('person', 'user', 'Person') + item('job', 'briefcase', 'Job') + item('paste', 'link', 'Paste job link');
+      document.body.appendChild(m);
+      const r = btn.getBoundingClientRect();
+      m.style.top = Math.min(window.innerHeight - 220, r.bottom + 6) + 'px';
+      m.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.right - 224)) + 'px';
+      m.querySelector('button')?.focus();
     }
 
     function renderHome() {
@@ -5232,51 +5299,41 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const firstName = (state.profile?.name || '').trim().split(/\s+/)[0];
       const hi = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
       const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
-      const heroPlay = !ui._heroPlayed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      ui._heroPlayed = true;
-
       const b = taskBuckets();
       const weekEnd = addDaysISO(localToday(), 7);
       const week = b.upcoming.filter((t) => t.due <= weekEnd).length;
-      const fu = followUpPeople().length;
-      const n = b.overdue.length + b.today.length;
-      const sub = n
-        ? `You have <strong>${n}</strong> thing${n === 1 ? '' : 's'} to do today${b.overdue.length ? `, including <strong>${b.overdue.length}</strong> overdue` : ''}.`
-        : `You are all caught up today.${fu ? ` <strong>${fu}</strong> ${fu === 1 ? 'person' : 'people'} could use a follow-up.` : ''}`;
-      const tiles = [['overdue', 'Overdue', b.overdue.length, b.overdue.length ? 'is-alert' : ''], ['today', 'Today', b.today.length, ''], ['week', 'Next 7 days', week, ''], ['people', 'Follow up', fu, '']];
+      const fuCount = followUpPeople().length + staleAppliedJobs().length;
+      const todayCount = b.overdue.length + b.today.length;
       const activeJobs = state.jobs.filter((j) => j.status !== 'Archived').length;
       const interviewing = state.jobs.filter((j) => j.status === 'Interviewing').length;
       const t = ui.homeQuickType;
+      const tab = ui.homeTab || 'today';
+      const dash = $('#home-dashboard');
+      dash.dataset.tab = tab;
+      const tabs = [['today', 'Today', todayCount, b.overdue.length > 0], ['follow', 'Follow up', fuCount, false], ['coming', 'Coming up', week, false]];
 
-      $('#home-dashboard').innerHTML = `
-        <div class="visual-hero glass home-hero hero-bold ${heroPlay ? 'hero-anim' : ''}">
-          <span class="hero-orb o1" aria-hidden="true"></span>
-          <span class="hero-orb o2" aria-hidden="true"></span>
-          <div class="hero-main">
-            <div class="hero-kicker hero-rise" style="--i:0">${ico(hour < 6 || hour >= 18 ? 'moon' : hour < 10 ? 'sunrise' : 'sun', 15)} ${esc(todayLabel)}</div>
-            <h2 class="home-greeting hero-rise" style="--i:1">${hi}${firstName ? ', ' + esc(firstName) : ''}</h2>
-            <p class="hero-sub hero-rise" style="--i:2">${sub}</p>
-            <div class="home-stats hero-rise" style="--i:3">
-              ${tiles.map(([k, label, num, cls]) => `<button type="button" class="home-stat ${cls}" data-hs="${k}"><strong>${num}</strong><span>${label}</span></button>`).join('')}
-            </div>
-            <div class="home-quick hero-rise" style="--i:4">
-              <div class="home-quick-row">
-                <input id="home-quick-input" class="input" type="text" autocomplete="off" enterkeyhint="done" aria-label="Add a task or event" placeholder="${t === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm'}" />
-                <div class="seg" role="group" aria-label="Add as">
-                  <button type="button" class="seg-btn ${t === 'task' ? 'active' : ''}" data-hq-type="task" aria-pressed="${t === 'task'}">Task</button>
-                  <button type="button" class="seg-btn ${t === 'event' ? 'active' : ''}" data-hq-type="event" aria-pressed="${t === 'event'}">Event</button>
-                </div>
-                <button type="button" class="btn hero-btn hero-btn-primary" id="home-quick-add">Add</button>
+      dash.innerHTML = `
+        <section class="home-head glass">
+          <div class="hh-kicker">${ico(hour < 6 || hour >= 18 ? 'moon' : hour < 10 ? 'sunrise' : 'sun', 14)} ${esc(todayLabel)}</div>
+          <h2 class="home-greeting">${hi}${firstName ? ', ' + esc(firstName) : ''}</h2>
+          <p class="nl-summary ${ui.homeSummaryOpen ? 'is-open' : ''}" aria-live="polite">${homeSummaryHTML(b)}</p>
+          <button type="button" class="nl-more" data-nl-toggle hidden>${ui.homeSummaryOpen ? 'Show less' : 'Read more'}</button>
+          <div class="home-quick">
+            <div class="home-quick-row">
+              <input id="home-quick-input" class="input" type="text" autocomplete="off" enterkeyhint="done" aria-label="Add a task or event" placeholder="${t === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm'}" />
+              <div class="seg" role="group" aria-label="Add as">
+                <button type="button" class="seg-btn ${t === 'task' ? 'active' : ''}" data-hq-type="task" aria-pressed="${t === 'task'}">Task</button>
+                <button type="button" class="seg-btn ${t === 'event' ? 'active' : ''}" data-hq-type="event" aria-pressed="${t === 'event'}">Event</button>
               </div>
-              <div class="tq-preview" id="home-quick-preview" aria-live="polite"></div>
+              <button type="button" class="btn btn-primary" id="home-quick-add">Add</button>
+              <button type="button" class="btn" data-home-menu aria-haspopup="menu">${ico('plus', 14)} New ${ico('chevron', 12)}</button>
             </div>
-            <div class="hero-actions home-add-row hero-rise" style="--i:5">
-              <button type="button" class="btn hero-btn" data-home-add="person">${ico('plus', 14)} Person</button>
-              <button type="button" class="btn hero-btn" data-home-add="job">${ico('plus', 14)} Job</button>
-              <button type="button" class="btn hero-btn" data-home-add="chooser">${ico('calendar', 14)} Task or event…</button>
-              <button type="button" class="btn hero-btn" data-home-add="paste">${ico('link', 14)} Paste job link</button>
-            </div>
+            <div class="tq-preview" id="home-quick-preview" aria-live="polite"></div>
           </div>
+        </section>
+
+        <div class="home-tabs seg" role="tablist" aria-label="Home sections">
+          ${tabs.map(([k, label, n, alert]) => `<button type="button" class="seg-btn ${tab === k ? 'active' : ''}" role="tab" aria-selected="${tab === k}" data-home-tab="${k}">${label}<span class="tab-n ${alert ? 'is-alert' : ''}">${n}</span></button>`).join('')}
         </div>
 
         <div class="home-grid">
@@ -5288,6 +5345,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <summary><span class="hm-title">${ico('layers', 16)} More: pipeline, recent applications and activity</span><span class="hm-sub">${activeJobs} active role${activeJobs === 1 ? '' : 's'} · ${interviewing} interviewing</span></summary>
           <div id="home-more-body"></div>
         </details>`;
+      const sumEl = dash.querySelector('.nl-summary');
+      const moreBtn = dash.querySelector('[data-nl-toggle]');
+      if (sumEl && moreBtn) moreBtn.hidden = !window.matchMedia('(max-width: 980px)').matches || (!ui.homeSummaryOpen && sumEl.scrollHeight <= sumEl.clientHeight + 1);
       renderHomeMore();
     }
 
@@ -5295,15 +5355,26 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     (function initHome() {
       document.addEventListener('click', (e) => {
         const t = e.target;
-        const hs = t.closest('[data-hs]');
-        if (hs) {
-          const k = hs.dataset.hs;
-          if (k === 'people') { ui.peopleFilter = 'Attention'; switchView('people'); }
-          else { ui.agendaType = 'all'; ui.taskFilter = k === 'overdue' ? 'overdue' : k === 'today' ? 'today' : 'upcoming'; switchView('tasks'); }
+        const nlt = t.closest('[data-nl-toggle]');
+        if (nlt) {
+          ui.homeSummaryOpen = !ui.homeSummaryOpen;
+          const sm = document.querySelector('.nl-summary');
+          sm.classList.toggle('is-open', ui.homeSummaryOpen);
+          nlt.textContent = ui.homeSummaryOpen ? 'Show less' : 'Read more';
           return;
         }
+        const tabBtn = t.closest('[data-home-tab]');
+        if (tabBtn) {
+          ui.homeTab = tabBtn.dataset.homeTab;
+          document.getElementById('home-dashboard').dataset.tab = ui.homeTab;
+          document.querySelectorAll('[data-home-tab]').forEach((b) => { const on = b.dataset.homeTab === ui.homeTab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+          return;
+        }
+        const hm = t.closest('[data-home-menu]');
+        if (hm) { openHomeMenu(hm); return; }
         const add = t.closest('[data-home-add]');
         if (add) {
+          closeTaskMenu();
           const k = add.dataset.homeAdd;
           if (k === 'person') openPersonModal();
           else if (k === 'job') openJobModal();
@@ -9803,7 +9874,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ---- Delegated events ---- */
     document.addEventListener('click', (e) => {
       const t = e.target;
-      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]')) closeTaskMenu();
+      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]') && !t.closest('[data-home-menu]')) closeTaskMenu();
       const chk = t.closest('[data-task-check]');
       if (chk) {
         const id = chk.dataset.taskCheck;
@@ -10739,7 +10810,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v28';
+    const APP_VERSION = 'v29';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

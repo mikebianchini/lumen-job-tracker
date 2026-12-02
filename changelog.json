@@ -1,6 +1,17 @@
 {
-  "latest": "v28",
+  "latest": "v29",
   "releases": [
+    {
+      "version": "v29",
+      "date": "2026-12-02",
+      "title": "A calmer Home with a written briefing",
+      "highlights": [
+        "The big banner is now a slim header with a plain-English briefing of your day: what is on today, what is overdue, what is next and who needs a follow-up (people's names open their profile)",
+        "One compact quick-add row, plus a New menu for Task or event, Person, Job and Paste job link",
+        "On phones, Today, Follow up and Coming up are tabs so you see one list at a time; on desktop they sit side by side",
+        "Shorter lists with a link to the full agenda; pipeline and activity stay collapsed under More"
+      ]
+    },
     {
       "version": "v28",
       "date": "2026-12-02",
