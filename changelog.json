@@ -1,6 +1,14 @@
 {
-  "latest": "v51",
+  "latest": "v52",
   "releases": [
+    {
+      "version": "v52",
+      "date": "2026-12-02",
+      "title": "Seamless top menu",
+      "highlights": [
+        "The top menu now matches the page colour and fades into it with no visible band"
+      ]
+    },
     {
       "version": "v51",
       "date": "2026-12-02",
