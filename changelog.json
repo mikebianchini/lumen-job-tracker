@@ -1,6 +1,14 @@
 {
-  "latest": "v34",
+  "latest": "v35",
   "releases": [
+    {
+      "version": "v35",
+      "date": "2026-12-02",
+      "title": "Previous and next on a second row",
+      "highlights": [
+        "On the People page, each person's previous and next event now sit on a second row under their name, so the table stays compact"
+      ]
+    },
     {
       "version": "v34",
       "date": "2026-12-02",
