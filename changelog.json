@@ -1,6 +1,14 @@
 {
-  "latest": "v39",
+  "latest": "v40",
   "releases": [
+    {
+      "version": "v40",
+      "date": "2026-12-02",
+      "title": "Simpler Home",
+      "highlights": [
+        "Removed the Follow up section from Home: it is now just Today and Coming up (people with nothing scheduled are still under Needs attention on the People page)"
+      ]
+    },
     {
       "version": "v39",
       "date": "2026-12-02",
