@@ -1,6 +1,16 @@
 {
-  "latest": "v42",
+  "latest": "v43",
   "releases": [
+    {
+      "version": "v43",
+      "date": "2026-12-02",
+      "title": "A clearer Home",
+      "highlights": [
+        "A tinted backdrop and richer header make the top of Home the first thing you see, with at-a-glance chips for overdue, today and this week",
+        "Today is now the primary card (accent edge, larger title, overdue items on a red tint); Coming up is quieter",
+        "Larger greeting and briefing text so the key message reads first"
+      ]
+    },
     {
       "version": "v42",
       "date": "2026-12-02",
