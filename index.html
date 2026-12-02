@@ -3863,7 +3863,7 @@
     @media (max-width: 980px) { #tasks-filters .seg { margin-left: 0; } }
 
     /* ==========================================================================
-       Home: today, follow up, coming up
+       Home: today and coming up
        ========================================================================== */
 
     .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 16px; align-items: start; }
@@ -3874,13 +3874,6 @@
     .home-group + .home-group { margin-top: 6px; }
     .home-group.is-overdue .task-group-head { color: var(--red); }
 
-    .fu-list { display: flex; flex-direction: column; gap: 8px; }
-    .fu-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius-lg); border: 1px solid var(--glass-border-subtle); background: var(--glass-bg); }
-    .fu-row:hover { border-color: var(--glass-border); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
-    .fu-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
-    .fu-name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fu-reason { font-size: 12.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .fu-bad { color: var(--red); font-weight: 600; }
 
     .prep-line { display: flex; align-items: flex-start; gap: 6px; font-size: 12.5px; line-height: 1.4; color: var(--text-secondary); }
     .prep-line .ico-svg { margin-top: 2px; flex-shrink: 0; color: var(--text-tertiary); }
@@ -3900,8 +3893,6 @@
 
     @media (max-width: 980px) {
       .home-grid { grid-template-columns: minmax(0, 1fr); }
-      .fu-row { flex-wrap: wrap; }
-      .fu-row .crm-acts { width: 100%; justify-content: flex-start; }
     }
 
     /* Phones: compact status row, scrollable add row, action buttons under the text */
@@ -3975,7 +3966,6 @@
       .home-tabs .seg-btn { flex: 1; justify-content: center; padding: 6px 4px; }
       .home-card[data-tab] { display: none; }
       #home-dashboard[data-tab="today"] .home-card[data-tab="today"],
-      #home-dashboard[data-tab="follow"] .home-card[data-tab="follow"],
       #home-dashboard[data-tab="coming"] .home-card[data-tab="coming"] { display: flex; }
     }
 
@@ -5202,24 +5192,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return `<div class="prep-line">${ico('message', 12)}<span>${esc(when)}${snippet ? ` · <span class="prep-note">“${esc(snippet)}”</span>` : ''}</span></div>`;
     }
 
-    function followUpPeople() {
-      const today = localToday();
-      return state.people.filter(personNeedsAttention).map((p) => {
-        const nt = nextPersonTask(p.id);
-        const lc = lastContactInfo(p.lastContact);
-        const overdueDays = nt && nt.due && nt.due < today ? daysBetween(today, nt.due) : 0;
-        return { p, nt, lc, overdueDays, score: overdueDays ? 10000 + overdueDays : (lc.days == null ? 45 : lc.days) };
-      }).sort((a, b) => b.score - a.score);
-    }
-    function staleAppliedJobs() {
-      const today = localToday();
-      const open = agendaAll().filter((i) => !i.done);
-      return state.jobs
-        .filter((j) => j.status === 'Applied' && j.appliedDate && daysBetween(today, j.appliedDate) >= 7 && !open.some((i) => i.jobId === j.id))
-        .map((j) => ({ j, days: daysBetween(today, j.appliedDate) }))
-        .sort((a, b) => b.days - a.days);
-    }
-
     function homeSectionHead(icon, title, right = '') {
       return `<div class="section-head"><span class="section-title">${ico(icon, 16, 'var(--accent)')} ${title}</span><div class="home-head-right">${right}</div></div>`;
     }
@@ -5247,42 +5219,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         ${lab('note', 'edit', 'Note', 'Write a note about this person', `Add a note about ${esc(p.name)}`)}
         ${lab('task', 'plus', 'Follow-up', 'Schedule a task or event with this person', `Schedule a follow-up with ${esc(p.name)}`)}
         ${mail ? `<span class="crm-acts-contact">${mail}</span>` : ''}
-      </div>`;
-    }
-
-    function homeFollowUpSectionHTML() {
-      const people = followUpPeople();
-      const jobs = staleAppliedJobs();
-      const shownPeople = people.slice(0, 4);
-      const shownJobs = jobs.slice(0, 1);
-      const personRow = ({ p, nt, lc, overdueDays }) => {
-        const [bg, fg] = tintFor(p.name);
-        const reason = overdueDays
-          ? `<span class="fu-bad">Overdue ${overdueDays === 1 ? '1 day' : overdueDays + ' days'}: ${esc(nt.title)}</span>`
-          : `No next step · ${p.lastContact ? 'last talked ' + esc(lc.label.toLowerCase()) : 'not contacted yet'}`;
-        return `<div class="fu-row">
-          <div class="fu-main" data-open-person="${p.id}" role="button" tabindex="0">
-            <div class="monogram avatar-circle" style="background:${bg}; color:${fg}">${esc(initials(p.name))}</div>
-            <div class="u-min0"><div class="fu-name">${esc(p.name)}<span class="crm-title">${p.company || p.title ? ' · ' + esc(p.company || p.title) : ''}</span></div><div class="fu-reason">${reason}</div></div>
-          </div>
-          ${personActsHTML(p)}
-        </div>`;
-      };
-      const jobRow = ({ j, days }) => `<div class="fu-row">
-          <div class="fu-main" data-open-job="${j.id}" role="button" tabindex="0">
-            <div class="monogram avatar-circle" style="background:var(--accent-soft); color:var(--accent-text)">${esc(initials(j.company))}</div>
-            <div class="u-min0"><div class="fu-name">${esc(j.company)}<span class="crm-title"> · ${esc(j.role)}</span></div><div class="fu-reason">Applied ${days} days ago · no follow-up planned</div></div>
-          </div>
-          <div class="crm-acts"><button type="button" class="btn btn-sm" data-fu-job="${j.id}">${ico('plus', 14)} Follow up</button></div>
-        </div>`;
-      const total = people.length + jobs.length;
-      const more = people.length > shownPeople.length ? people.length - shownPeople.length : 0;
-      return `<div class="home-panel glass home-card" data-tab="follow">
-        ${homeSectionHead('users', 'Follow up', total ? `<span class="chip">${total} to reach out to</span>` : '')}
-        ${total
-          ? `<div class="fu-list">${shownPeople.map(personRow).join('')}${shownJobs.map(jobRow).join('')}</div>`
-          : `<div class="task-empty"><div class="task-empty-icon">${ico('users', 22)}</div><div><strong>${state.people.length ? 'Everyone has a next step' : 'No contacts yet'}</strong><span>${state.people.length ? 'Nobody is waiting on you. Nice.' : 'Add the people you are talking to so Lumen can remind you to follow up.'}</span></div>${state.people.length ? '' : `<button type="button" class="btn btn-sm" data-home-add="person">${ico('plus', 14)} Add person</button>`}</div>`}
-        ${more ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-home-add="attention">+${more} more · See everyone who needs a follow-up →</button>` : ''}
       </div>`;
     }
 
@@ -5333,9 +5269,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         return 'Welcome! Add the people you are talking to, then a task or event, and Lumen will keep you ready for every conversation.';
       }
       const td = b.today, od = b.overdue, next = b.upcoming[0];
-      const fu = followUpPeople();
-      const stale = staleAppliedJobs();
-      if (!td.length && !od.length && !next && !fu.length && !stale.length) return 'You are all caught up. Nothing is waiting on you right now.';
+      if (!td.length && !od.length && !next) return 'You are all caught up. Nothing is waiting on you right now.';
       const s = [];
       if (td.length) {
         const shown = td.slice(0, 3).map((t) => nlItem(t));
@@ -5346,12 +5280,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         s.push(`You are behind on ${od.length === 1 ? 'one item' : od.length + ' items'}, starting with ${nlItem(od[0])} (${days === 1 ? '1 day' : days + ' days'} overdue).`);
       }
       if (next) s.push(`Next up is ${nlItem(next, false)} ${nlWhen(next)}${next.time ? ' at ' + formatEventTimeGlobal(next.time) : ''}.`);
-      if (fu.length) {
-        const f = fu[0];
-        const why = f.overdueDays ? 'a follow-up is overdue' : f.p.lastContact ? 'last talked ' + f.lc.label.toLowerCase() : 'not contacted yet';
-        s.push(`${fu.length === 1 ? 'One person' : fu.length + ' people'} could use a follow-up, starting with ${nlPerson(f.p.id)} (${why}).`);
-      }
-      if (stale.length) s.push(`${stale.length === 1 ? 'One application has' : stale.length + ' applications have'} had no reply for a week or more.`);
       return s.join(' ');
     }
 
@@ -5369,7 +5297,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       m.querySelector('button')?.focus();
     }
 
-    const HOME_SECTIONS = ['coming', 'today', 'follow'];
+    const HOME_SECTIONS = ['coming', 'today'];
     function homeLayout() {
       const l = Array.isArray(state.homeLayout) ? state.homeLayout.filter((k) => HOME_SECTIONS.includes(k)) : [];
       HOME_SECTIONS.forEach((k) => { if (!l.includes(k)) l.push(k); });
@@ -5384,7 +5312,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       saveState();
       renderHome();
     }
-    const HOME_SECTION_LABELS = { coming: 'Coming up', today: 'Today', follow: 'Follow up' };
+    const HOME_SECTION_LABELS = { coming: 'Coming up', today: 'Today' };
     function openArrangeModal() {
       const draw = () => {
         const l = homeLayout();
@@ -5424,18 +5352,17 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const b = taskBuckets();
       const weekEnd = addDaysISO(localToday(), 7);
       const week = b.upcoming.filter((t) => t.due <= weekEnd).length;
-      const fuCount = followUpPeople().length + staleAppliedJobs().length;
       const todayCount = b.overdue.length + b.today.length;
       const activeJobs = state.jobs.filter((j) => j.status !== 'Archived').length;
       const interviewing = state.jobs.filter((j) => j.status === 'Interviewing').length;
       const t = ui.homeQuickType;
-      const tab = ui.homeTab || 'today';
+      const tab = ['today', 'coming'].includes(ui.homeTab) ? ui.homeTab : 'today';
       const dash = $('#home-dashboard');
       dash.dataset.tab = tab;
       const lay = homeLayout();
-      const secHTML = { today: homeTodaySectionHTML(b), follow: homeFollowUpSectionHTML(), coming: homeComingUpSectionHTML(b) };
+      const secHTML = { today: homeTodaySectionHTML(b), coming: homeComingUpSectionHTML(b) };
       const sec = (k) => secHTML[k];
-      const tabInfo = { today: ['today', 'Today', todayCount, b.overdue.length > 0], follow: ['follow', 'Follow up', fuCount, false], coming: ['coming', 'Coming up', week, false] };
+      const tabInfo = { today: ['today', 'Today', todayCount, b.overdue.length > 0], coming: ['coming', 'Coming up', week, false] };
       const tabs = lay.map((k) => tabInfo[k]);
 
       dash.innerHTML = `
@@ -5464,7 +5391,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
         <div class="home-grid">
           <div class="home-col">${sec(lay[0])}</div>
-          <div class="home-col">${sec(lay[1])}${sec(lay[2])}</div>
+          <div class="home-col">${sec(lay[1])}</div>
         </div>
 
         <details class="home-more glass" id="home-more" ${ui.homeMoreOpen ? 'open' : ''}>
@@ -5527,17 +5454,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (opb) { ui.selectedPersonId = opb.dataset.openPerson; switchView('people'); ui.mobileDetailOpen = true; renderPeople(); return; }
         const oj = t.closest('[data-open-job]');
         if (oj) { ui.selectedJobId = oj.dataset.openJob; switchView('jobs'); ui.mobileDetailOpen = true; renderJobs(); return; }
-        const fj = t.closest('[data-fu-job]');
-        if (fj) {
-          const job = state.jobs.find((j) => j.id === fj.dataset.fuJob);
-          if (job) openAddChooser({ jobId: job.id, personId: (job.personIds || [])[0] || '', suggest: 'task', kind: (job.personIds || []).length ? 'call' : 'email', due: addDaysISO(localToday(), 1) });
-          return;
-        }
       });
       document.addEventListener('input', (e) => { if (e.target && e.target.id === 'home-quick-input') updateHomeQuickPreview(); });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && e.target && e.target.id === 'home-quick-input') { e.preventDefault(); submitHomeQuick(); }
-        if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('.fu-main')) { e.preventDefault(); e.target.click(); }
       });
       document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'home-more') ui.homeMoreOpen = e.target.open; }, true);
     })();
@@ -10938,7 +10858,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v39';
+    const APP_VERSION = 'v40';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
