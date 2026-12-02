@@ -3741,8 +3741,8 @@
     .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
     .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-    .col-name { width: 22%; } .col-company { width: 13%; } .col-role { width: 14%; }
-    .col-last { width: 12%; } .col-next { width: 17%; } .col-jobs { width: 6%; } .col-acts { width: 16%; }
+    .col-name { width: 34%; } .col-company { width: 15%; } .col-role { width: 15%; }
+    .col-last { width: 13%; } .col-jobs { width: 7%; } .col-acts { width: 16%; }
     .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
     .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
     .crm-table td { padding: 10px 10px; }
@@ -3813,6 +3813,44 @@
       .people-chips::-webkit-scrollbar { display: none; }
       .people-chips .pill { flex: 0 0 auto; min-height: 36px; padding: 6px 12px; }
     }
+
+    /* ==========================================================================
+       Agenda: tasks and events together; chooser; next item under a person
+       ========================================================================== */
+    .seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--glass-bg-subtle); border: 1px solid var(--glass-border-subtle); flex-wrap: nowrap; }
+    .seg-btn { display: inline-flex; align-items: center; gap: 5px; min-height: 30px; padding: 5px 12px; border: 0; border-radius: 999px; background: none; color: var(--text-secondary); font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+    .seg-btn.active { background: var(--glass-bg); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14); }
+    #tasks-filters .seg { margin-left: auto; }
+    #tq-type.seg { align-self: flex-start; }
+    .ev-chip { background: var(--amber-soft); color: var(--amber); border-color: transparent; font-weight: 650; }
+    .task-row.is-event:not(.tone-overdue):not(.tone-today) { box-shadow: inset 3px 0 0 var(--amber); }
+    .round-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .round-arrow { font-size: 12px; color: var(--text-tertiary); }
+    .round-done { background: var(--green-soft); color: var(--green); border-color: transparent; }
+
+    .choose-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .choose-card {
+      position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 16px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+      border-radius: var(--radius-lg); border: 1.5px solid var(--glass-border-subtle); background: var(--glass-bg);
+      transition: border-color .15s, box-shadow .15s, transform .15s var(--ease-spring);
+    }
+    .choose-card:hover, .choose-card:focus-visible { border-color: var(--accent); box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.25); outline: none; transform: translateY(-1px); }
+    .choose-card.is-suggested { border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border-subtle)); }
+    .choose-icon { width: 44px; height: 44px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; background: var(--accent-soft); color: var(--accent-text); }
+    .choose-card[data-choose="event"] .choose-icon { background: var(--amber-soft); color: var(--amber); }
+    .choose-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .choose-text strong { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+    .choose-text > span { font-size: 13px; line-height: 1.45; color: var(--text-secondary); }
+    .choose-tag { font-size: 12px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+    .choose-key { position: absolute; top: 10px; right: 12px; padding: 1px 6px; border: 1px solid var(--glass-border-subtle); border-radius: 6px; font-size: 12px; font-weight: 700; color: var(--text-tertiary); }
+    @media (pointer: coarse) { .choose-key { display: none; } }
+    @media (max-width: 560px) { .choose-grid { grid-template-columns: 1fr; } }
+
+    .crm-title { color: var(--text-tertiary); font-weight: 450; }
+    .crm-nextline { margin-top: 4px; min-width: 0; }
+    .crm-next-title { font-weight: 500; color: var(--text-tertiary); }
+    .crm-next.tone-overdue .crm-next-title, .crm-next.tone-today .crm-next-title { color: inherit; opacity: 0.8; }
+    @media (max-width: 980px) { #tasks-filters .seg { margin-left: 0; } }
   </style>
 </head>
 <body class="signed-out">
@@ -3967,7 +4005,7 @@
           <button class="nav-btn" data-view="tasks">
             <span class="nav-btn-left">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-              Tasks
+              Agenda
             </span>
             <span class="nav-count" id="top-count-tasks" style="display:none"></span>
           </button>
@@ -4054,14 +4092,15 @@
       </section>
 
       <!-- VIEW: TASKS -->
-      <section class="view" id="view-tasks" aria-label="Tasks and follow-ups">
+      <section class="view" id="view-tasks" aria-label="Agenda: tasks and events">
         <div class="task-quick glass">
           <div class="task-quick-row">
             <input id="task-input" class="input" type="text" placeholder="Add a task, e.g. Call Maya tomorrow at 3pm" autocomplete="off" enterkeyhint="done" aria-label="New task" />
             <button type="button" class="btn btn-primary" id="task-add-btn">Add</button>
           </div>
           <div class="task-quick-opts">
-            <div class="tq-group" id="tq-kinds" aria-label="Task type"></div>
+            <div class="tq-group seg" id="tq-type" aria-label="Add as"></div>
+            <div class="tq-group" id="tq-kinds" aria-label="Type"></div>
             <div class="tq-group" id="tq-dates" aria-label="Due date"></div>
           </div>
           <div class="tq-preview" id="tq-preview" aria-live="polite"></div>
@@ -4367,7 +4406,7 @@
     </button>
     <button class="mobile-tab" data-view="tasks">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-      Tasks<span class="tab-badge" id="tab-badge-tasks" hidden></span>
+      Agenda<span class="tab-badge" id="tab-badge-tasks" hidden></span>
     </button>
     <button class="mobile-tab" data-view="people">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
@@ -4897,7 +4936,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $$('.nav-btn').forEach((b) => { const on = b.dataset.view === viewName; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       $$('.mobile-tab').forEach((b) => b.classList.toggle('active', b.dataset.view === viewName));
 
-      const titles = { home: 'Home', jobs: 'Jobs', people: 'People', resume: 'Resume Studio', sync: 'Settings', tasks: 'Tasks' };
+      const titles = { home: 'Home', jobs: 'Jobs', people: 'People', resume: 'Resume Studio', sync: 'Settings', tasks: 'Agenda' };
       const gear = $('#hub-settings-btn');
       if (gear) { gear.style.borderColor = viewName === 'sync' ? 'var(--accent)' : ''; gear.style.color = viewName === 'sync' ? 'var(--accent)' : ''; }
       $('#page-title').textContent = titles[viewName];
@@ -4915,7 +4954,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           if (span) span.textContent = 'New Person';
         } else if (viewName === 'tasks') {
           hubAdd.style.display = '';
-          if (span) span.textContent = 'New Task';
+          if (span) span.textContent = 'Add';
         } else if (viewName === 'home' || viewName === 'jobs') {
           hubAdd.style.display = '';
           if (span) span.textContent = 'New Job';
@@ -5000,10 +5039,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const h12 = hh % 12 || 12;
         return `${h12}:${String(mm || 0).padStart(2, '0')} ${ampm}`;
       };
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = localToday();
       const agenda = [];
       (state.events || []).forEach((ev) => {
-        if (!ev.completed && ev.date) {
+        if (!ev.completed && ev.date && ev.date > todayStr) {
           const linkedJob = ev.jobId ? state.jobs.find((j) => j.id === ev.jobId) : null;
           const linkedPerson = ev.personId ? state.people.find((p) => p.id === ev.personId) : null;
           const subParts = [ev.round, ev.type || 'Event'].filter(Boolean);
@@ -5019,6 +5058,13 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             sub: subParts.join(' · '),
             badge: ev.type || 'Event'
           });
+        }
+      });
+      (state.tasks || []).forEach((t) => {
+        if (!t.done && t.due && t.due > todayStr) {
+          const lp = t.personId ? state.people.find((p) => p.id === t.personId) : null;
+          const lj = t.jobId ? state.jobs.find((j) => j.id === t.jobId) : null;
+          agenda.push({ type: 'task', id: t.id, date: t.due, time: t.time || '', title: t.title, sub: [TASK_KINDS[t.kind]?.label || 'Task', t.time ? formatEventTime(t.time) : '', lp ? lp.name : '', lj ? lj.company : ''].filter(Boolean).join(' · '), badge: 'Task' });
         }
       });
       state.jobs.forEach((j) => {
@@ -5064,12 +5110,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <div class="hero-kicker hero-rise" style="--i:0">${ico(hour < 6 || hour >= 18 ? 'moon' : hour < 10 ? 'sunrise' : 'sun', 15)} ${esc(todayLabel)}</div>
             <h2 class="home-greeting hero-rise" style="--i:1">${greeting}</h2>
             <p class="hero-sub hero-rise" style="--i:2">
-              You have <strong>${activeJobs.length}</strong> active role${activeJobs.length === 1 ? '' : 's'}, <strong>${interviewing}</strong> interview loop${interviewing === 1 ? '' : 's'}, <strong>${agenda.length}</strong> upcoming event${agenda.length === 1 ? '' : 's'}, and <strong>${heroTasksDue}</strong> task${heroTasksDue === 1 ? '' : 's'} due.
+              You have <strong>${activeJobs.length}</strong> active role${activeJobs.length === 1 ? '' : 's'}, <strong>${interviewing}</strong> interview loop${interviewing === 1 ? '' : 's'}, and <strong>${heroTasksDue}</strong> item${heroTasksDue === 1 ? '' : 's'} on your agenda.
             </p>
             <div class="hero-actions hero-rise" style="--i:3">
               <button class="btn hero-btn hero-btn-primary" id="home-add-job">${ico('plus', 14)} Add Job</button>
               <button class="btn hero-btn" id="home-paste-job">${ico('link', 14)} Paste Job Link</button>
-              <button class="btn hero-btn" id="home-add-event">${ico('calendar', 14)} Add Event</button>
+              <button class="btn hero-btn" id="home-add-event">${ico('calendar', 14)} Add to agenda</button>
               <button class="btn hero-btn" id="home-add-person">${ico('users', 14)} Add Person</button>
             </div>
           </div>
@@ -5229,7 +5275,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
                 <span class="section-title">${ico("activity", 16, "var(--accent)")} Activity Timeline (${filteredEvents.length})</span>
                 <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                   ${['All', 'Jobs', 'Interviews & Notes', 'People'].map((f) => `<button type="button" class="pill ${f === filter ? 'active' : ''}" style="padding:4px 10px; font-size: 12px;" data-tl-filter="${f}">${f}</button>`).join('')}
-                  <button type="button" class="btn btn-sm" id="home-log-event-btn">+ Log Event</button>
+                  <button type="button" class="btn btn-sm" id="home-log-event-btn">+ Add</button>
                 </div>
               </div>
               <div class="timeline-list">
@@ -5263,10 +5309,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <div class="home-section-wrap" data-home-section="upcoming" draggable="true"><div class="home-section-controls"><button type="button" class="home-move-btn" data-move-section="upcoming" data-dir="-1" title="Move up" aria-label="Move section up">↑</button><button type="button" class="home-move-btn" data-move-section="upcoming" data-dir="1" title="Move down" aria-label="Move section down">↓</button><span class="home-drag-grip" title="Drag to reorder" aria-hidden="true">⋮⋮</span></div>
         <div class="home-panel glass">
               <div class="section-head">
-                <span class="section-title">${ico("calendar", 16, "var(--amber)")} Upcoming Focus &amp; Events</span>
+                <span class="section-title">${ico("calendar", 16, "var(--amber)")} Coming up</span>
                 <div style="display:flex; align-items:center; gap:8px;">
                   <span class="chip">${agenda.length} scheduled</span>
-                  <button type="button" class="btn btn-sm" id="home-upcoming-add-event">${ico('plus', 14)} Add Event</button>
+                  <button type="button" class="btn btn-sm" id="home-upcoming-add-event">${ico('plus', 14)} Add</button>
                 </div>
               </div>
               <div class="agenda-list">
@@ -5502,9 +5548,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         })
       );
 
-      $('#home-log-event-btn')?.addEventListener('click', () => openEventModal());
-      $('#home-add-event')?.addEventListener('click', () => openEventModal());
-      $('#home-upcoming-add-event')?.addEventListener('click', () => openEventModal());
+      $('#home-log-event-btn')?.addEventListener('click', () => openAddChooser({ suggest: 'event' }));
+      $('#home-add-event')?.addEventListener('click', () => openAddChooser({ suggest: 'event' }));
+      $('#home-upcoming-add-event')?.addEventListener('click', () => openAddChooser({ suggest: 'task' }));
       playHeroAnimations();
       $('#home-add-job').addEventListener('click', () => openJobModal());
       $('#home-paste-job')?.addEventListener('click', () => pasteJobFromClipboard());
@@ -5524,7 +5570,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
       $$('[data-agenda-id]').forEach((el) =>
         el.addEventListener('click', () => {
-          if (el.dataset.agendaType === 'event') {
+          if (el.dataset.agendaType === 'task') {
+            const tk = (state.tasks || []).find((x) => x.id === el.dataset.agendaId);
+            if (tk) openTaskModal(tk);
+          } else if (el.dataset.agendaType === 'event') {
             const ev = (state.events || []).find((x) => x.id === el.dataset.agendaId);
             if (ev) openEventModal(ev);
           } else if (el.dataset.agendaType === 'job') {
@@ -6064,45 +6113,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           </div>
         </div>
 
-        <!-- Job Interviews & Events -->
-        <div class="section-block">
-          ${(() => {
-            const jobEvents = (state.events || [])
-              .filter((ev) => ev.jobId === job.id)
-              .sort((a, b) => (a.completed ? 1 : 0) - (b.completed ? 1 : 0) || (a.date + ' ' + (a.time || '99:99')).localeCompare(b.date + ' ' + (b.time || '99:99')));
-            const evBadgeClass = (t) => (/interview|in-person/i.test(t) ? 'badge-interviewing' : /screening|recruiter/i.test(t) ? 'badge-screening' : 'badge-applied');
-            return `
-              <div class="section-head">
-                <span class="section-title">${ico("calendar", 16, "var(--amber)")} Interviews &amp; Events (${jobEvents.length})</span>
-                <button type="button" class="btn btn-sm" id="job-add-event-btn">${ico('plus', 14)} Add Event</button>
-              </div>
-              ${(() => {
-                const rounds = jobEvents.filter((ev) => ev.round);
-                if (!rounds.length) return '';
-                return `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px;">${rounds.map((r, i) => `${i > 0 ? '<span style="color:var(--text-tertiary); font-size:12px;">→</span>' : ''}<span class="chip" style="${r.completed ? 'background:var(--green-soft); color:var(--green); border-color:transparent;' : 'background:var(--accent-soft); color:var(--accent-text); border-color:transparent; font-weight:650;'}">${r.completed ? '✓ ' : '● '}${esc(r.round)}</span>`).join('')}</div>`;
-              })()}
-              <div class="agenda-list">
-                ${
-                  jobEvents.length
-                    ? jobEvents.map((ev) => `
-                        <div class="agenda-row" data-job-event-id="${ev.id}" style="${ev.completed ? 'opacity:0.62;' : ''}">
-                          <div class="u-min0">
-                            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
-                              ${ev.round ? `<span class="badge badge-applied">${esc(ev.round)}</span>` : ''}
-                              <span class="badge ${ev.completed ? 'badge-offer' : evBadgeClass(ev.type)}">${esc(ev.completed ? '✓ ' + (ev.type || 'Event') : (ev.type || 'Event'))}</span>
-                              <span style="font-weight:630; ${ev.completed ? 'text-decoration:line-through;' : ''}">${esc(ev.title)}</span>
-                            </div>
-                            ${ev.notes ? `<div style="font-size:13px; color:var(--text-secondary); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(ev.notes)}</div>` : ''}
-                          </div>
-                          <span class="badge badge-saved" style="flex-shrink:0;">${formatDate(ev.date)}${ev.time ? ' · ' + formatEventTimeGlobal(ev.time) : ''}</span>
-                        </div>
-                      `).join('')
-                    : `<span style="font-size:13px; color:var(--text-tertiary);">No events scheduled for this role yet. Add an interview, screening, in-person visit, or other milestone.</span>`
-                }
-              </div>
-            `;
-          })()}
-        </div>
+        ${agendaSectionHTML({ jobId: job.id })}
 
         <!-- Linked People -->
         <div class="section-block">
@@ -6127,8 +6138,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             }
           </div>
         </div>
-
-        ${taskSectionHTML({ jobId: job.id })}
 
         <!-- Resume Match Comparison (Collapsible) -->
         <div class="resume-callout" style="flex-direction:column; align-items:stretch; gap:14px;">
@@ -6258,17 +6267,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
 
       $('#link-person-btn').addEventListener('click', () => openLinkPersonModal(job));
-
-      $('#job-add-event-btn')?.addEventListener('click', () => {
-        openEventModal(null, { jobId: job.id, type: 'Interview' });
-      });
-
-      $$('[data-job-event-id]').forEach((el) =>
-        el.addEventListener('click', () => {
-          const ev = (state.events || []).find((x) => x.id === el.dataset.jobEventId);
-          if (ev) openEventModal(ev);
-        })
-      );
 
       $$('[data-jump-person]').forEach((el) =>
         el.addEventListener('click', (e) => {
@@ -6443,7 +6441,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const d = nt ? taskDue(nt) : null;
       const sel = p.id === ui.selectedPersonId && ui.mobileDetailOpen ? 'selected' : '';
       const nextCell = nt
-        ? `<button type="button" class="crm-next tone-${d.tone}" data-task-edit="${nt.id}" title="${esc(nt.title)}">${ico(TASK_KINDS[nt.kind]?.icon || 'checkSquare', 13)}<span>${esc(d.label)}</span></button>`
+        ? `<button type="button" class="crm-next tone-${d.tone}" data-task-edit="${nt.id}" title="${esc(nt.title)}">${ico(nt.src === 'event' ? (EVENT_ICON[nt.evType] || 'calendar') : (TASK_KINDS[nt.kind]?.icon || 'checkSquare'), 13)}<span>${esc(d.label)}</span><span class="crm-next-title">${esc(nt.title)}</span></button>`
         : `<button type="button" class="crm-next none" data-p-act="task" data-pid="${p.id}">${ico('plus', 13)}<span>Schedule</span></button>`;
       const acts = `<div class="crm-acts">
         ${p.phone ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>` : `<button type="button" class="crm-act is-empty" data-p-act="addphone" data-pid="${p.id}" aria-label="Add a phone number for ${esc(p.name)}" title="Add phone number">${ico('phone', 15)}</button>`}
@@ -6495,11 +6493,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const rows = filtered.map((p) => {
         const r = personRowHTML(p);
         return `<tr class="crm-row ${r.sel}" data-person-id="${p.id}" tabindex="0">
-          <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}</div><div class="crm-sub">${esc(p.title || '')}</div></div></div></td>
+          <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}${p.title ? `<span class="crm-title"> · ${esc(p.title)}</span>` : ''}</div><div class="crm-nextline">${r.nextCell}</div></div></div></td>
           <td class="col-company">${esc(p.company || '—')}</td>
           <td class="col-role"><span class="badge badge-applied" title="${esc(p.roleType)}">${esc(roleShort(p.roleType))}</span></td>
           <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
-          <td class="col-next">${r.nextCell}</td>
           <td class="col-jobs">${r.jobs.length ? `<span class="chip" title="${esc(r.jobs.map((j) => j.company).join(', '))}">${ico('briefcase', 12)}${r.jobs.length}</span>` : '<span class="crm-dash">—</span>'}</td>
           <td class="col-acts">${r.acts}</td>
         </tr>`;
@@ -6522,7 +6519,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
       el.innerHTML = `
         <div class="crm-table-wrap glass"><table class="crm-table">
-          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last contact', 'col-last')}${th('next', 'Next follow-up', 'col-next')}${th('jobs', 'Jobs', 'col-jobs')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last contact', 'col-last')}${th('jobs', 'Jobs', 'col-jobs')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
         <div class="crm-cards">${cards}</div>
@@ -6546,7 +6543,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     function exportPeopleCSV() {
       const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-      const head = ['Name', 'Title', 'Company', 'Category', 'Email', 'Phone', 'LinkedIn', 'Last contact', 'Next follow-up', 'Next follow-up due', 'Linked jobs'];
+      const head = ['Name', 'Title', 'Company', 'Category', 'Email', 'Phone', 'LinkedIn', 'Last contact', 'Next task or event', 'Next due', 'Linked jobs'];
       const lines = state.people.map((p) => {
         const nt = nextPersonTask(p.id);
         const jobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id)).map((j) => j.company + ' - ' + j.role).join('; ');
@@ -6579,7 +6576,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           const p = state.people.find((x) => x.id === act.dataset.pid);
           if (!p) return;
           const what = act.dataset.pAct;
-          if (what === 'task') openTaskModal(null, { personId: p.id, kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: addDaysISO(localToday(), 1) });
+          if (what === 'task') openAddChooser({ personId: p.id, suggest: 'task', kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: addDaysISO(localToday(), 1) });
           else if (what === 'addphone') openPersonModal(p);
           else if (what === 'log') {
             const prev = p.lastContact;
@@ -6668,7 +6665,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <span class="meta-value">${formatDate(person.lastContact)}</span>
           </div>
           <div class="meta-tile">
-            <span class="meta-label">${ico("calendar", 13, "var(--amber)")} Next Follow-Up</span>
+            <span class="meta-label">${ico("calendar", 13, "var(--amber)")} Next up</span>
             <span class="meta-value">${(() => { const nt = nextPersonTask(person.id); return nt ? esc(taskDue(nt).label) : 'None scheduled'; })()}</span>
           </div>
         </div>
@@ -6681,7 +6678,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           </div>
         ` : ''}
 
-        ${taskSectionHTML({ personId: person.id })}
+        ${agendaSectionHTML({ personId: person.id })}
 
         <!-- Linked Jobs -->
         <div class="section-block">
@@ -8991,7 +8988,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       message: { label: 'Message', icon: 'message', color: 'var(--teal)' },
       apply: { label: 'Apply', icon: 'send', color: 'var(--accent)' },
       prep: { label: 'Prep', icon: 'fileText', color: 'var(--amber)' },
-      other: { label: 'Task', icon: 'checkSquare', color: 'var(--slate)' }
+      other: { label: 'To-do', icon: 'checkSquare', color: 'var(--slate)' },
+      event: { label: 'Event', icon: 'calendar', color: 'var(--amber)' }
     };
     const QUICK_KINDS = ['call', 'email', 'message', 'prep', 'other'];
 
@@ -9023,9 +9021,21 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return { group: 'later', tone: 'later', label: formatDate(t.due) + tm };
     }
 
-    function taskBuckets() {
+    /* ---- Unified agenda: tasks and events share one list ---- */
+    const EVENT_ICON = { Interview: 'video', Screening: 'phone', 'In-Person': 'users', 'Recruiter Call': 'phone', Meeting: 'users', 'Coffee Chat': 'message', 'Follow-Up': 'send', Deadline: 'clock', Other: 'calendar' };
+    const QUICK_EVENT_TYPES = ['Interview', 'Screening', 'Meeting', 'Coffee Chat', 'Deadline'];
+
+    function agendaAll(typeFilter) {
+      const items = [];
+      if (typeFilter !== 'event') (state.tasks || []).forEach((t) => items.push({ src: 'task', id: t.id, title: t.title, kind: t.kind || 'other', due: t.due || '', time: t.time || '', done: Boolean(t.done), doneAt: t.doneAt || '', personId: t.personId || '', jobId: t.jobId || '', notes: t.notes || '', createdAt: t.createdAt || '', raw: t }));
+      if (typeFilter !== 'task') (state.events || []).forEach((ev) => items.push({ src: 'event', id: ev.id, title: ev.title, kind: 'event', evType: ev.type || 'Event', round: ev.round || '', due: ev.date || '', time: ev.time || '', done: Boolean(ev.completed), doneAt: ev.completedAt || '', personId: ev.personId || '', jobId: ev.jobId || '', notes: ev.notes || '', createdAt: '', raw: ev }));
+      return items;
+    }
+    function findAgenda(id) { return agendaAll().find((i) => i.id === id) || null; }
+
+    function taskBuckets(typeFilter) {
       const today = localToday();
-      const all = Array.isArray(state.tasks) ? state.tasks : [];
+      const all = agendaAll(typeFilter);
       const open = all.filter((t) => !t.done).sort(cmpTask);
       return {
         open,
@@ -9033,12 +9043,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         today: open.filter((t) => t.due === today),
         upcoming: open.filter((t) => t.due && t.due > today),
         none: open.filter((t) => !t.due),
-        done: all.filter((t) => t.done).sort((a, b) => String(b.doneAt || '').localeCompare(String(a.doneAt || '')))
+        done: all.filter((t) => t.done).sort((a, b) => String(b.doneAt || b.due || '').localeCompare(String(a.doneAt || a.due || '')))
       };
     }
 
     function telHref(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
-    function nextPersonTask(personId) { return (state.tasks || []).filter((t) => !t.done && t.personId === personId).sort(cmpTask)[0] || null; }
+    function nextPersonTask(personId) { return agendaAll().filter((t) => !t.done && t.personId === personId).sort(cmpTask)[0] || null; }
 
     /* ---- Quick-add parsing: "Call Maya tomorrow at 3pm" ---- */
     function parseQuickTask(raw) {
@@ -9101,37 +9111,47 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     function setTaskDone(id, done, opts = {}) {
-      const t = (state.tasks || []).find((x) => x.id === id);
-      if (!t) return;
-      const prev = { done: t.done, doneAt: t.doneAt };
-      t.done = done;
-      t.doneAt = done ? new Date().toISOString() : '';
+      const it = findAgenda(id);
+      if (!it) return;
+      const o = it.raw;
+      const isEv = it.src === 'event';
+      const prev = isEv ? { completed: o.completed, completedAt: o.completedAt } : { done: o.done, doneAt: o.doneAt };
+      if (isEv) { o.completed = done; o.completedAt = done ? new Date().toISOString() : ''; }
+      else { o.done = done; o.doneAt = done ? new Date().toISOString() : ''; }
       if (done) {
-        logActivity({ kind: 'note', title: `Completed: ${t.title}`, detail: TASK_KINDS[t.kind]?.label || 'Task', targetType: t.personId ? 'person' : t.jobId ? 'job' : '', targetId: t.personId || t.jobId || '' });
+        logActivity(isEv
+          ? { kind: /interview|screening|in-person/i.test(o.type || '') ? 'interview' : 'note', title: `Completed: ${o.title}`, detail: o.notes || o.type || 'Event', targetType: o.jobId ? 'job' : o.personId ? 'person' : '', targetId: o.jobId || o.personId || '' }
+          : { kind: 'note', title: `Completed: ${o.title}`, detail: TASK_KINDS[o.kind]?.label || 'Task', targetType: o.personId ? 'person' : o.jobId ? 'job' : '', targetId: o.personId || o.jobId || '' });
       }
       saveState();
       refreshTaskViews();
-      if (!opts.silent) toast(done ? 'Task done' : 'Task reopened', { label: 'Undo', run: () => { t.done = prev.done; t.doneAt = prev.doneAt; saveState(); refreshTaskViews(); } });
+      const noun = isEv ? 'Event' : 'Task';
+      if (!opts.silent) toast(done ? `${noun} done` : `${noun} reopened`, { label: 'Undo', run: () => { Object.assign(o, prev); saveState(); refreshTaskViews(); } });
     }
 
     function snoozeTask(id, days, absoluteDate) {
-      const t = (state.tasks || []).find((x) => x.id === id);
-      if (!t) return;
-      const prev = { due: t.due, time: t.time };
+      const it = findAgenda(id);
+      if (!it) return;
+      const o = it.raw;
+      const key = it.src === 'event' ? 'date' : 'due';
+      const prev = { [key]: o[key], time: o.time };
       const today = localToday();
-      t.due = absoluteDate || addDaysISO(t.due && t.due > today ? t.due : today, days);
+      o[key] = absoluteDate || addDaysISO(o[key] && o[key] > today ? o[key] : today, days);
       saveState();
       refreshTaskViews();
-      toast(`Snoozed to ${taskDue(t).label.split(' · ')[0] === 'Today' ? 'today' : formatDate(t.due)}`, { label: 'Undo', run: () => { t.due = prev.due; t.time = prev.time; saveState(); refreshTaskViews(); } });
+      toast(`Moved to ${o[key] === today ? 'today' : formatDate(o[key])}`, { label: 'Undo', run: () => { Object.assign(o, prev); saveState(); refreshTaskViews(); } });
     }
 
     function deleteTask(id) {
-      const i = (state.tasks || []).findIndex((x) => x.id === id);
+      const it = findAgenda(id);
+      if (!it) return;
+      const arr = it.src === 'event' ? state.events : state.tasks;
+      const i = arr.indexOf(it.raw);
       if (i < 0) return;
-      const [t] = state.tasks.splice(i, 1);
+      const [removed] = arr.splice(i, 1);
       saveState();
       refreshTaskViews();
-      toast('Task deleted', { label: 'Undo', run: () => { state.tasks.splice(Math.min(i, state.tasks.length), 0, t); saveState(); refreshTaskViews(); } });
+      toast(it.src === 'event' ? 'Event deleted' : 'Task deleted', { label: 'Undo', run: () => { arr.splice(Math.min(i, arr.length), 0, removed); saveState(); refreshTaskViews(); } });
     }
 
     /* One-time (idempotent) migration of the old per-person follow-up date into tasks. */
@@ -9179,35 +9199,45 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     /* ---- Rendering ---- */
     function taskRowHTML(t, opts = {}) {
-      const k = TASK_KINDS[t.kind] || TASK_KINDS.other;
+      const isEv = t.src === 'event';
+      const k = isEv ? { label: t.evType, icon: EVENT_ICON[t.evType] || 'calendar', color: 'var(--amber)' } : (TASK_KINDS[t.kind] || TASK_KINDS.other);
       const d = taskDue(t);
       const person = t.personId ? state.people.find((p) => p.id === t.personId) : null;
       const job = t.jobId ? state.jobs.find((j) => j.id === t.jobId) : null;
       const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
       let contact = '';
-      if (!t.done && person) {
+      if (!t.done && !isEv && person) {
         if (t.kind === 'call' && person.phone) contact = `<a class="task-act" href="${esc(telHref(person.phone))}" aria-label="Call ${esc(person.name)}" title="Call ${esc(person.phone)}">${ico('phone', 15)}</a>`;
         else if ((t.kind === 'email' || t.kind === 'message') && person.email) contact = `<a class="task-act" href="mailto:${esc(person.email)}" aria-label="Email ${esc(person.name)}" title="Email ${esc(person.email)}">${ico('mail', 15)}</a>`;
       }
-      const doneMeta = t.done && t.doneAt ? `<span class="task-due tone-done">${ico('checkSquare', 12)} Done ${esc(formatDate(String(t.doneAt).slice(0, 10)))}</span>` : `<span class="task-due tone-${d.tone}">${ico(d.tone === 'overdue' ? 'clock' : 'calendar', 12)} ${esc(d.label)}</span>`;
-      return `<div class="task-row ${t.done ? 'is-done' : ''} tone-${t.done ? 'done' : d.tone}" data-task-id="${t.id}">
-        <button type="button" class="task-check" data-task-check="${t.id}" role="checkbox" aria-checked="${t.done}" aria-label="${t.done ? 'Mark not done' : 'Mark done'}: ${esc(t.title)}">${checkSvg}</button>
+      const doneMeta = t.done ? `<span class="task-due tone-done">${ico('checkSquare', 12)} ${t.doneAt ? 'Done ' + esc(formatDate(String(t.doneAt).slice(0, 10))) : 'Done'}</span>` : `<span class="task-due tone-${d.tone}">${ico(d.tone === 'overdue' ? 'clock' : 'calendar', 12)} ${esc(d.label)}</span>`;
+      const evChip = isEv ? `<span class="chip ev-chip">${esc(t.evType)}${t.round ? ' · ' + esc(t.round) : ''}</span>` : '';
+      const what = isEv ? 'event' : 'task';
+      return `<div class="task-row ${t.done ? 'is-done' : ''} ${isEv ? 'is-event' : ''} tone-${t.done ? 'done' : d.tone}" data-task-id="${t.id}">
+        <button type="button" class="task-check" data-task-check="${t.id}" role="checkbox" aria-checked="${t.done}" aria-label="${t.done ? 'Mark ' + what + ' not done' : 'Mark ' + what + ' done'}: ${esc(t.title)}">${checkSvg}</button>
         <div class="task-main" data-task-edit="${t.id}" role="button" tabindex="0">
-          <div class="task-title"><span class="task-kind" style="color:${k.color}" title="${k.label}">${ico(k.icon, 14)}</span><span class="task-title-text">${esc(t.title)}</span></div>
-          <div class="task-meta">${doneMeta}${person && !opts.hidePerson ? `<span class="chip">${ico('user', 12)}${esc(person.name)}</span>` : ''}${job && !opts.hideJob ? `<span class="chip">${ico('briefcase', 12)}${esc(job.company)}</span>` : ''}</div>
+          <div class="task-title"><span class="task-kind" style="color:${k.color}" title="${esc(k.label)}">${ico(k.icon, 14)}</span><span class="task-title-text">${esc(t.title)}</span></div>
+          <div class="task-meta">${doneMeta}${evChip}${person && !opts.hidePerson ? `<span class="chip">${ico('user', 12)}${esc(person.name)}</span>` : ''}${job && !opts.hideJob ? `<span class="chip">${ico('briefcase', 12)}${esc(job.company)}</span>` : ''}</div>
         </div>
-        <div class="task-actions">${contact}${t.done ? '' : `<button type="button" class="task-act" data-task-snooze="${t.id}" aria-label="Snooze" title="Snooze">${ico('clock', 15)}</button>`}</div>
+        <div class="task-actions">${contact}${t.done ? '' : `<button type="button" class="task-act" data-task-snooze="${t.id}" aria-label="Reschedule" title="Reschedule">${ico('clock', 15)}</button>`}</div>
       </div>`;
     }
 
-    function taskSectionHTML({ personId = '', jobId = '' }) {
-      const list = (state.tasks || []).filter((t) => !t.done && ((personId && t.personId === personId) || (jobId && t.jobId === jobId))).sort(cmpTask);
+    /* Tasks and events for one person or job, in one list */
+    function agendaSectionHTML({ personId = '', jobId = '' }) {
+      const match = (t) => (personId && t.personId === personId) || (jobId && t.jobId === jobId);
+      const open = agendaAll().filter((t) => !t.done && match(t)).sort(cmpTask);
+      const done = agendaAll().filter((t) => t.done && match(t)).sort((a, b) => String(b.due || '').localeCompare(String(a.due || ''))).slice(0, 5);
+      const rounds = jobId ? (state.events || []).filter((ev) => ev.jobId === jobId && ev.round).sort((a, b) => (a.date + ' ' + (a.time || '')).localeCompare(b.date + ' ' + (b.time || ''))) : [];
+      const strip = rounds.length ? `<div class="round-strip">${rounds.map((r, i) => `${i ? '<span class="round-arrow">→</span>' : ''}<span class="chip ${r.completed ? 'round-done' : ''}">${r.completed ? '✓ ' : ''}${esc(r.round)}</span>`).join('')}</div>` : '';
+      const rows = open.map((t) => taskRowHTML(t, { hidePerson: Boolean(personId), hideJob: Boolean(jobId) })).join('') + done.map((t) => taskRowHTML(t, { hidePerson: Boolean(personId), hideJob: Boolean(jobId) })).join('');
       return `<div class="section-block">
         <div class="section-head">
-          <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Tasks &amp; follow-ups (${list.length})</span>
-          <button type="button" class="btn btn-sm" data-task-add data-person-id="${esc(personId)}" data-job-id="${esc(jobId)}" data-kind="${personId ? 'call' : 'other'}">${ico('plus', 14)} Add</button>
+          <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Tasks &amp; events (${open.length})</span>
+          <button type="button" class="btn btn-sm" data-task-add data-person-id="${esc(personId)}" data-job-id="${esc(jobId)}" data-suggest="${jobId ? 'event' : 'task'}" data-kind="${personId ? 'call' : 'other'}">${ico('plus', 14)} Add</button>
         </div>
-        <div class="task-list">${list.length ? list.map((t) => taskRowHTML(t, { hidePerson: Boolean(personId), hideJob: Boolean(jobId) })).join('') : '<span class="task-empty-inline">No open tasks. Add a follow-up so nothing slips.</span>'}</div>
+        ${strip}
+        <div class="task-list">${rows || '<span class="task-empty-inline">Nothing scheduled. Add a follow-up task or an interview so nothing slips.</span>'}</div>
       </div>`;
     }
 
@@ -9218,17 +9248,17 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const more = due.length > 5 ? due.length - 5 : 0;
       return `<div class="home-panel glass">
         <div class="section-head">
-          <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Today's tasks</span>
+          <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Today's agenda</span>
           <div style="display:flex; align-items:center; gap:8px;">
             ${b.overdue.length ? `<span class="badge badge-archived">${b.overdue.length} overdue</span>` : ''}
             <span class="chip">${b.today.length} today</span>
-            <button type="button" class="btn btn-sm" data-task-add data-kind="call">${ico('plus', 14)} Add task</button>
+            <button type="button" class="btn btn-sm" data-task-add data-suggest="task" data-kind="call">${ico('plus', 14)} Add</button>
           </div>
         </div>
         <div class="task-list">
-          ${rows || `<div class="task-empty"><div class="task-empty-icon">${ico('checkSquare', 22)}</div><div><strong>${b.open.length ? 'Nothing due today' : 'No tasks yet'}</strong><span>${b.open.length ? 'You are clear. ' + b.upcoming.length + ' coming up.' : 'Add a follow-up call or email so nothing slips.'}</span></div></div>`}
+          ${rows || `<div class="task-empty"><div class="task-empty-icon">${ico('checkSquare', 22)}</div><div><strong>${b.open.length ? 'Nothing due today' : 'Nothing scheduled yet'}</strong><span>${b.open.length ? 'You are clear. ' + b.upcoming.length + ' coming up.' : 'Add a follow-up call, an interview or an event so nothing slips.'}</span></div></div>`}
         </div>
-        ${more || b.open.length ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>${more ? `+${more} more · ` : ''}View all tasks →</button>` : ''}
+        ${more || b.open.length ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>${more ? `+${more} more · ` : ''}View full agenda →</button>` : ''}
       </div>`;
     }
 
@@ -9237,12 +9267,15 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     function renderTasks() {
       const list = document.getElementById('tasks-list');
       if (!list) return;
-      const b = taskBuckets();
+      const type = ui.agendaType || 'all';
+      const b = taskBuckets(type === 'all' ? undefined : type);
       const f = ui.taskFilter || 'open';
       const filters = [['open', 'Open', b.open.length], ['today', 'Today', b.today.length + b.overdue.length], ['overdue', 'Overdue', b.overdue.length], ['upcoming', 'Upcoming', b.upcoming.length], ['done', 'Done', b.done.length]];
-      document.getElementById('tasks-filters').innerHTML = filters.map(([id, label, n]) => `<button type="button" class="pill ${f === id ? 'active' : ''}" data-task-filter="${id}">${label} <span style="opacity:0.65">${n}</span></button>`).join('');
+      const types = [['all', 'All'], ['task', 'Tasks'], ['event', 'Events']];
+      document.getElementById('tasks-filters').innerHTML = filters.map(([id, label, n]) => `<button type="button" class="pill ${f === id ? 'active' : ''}" data-task-filter="${id}">${label} <span style="opacity:0.65">${n}</span></button>`).join('') +
+        `<span class="seg-gap" aria-hidden="true"></span><div class="seg" role="group" aria-label="Show">${types.map(([id, label]) => `<button type="button" class="seg-btn ${type === id ? 'active' : ''}" data-agenda-type="${id}" aria-pressed="${type === id}">${label}</button>`).join('')}</div>`;
       const summary = document.getElementById('tasks-summary');
-      if (summary) summary.textContent = b.open.length ? `${b.overdue.length} overdue · ${b.today.length} due today · ${b.upcoming.length} upcoming` : 'Nothing open. Add a follow-up above.';
+      if (summary) summary.textContent = b.open.length ? `${b.overdue.length} overdue · ${b.today.length} due today · ${b.upcoming.length} upcoming` : 'Nothing open. Add a task or an event above.';
 
       let html = '';
       if (f === 'done') {
@@ -9254,40 +9287,65 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         html = TASK_GROUPS.filter(([g]) => byGroup[g]).map(([g, label]) => `<div class="task-group ${g === 'overdue' ? 'is-overdue' : ''}"><div class="task-group-head"><span>${label}</span><span class="task-group-count">${byGroup[g].length}</span></div>${byGroup[g].map((t) => taskRowHTML(t)).join('')}</div>`).join('');
       }
       if (!html) {
-        const msg = { open: ['No open tasks', 'Add a follow-up call or email above. Try "Call Maya tomorrow at 3pm".'], today: ['Nothing due today', 'You are all caught up.'], overdue: ['Nothing overdue', 'Nice. Nothing is slipping.'], upcoming: ['Nothing coming up', 'Give your next follow-up a date.'], done: ['Nothing completed yet', 'Finished tasks show up here.'] }[f];
+        const what = type === 'event' ? 'events' : type === 'task' ? 'tasks' : 'tasks or events';
+        const msg = { open: [`No open ${what}`, 'Add one above. Try "Call Maya tomorrow at 3pm" or switch to Event for "Interview with Stripe Friday at 2pm".'], today: ['Nothing due today', 'You are all caught up.'], overdue: ['Nothing overdue', 'Nice. Nothing is slipping.'], upcoming: ['Nothing coming up', 'Give your next follow-up or interview a date.'], done: ['Nothing completed yet', 'Finished items show up here.'] }[f];
         html = `<div class="task-empty big"><div class="task-empty-icon">${ico('checkSquare', 26)}</div><div><strong>${msg[0]}</strong><span>${msg[1]}</span></div></div>`;
       }
       list.innerHTML = html;
       renderQuickAddOptions();
     }
 
-    /* ---- Quick add bar ---- */
-    ui.quick = ui.quick || { kind: '', due: '' };
+    /* ---- Quick add bar (Task or Event) ---- */
+    ui.quick = ui.quick || { type: 'task', kind: '', due: '' };
+    if (!ui.quick.type) ui.quick.type = 'task';
+
+    function guessEventType(text) {
+      const s = String(text || '');
+      if (/interview/i.test(s)) return 'Interview';
+      if (/screen/i.test(s)) return 'Screening';
+      if (/on-?site|in-?person/i.test(s)) return 'In-Person';
+      if (/coffee/i.test(s)) return 'Coffee Chat';
+      if (/deadline|due\b/i.test(s)) return 'Deadline';
+      return 'Meeting';
+    }
+
     function renderQuickAddOptions() {
       const q = ui.quick;
+      const types = document.getElementById('tq-type');
       const kinds = document.getElementById('tq-kinds');
       const dates = document.getElementById('tq-dates');
       if (!kinds || !dates) return;
-      kinds.innerHTML = QUICK_KINDS.map((k) => `<button type="button" class="pill ${q.kind === k ? 'active' : ''}" data-qkind="${k}" aria-pressed="${q.kind === k}">${ico(TASK_KINDS[k].icon, 13)} ${TASK_KINDS[k].label}</button>`).join('');
+      if (types) types.innerHTML = [['task', 'Task', 'checkSquare'], ['event', 'Event', 'calendar']].map(([id, label, icon]) => `<button type="button" class="seg-btn ${q.type === id ? 'active' : ''}" data-qtype="${id}" aria-pressed="${q.type === id}">${ico(icon, 13)} ${label}</button>`).join('');
+      const input = document.getElementById('task-input');
+      if (input) input.placeholder = q.type === 'event' ? 'Add an event, e.g. Interview with Stripe Friday at 2pm' : 'Add a task, e.g. Call Maya tomorrow at 3pm';
+      const addBtn = document.getElementById('task-add-btn');
+      if (addBtn) addBtn.textContent = q.type === 'event' ? 'Add event' : 'Add task';
+      kinds.innerHTML = q.type === 'event'
+        ? QUICK_EVENT_TYPES.map((k) => `<button type="button" class="pill ${q.kind === k ? 'active' : ''}" data-qkind="${esc(k)}" aria-pressed="${q.kind === k}">${ico(EVENT_ICON[k] || 'calendar', 13)} ${esc(k)}</button>`).join('')
+        : QUICK_KINDS.map((k) => `<button type="button" class="pill ${q.kind === k ? 'active' : ''}" data-qkind="${k}" aria-pressed="${q.kind === k}">${ico(TASK_KINDS[k].icon, 13)} ${TASK_KINDS[k].label}</button>`).join('');
       const today = localToday();
       const opts = [['today', 'Today', today], ['tomorrow', 'Tomorrow', addDaysISO(today, 1)], ['week', 'Next week', addDaysISO(today, ((8 - parseISO(today).getDay()) % 7) || 7)]];
       dates.innerHTML = opts.map(([id, label, iso]) => `<button type="button" class="pill ${q.due === iso ? 'active' : ''}" data-qdue="${iso}" aria-pressed="${q.due === iso}">${label}</button>`).join('') +
-        `<label class="pill ${q.due && !opts.some((o) => o[2] === q.due) ? 'active' : ''} tq-pick">${ico('calendar', 13)} ${q.due && !opts.some((o) => o[2] === q.due) ? esc(formatDate(q.due)) : 'Pick'}<input type="date" id="tq-date" value="${esc(q.due || '')}" aria-label="Pick a due date" /></label>`;
+        `<label class="pill ${q.due && !opts.some((o) => o[2] === q.due) ? 'active' : ''} tq-pick">${ico('calendar', 13)} ${q.due && !opts.some((o) => o[2] === q.due) ? esc(formatDate(q.due)) : 'Pick'}<input type="date" id="tq-date" value="${esc(q.due || '')}" aria-label="Pick a date" /></label>`;
       updateQuickPreview();
     }
     function resolvedQuick() {
-      const p = parseQuickTask(document.getElementById('task-input')?.value || '');
-      return { ...p, kind: ui.quick.kind || p.kind, due: ui.quick.due || p.due };
+      const text = document.getElementById('task-input')?.value || '';
+      const p = parseQuickTask(text);
+      if (ui.quick.type === 'event') return { ...p, type: 'event', evType: ui.quick.kind || guessEventType(text), due: ui.quick.due || p.due || localToday() };
+      return { ...p, type: 'task', kind: ui.quick.kind || p.kind, due: ui.quick.due || p.due };
     }
     function updateQuickPreview() {
       const el = document.getElementById('tq-preview');
       if (!el) return;
       const input = document.getElementById('task-input');
-      if (!input || !input.value.trim()) { el.innerHTML = '<span class="tq-hint">Tip: type "Call Maya tomorrow at 3pm". Lumen picks up the type, person and date.</span>'; return; }
+      if (!input || !input.value.trim()) { el.innerHTML = `<span class="tq-hint">${ui.quick.type === 'event' ? 'Tip: events are things on the calendar, like "Interview with Stripe Friday at 2pm".' : 'Tip: type "Call Maya tomorrow at 3pm". Lumen picks up the type, person and date.'}</span>`; return; }
       const r = resolvedQuick();
       const person = r.personId ? state.people.find((p) => p.id === r.personId) : null;
       const job = r.jobId ? state.jobs.find((j) => j.id === r.jobId) : null;
-      const bits = [`<span class="tq-chip">${ico(TASK_KINDS[r.kind].icon, 12)} ${TASK_KINDS[r.kind].label}</span>`];
+      const bits = [r.type === 'event'
+        ? `<span class="tq-chip">${ico(EVENT_ICON[r.evType] || 'calendar', 12)} Event · ${esc(r.evType)}</span>`
+        : `<span class="tq-chip">${ico(TASK_KINDS[r.kind].icon, 12)} ${TASK_KINDS[r.kind].label}</span>`];
       if (person) bits.push(`<span class="tq-chip">${ico('user', 12)} ${esc(person.name)}</span>`);
       if (job) bits.push(`<span class="tq-chip">${ico('briefcase', 12)} ${esc(job.company)}</span>`);
       bits.push(`<span class="tq-chip">${ico('calendar', 12)} ${esc(taskDue({ due: r.due, time: r.time }).label)}</span>`);
@@ -9297,12 +9355,22 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const input = document.getElementById('task-input');
       if (!input || !input.value.trim()) { input?.focus(); return; }
       const r = resolvedQuick();
-      addTask({ title: r.title, kind: r.kind, due: r.due, time: r.time, personId: r.personId, jobId: r.jobId });
+      const when = taskDue({ due: r.due, time: r.time }).label;
+      if (r.type === 'event') {
+        if (!Array.isArray(state.events)) state.events = [];
+        const ev = { id: uid('ev'), type: r.evType, round: '', title: r.title, date: r.due, time: r.time, jobId: r.jobId, personId: r.personId, notes: '', completed: false };
+        state.events.unshift(ev);
+        logActivity({ kind: /interview|screening|in-person/i.test(ev.type) ? 'interview' : 'note', title: ev.title, detail: [ev.type, formatDate(ev.date) + (ev.time ? ' at ' + formatEventTimeGlobal(ev.time) : '')].join(' · '), targetType: ev.jobId ? 'job' : ev.personId ? 'person' : '', targetId: ev.jobId || ev.personId || '', timestamp: new Date().toISOString() });
+        saveState();
+        refreshTaskViews();
+      } else {
+        addTask({ title: r.title, kind: r.kind, due: r.due, time: r.time, personId: r.personId, jobId: r.jobId });
+      }
       input.value = '';
-      ui.quick = { kind: '', due: '' };
+      ui.quick = { type: ui.quick.type, kind: '', due: '' };
       renderTasks();
       input.focus();
-      toast(r.due ? `Task added · ${taskDue({ due: r.due, time: r.time }).label}` : 'Task added');
+      toast(r.type === 'event' ? `Event added · ${when}` : (r.due ? `Task added · ${when}` : 'Task added'));
     }
 
     /* ---- Task modal ---- */
@@ -9381,6 +9449,37 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       setTimeout(() => $('#m-t-title')?.focus(), 60);
     }
 
+    /* ---- Add chooser: is it a task or an event? ---- */
+    function openAddChooser(d = {}) {
+      const suggest = d.suggest || 'task';
+      const card = (id, icon, title, desc) => `<button type="button" class="choose-card ${suggest === id ? 'is-suggested' : ''}" data-choose="${id}">
+        <span class="choose-icon">${ico(icon, 22)}</span>
+        <span class="choose-text"><strong>${title}${suggest === id ? '<span class="choose-tag">Suggested</span>' : ''}</strong><span>${desc}</span></span>
+        <span class="choose-key" aria-hidden="true">${id === 'task' ? 'T' : 'E'}</span>
+      </button>`;
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">What are you adding?</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+        <div class="choose-grid">
+          ${card('task', 'checkSquare', 'Task', 'Something to do: a follow-up call, an email, interview prep. Needs a due date, time is optional.')}
+          ${card('event', 'calendar', 'Event', 'Something on the calendar: an interview, screening, coffee chat or deadline. Has a date and time.')}
+        </div>`);
+      const go = (which) => {
+        closeModal();
+        if (which === 'event') openEventModal(null, { jobId: d.jobId || '', personId: d.personId || '', type: d.type || (d.jobId ? 'Interview' : 'Meeting'), date: d.due || d.date || localToday() });
+        else openTaskModal(null, { jobId: d.jobId || '', personId: d.personId || '', kind: d.kind || 'other', due: d.due || '' });
+      };
+      $$('[data-choose]').forEach((b) => b.addEventListener('click', () => go(b.dataset.choose)));
+      const modal = document.getElementById('modal-content');
+      modal.onkeydown = (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 't') { e.preventDefault(); go('task'); } else if (k === 'e') { e.preventDefault(); go('event'); }
+      };
+      setTimeout(() => document.querySelector(`[data-choose="${suggest}"]`)?.focus(), 60);
+    }
+
     /* ---- Snooze menu ---- */
     function closeTaskMenu() { document.querySelectorAll('.task-menu').forEach((m) => m.remove()); }
     function openSnoozeMenu(btn, id) {
@@ -9415,7 +9514,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const key = 'lumen-task-reminder';
       if (lsGet(key) === localToday()) return;
       lsSet(key, localToday());
-      toast(`${n} task${n === 1 ? '' : 's'} need attention${b.overdue.length ? ' (' + b.overdue.length + ' overdue)' : ' today'}`, { label: 'View', run: () => { ui.taskFilter = 'today'; switchView('tasks'); } });
+      toast(`${n} item${n === 1 ? '' : 's'} on your agenda need attention${b.overdue.length ? ' (' + b.overdue.length + ' overdue)' : ' today'}`, { label: 'View', run: () => { ui.taskFilter = 'today'; switchView('tasks'); } });
     }
 
     /* ---- Delegated events ---- */
@@ -9425,29 +9524,38 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const chk = t.closest('[data-task-check]');
       if (chk) {
         const id = chk.dataset.taskCheck;
-        const task = (state.tasks || []).find((x) => x.id === id);
+        const it = findAgenda(id);
         const row = chk.closest('.task-row');
-        if (row && task && !task.done) { row.classList.add('completing'); setTimeout(() => setTaskDone(id, true), 260); } else setTaskDone(id, !task?.done);
+        if (row && it && !it.done) { row.classList.add('completing'); setTimeout(() => setTaskDone(id, true), 260); } else setTaskDone(id, !(it && it.done));
         return;
       }
       const snz = t.closest('[data-task-snooze]');
       if (snz) { openSnoozeMenu(snz, snz.dataset.taskSnooze); return; }
       const edit = t.closest('[data-task-edit]');
-      if (edit) { const task = (state.tasks || []).find((x) => x.id === edit.dataset.taskEdit); if (task) openTaskModal(task); return; }
+      if (edit) {
+        const it = findAgenda(edit.dataset.taskEdit);
+        if (it) { if (it.src === 'event') openEventModal(it.raw); else openTaskModal(it.raw); }
+        return;
+      }
       const add = t.closest('[data-task-add]');
       if (add) {
-        const person = add.dataset.personId || '';
-        openTaskModal(null, { personId: person, jobId: add.dataset.jobId || '', kind: add.dataset.kind || 'other', due: person || add.dataset.jobId ? addDaysISO(localToday(), 1) : '' });
+        const linked = add.dataset.personId || add.dataset.jobId;
+        openAddChooser({ personId: add.dataset.personId || '', jobId: add.dataset.jobId || '', suggest: add.dataset.suggest || 'task', kind: add.dataset.kind || 'other', due: linked ? addDaysISO(localToday(), 1) : '' });
         return;
       }
       const flt = t.closest('[data-task-filter]');
       if (flt) { ui.taskFilter = flt.dataset.taskFilter; renderTasks(); return; }
+      const aty = t.closest('#tasks-filters [data-agenda-type]');
+      if (aty) { ui.agendaType = aty.dataset.agendaType; renderTasks(); return; }
       if (t.closest('[data-goto-tasks]')) { ui.taskFilter = 'open'; switchView('tasks'); return; }
+      const qt = t.closest('[data-qtype]');
+      if (qt) { ui.quick = { type: qt.dataset.qtype, kind: '', due: ui.quick.due }; renderQuickAddOptions(); document.getElementById('task-input')?.focus(); return; }
       const qk = t.closest('[data-qkind]');
       if (qk) { ui.quick.kind = ui.quick.kind === qk.dataset.qkind ? '' : qk.dataset.qkind; renderQuickAddOptions(); return; }
       const qd = t.closest('[data-qdue]');
       if (qd) { ui.quick.due = ui.quick.due === qd.dataset.qdue ? '' : qd.dataset.qdue; renderQuickAddOptions(); return; }
     });
+
     document.addEventListener('change', (e) => {
       if (e.target && e.target.id === 'tq-date') { ui.quick.due = e.target.value; renderQuickAddOptions(); }
     });
@@ -9476,12 +9584,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     $('#settings-theme-btn')?.addEventListener('click', toggleTheme);
     $('#hub-settings-btn')?.addEventListener('click', () => switchView('sync'));
     $('#hub-quick-add')?.addEventListener('click', () => {
-      if (ui.view === 'tasks') openTaskModal();
+      if (ui.view === 'tasks') openAddChooser({ suggest: 'task' });
       else if (ui.view === 'people') openPersonModal();
       else openJobModal();
     });
     $('#mobile-fab')?.addEventListener('click', () => {
-      if (ui.view === 'tasks') openTaskModal();
+      if (ui.view === 'tasks') openAddChooser({ suggest: 'task' });
       else if (ui.view === 'people') openPersonModal();
       else openJobModal();
     });
@@ -9501,7 +9609,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     });
 
     $('#primary-add-btn').addEventListener('click', () => {
-      if (ui.view === 'tasks') openTaskModal();
+      if (ui.view === 'tasks') openAddChooser({ suggest: 'task' });
       else if (ui.view === 'people') openPersonModal();
       else openJobModal();
     });
@@ -10304,7 +10412,7 @@ create policy "Users manage own Lumen data"
       ['tasks-list', 'home-dashboard', 'job-detail', 'person-detail'].forEach((id) =>
         attachSwipe(document.getElementById(id), {
           itemSel: '.task-row[data-task-id]',
-          getItem: (row) => (state.tasks || []).find((t) => t.id === row.dataset.taskId),
+          getItem: (row) => findAgenda(row.dataset.taskId),
           plan: taskPlan
         })
       );
@@ -10348,8 +10456,8 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v24';
-    const APP_VERSION_DATE = '2026-12-01';
+    const APP_VERSION = 'v25';
+    const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
       if (!el) return;
