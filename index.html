@@ -42,7 +42,7 @@
       --text-tertiary: #717171;
 
       --accent: #ff385c;
-      --accent-gradient: linear-gradient(135deg, #ff385c 0%, #e00b41 100%);
+      --accent-gradient: #e00b41;
       --accent-soft: #fff1f3;
       --accent-text: #d1123f;
       --green: #166534;
@@ -89,7 +89,7 @@
       --text-tertiary: #9a9a9a;
 
       --accent: #ff5a75;
-      --accent-gradient: linear-gradient(135deg, #ff5a75 0%, #e00b41 100%);
+      --accent-gradient: #e5304f;
       --accent-soft: #2a171b;
       --accent-text: #ff8ea1;
       --green: #34d399;
@@ -337,8 +337,8 @@
     .sidebar-section-label {
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+      letter-spacing: 0;
+      text-transform: none;
       color: var(--text-tertiary);
       padding: 0 12px;
       margin-top: 6px;
@@ -384,7 +384,7 @@
     .momentum-fill {
       height: 100%;
       border-radius: var(--radius-pill);
-      background: linear-gradient(90deg, var(--accent), #ff8a4c);
+      background: var(--accent);
       transition: width 0.5s var(--ease-spring);
     }
 
@@ -519,13 +519,13 @@
       background: var(--accent-gradient);
       border-color: transparent;
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(255, 56, 92, 0.28);
+      box-shadow: none;
     }
 
     .btn-primary:hover {
-      background: linear-gradient(135deg, #e61e4d 0%, #d70466 100%);
+      background: #e00b41;
       color: #ffffff;
-      box-shadow: 0 6px 20px rgba(255, 56, 92, 0.36);
+      box-shadow: none;
     }
 
     .btn-ghost {
@@ -667,7 +667,7 @@
     .item-card.selected {
       background: var(--glass-bg-elevated);
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent-soft), 0 8px 22px rgba(255, 56, 92, 0.1);
+      box-shadow: none;
     }
 
     .item-card-top {
@@ -840,8 +840,8 @@
     .meta-label {
       font-size: 12px;
       font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      text-transform: none;
+      letter-spacing: 0;
       color: var(--text-tertiary);
     }
 
@@ -1082,8 +1082,8 @@
     .sync-tag {
       font-size: 12px;
       font-weight: 650;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      text-transform: none;
+      letter-spacing: 0;
       padding: 3px 9px;
       border-radius: var(--radius-pill);
       align-self: flex-start;
@@ -1383,7 +1383,7 @@
       border-radius: 10px;
       object-fit: cover;
       border: 1px solid var(--glass-border);
-      box-shadow: 0 4px 14px rgba(255, 56, 92, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      box-shadow: none;
       flex-shrink: 0;
     }
 
@@ -1415,8 +1415,8 @@
     .hero-kicker {
       font-size: 12px;
       font-weight: 660;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      letter-spacing: 0;
+      text-transform: none;
       color: var(--accent-text);
     }
 
@@ -1549,7 +1549,7 @@
       height: 56px;
       border-radius: 16px;
       border: 1px solid var(--glass-border);
-      box-shadow: 0 10px 26px rgba(255, 56, 92, 0.24);
+      box-shadow: none;
       flex-shrink: 0;
     }
 
@@ -2380,7 +2380,7 @@
     }
 
     .btn-primary {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(255, 56, 92, 0.32);
+      box-shadow: none;
     }
 
     /* Floating iOS 26 Liquid Glass Mobile Tab Bar */
@@ -2552,7 +2552,7 @@
       height: 68px;
       border-radius: 18px;
       margin: 0 auto;
-      box-shadow: 0 12px 30px rgba(255, 56, 92, 0.28);
+      box-shadow: none;
       border: 1px solid var(--lg-border);
     }
 
@@ -3056,10 +3056,7 @@
       .mobile-tab.active {
         background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 241, 243, 0.85) 100%);
         color: var(--accent);
-        box-shadow:
-          inset 0 1px 0 rgba(255, 255, 255, 1),
-          0 4px 14px rgba(255, 56, 92, 0.16),
-          0 1px 3px rgba(15, 23, 42, 0.08);
+        box-shadow: none;
       }
 
       [data-theme="dark"] .mobile-tab.active {
@@ -3199,7 +3196,7 @@
       transform: scale(0.99);
     }
     .home-section-wrap.drag-over {
-      box-shadow: 0 0 0 2px var(--accent), 0 12px 30px rgba(255, 56, 92, 0.14);
+      box-shadow: none;
     }
     .home-section-controls {
       position: absolute;
@@ -3346,11 +3343,11 @@
        weekly-goal ring. All motion is disabled for prefers-reduced-motion.
        ========================================================================== */
     .hero-bold {
-      background: linear-gradient(135deg, #e61e4d 0%, #d70466 55%, #bd1e59 100%);
+      background: #e00b41;
       border: 0; color: #fff; min-height: 188px; padding: 28px 30px;
-      box-shadow: 0 10px 30px -8px rgba(215, 4, 102, 0.45);
+      box-shadow: none;
     }
-    [data-theme="dark"] .hero-bold { background: linear-gradient(135deg, #c21645 0%, #a8035a 55%, #8f1749 100%); box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.6); }
+    [data-theme="dark"] .hero-bold { background: #c21645; box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.6); }
     .hero-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
     .hero-bold .hero-kicker { color: rgba(255, 255, 255, 0.92); display: inline-flex; align-items: center; gap: 8px; }
     .hero-bold .hero-kicker .ico-svg { animation: heroFloat 4.5s ease-in-out infinite; }
@@ -3379,7 +3376,7 @@
     .goal-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
     .goal-num { font-size: 34px; font-weight: 780; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; }
     .goal-of { font-size: 16px; font-weight: 600; opacity: 0.8; margin-left: 1px; }
-    .goal-label { font-size: 12px; font-weight: 650; opacity: 0.9; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .goal-label { font-size: 12px; font-weight: 650; opacity: 0.9; margin-top: 4px; text-transform: none; letter-spacing: 0; }
 
     .hero-anim .hero-rise { opacity: 0; animation: heroRise .6s calc(var(--i, 0) * 90ms + 80ms) var(--ease-spring) forwards; }
     .hero-anim .hero-goal { animation-name: heroPop; }
@@ -3423,9 +3420,9 @@
     }
     .hub-nav.hub-nav .nav-btn:hover { background: var(--accent-soft); color: var(--accent-text); transform: translateY(-1px); }
     .hub-nav.hub-nav .nav-btn.active {
-      background: linear-gradient(135deg, #e61e4d 0%, #d70466 55%, #bd1e59 100%);
+      background: #e00b41;
       color: #fff; font-weight: 700; transform: none;
-      box-shadow: 0 4px 12px rgba(215, 4, 102, 0.35);
+      box-shadow: none;
     }
     .hub-nav.hub-nav .nav-btn.active::after { display: none; }
     .hub-nav.hub-nav .nav-btn.active svg { color: #fff; }
@@ -3577,7 +3574,7 @@
     #tasks-filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .tasks-list-wrap { display: flex; flex-direction: column; }
     .task-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-    .task-group-head { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 750; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); }
+    .task-group-head { display: flex; justify-content: space-between; padding: 0 4px; font-size: 12px; font-weight: 750; letter-spacing: 0; text-transform: none; color: var(--text-tertiary); }
     .task-group.is-overdue .task-group-head { color: var(--red); }
     .task-list { display: flex; flex-direction: column; gap: 8px; }
     .task-row {
@@ -3694,7 +3691,7 @@
     .crm-table thead th:last-child { border-top-right-radius: var(--radius-xl); }
     .crm-table thead th button {
       width: 100%; display: flex; align-items: center; gap: 4px; padding: 12px 14px; background: none; border: 0; cursor: pointer;
-      font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary);
+      font: inherit; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-tertiary);
     }
     .crm-table thead th button:hover, .crm-table thead th[aria-sort="ascending"] button, .crm-table thead th[aria-sort="descending"] button { color: var(--text-primary); }
     .crm-table td { padding: 10px 14px; border-bottom: 1px solid var(--divider); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -3709,7 +3706,7 @@
     .col-name { width: 26%; } .col-company { width: 12%; } .col-role { width: 14%; }
     .col-last { width: 12%; } .col-acts { width: 36%; }
     .crm-table td.col-acts { overflow: visible; }
-    .th-plain { display: block; padding: 12px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary); }
+    .th-plain { display: block; padding: 12px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--text-tertiary); }
     .crm-ev-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .crm-ev-line + .crm-ev-line { margin-top: 5px; }
     .ev-tag { flex: 0 0 56px; font-size: 12px; font-weight: 700; letter-spacing: 0.03em; color: var(--text-tertiary); }
@@ -3900,7 +3897,7 @@
        Home v2: slim header with a written briefing, + New menu, phone tabs
        ========================================================================== */
     .home-head { display: flex; flex-direction: column; gap: 6px; padding: 18px 22px 16px; border-radius: var(--radius-xl); box-shadow: inset 4px 0 0 var(--accent), var(--glass-shadow); }
-    .hh-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent-text); }
+    .hh-kicker { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--accent-text); }
     .home-head .home-greeting { margin: 0; font-size: 22px; color: var(--text-primary); }
     .nl-summary { margin: 0; max-width: 900px; font-size: 15.5px; line-height: 1.65; color: var(--text-secondary); }
     .nl-summary strong { color: var(--text-primary); font-weight: 680; }
@@ -4041,8 +4038,8 @@
     .fab {
       position: fixed; right: 28px; bottom: 28px; z-index: 60; width: 60px; height: 60px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
       display: grid; place-items: center; -webkit-tap-highlight-color: transparent;
-      background: linear-gradient(135deg, #e00b41 0%, #d70466 100%);
-      box-shadow: 0 14px 28px -8px rgba(215, 4, 102, 0.6), 0 2px 8px rgba(15, 23, 42, 0.2);
+      background: #e00b41;
+      box-shadow: none;
     }
     .fab svg { stroke-width: 2.4; transition: transform .22s var(--ease-spring); }
     .fab[aria-expanded="true"] svg { transform: rotate(45deg); }
@@ -4059,7 +4056,7 @@
       .fab-menu { animation: menuIn .18s var(--ease-spring) both; }
       .fab { transition: transform .2s var(--ease-spring), box-shadow .2s; }
       .fab:active { transform: scale(0.92); }
-      @media (hover: hover) and (pointer: fine) { .fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 18px 32px -8px rgba(215, 4, 102, 0.65), 0 2px 8px rgba(15, 23, 42, 0.2); } }
+      @media (hover: hover) and (pointer: fine) { .fab:hover { transform: translateY(-2px) scale(1.04); box-shadow: none; } }
     }
 
     /* ==========================================================================
@@ -4158,7 +4155,7 @@
     .mobile-tabbar .tab-add { color: var(--text-primary); }
     .mobile-tabbar .tab-add svg {
       box-sizing: border-box; width: 40px; height: 40px; padding: 9px; border-radius: 50%; color: #fff;
-      background: linear-gradient(135deg, #e00b41 0%, #d70466 100%); box-shadow: 0 8px 16px -6px rgba(215, 4, 102, 0.55);
+      background: #e00b41; box-shadow: none;
       transition: transform .22s var(--ease-spring);
     }
     .mobile-tabbar .tab-add[aria-expanded="true"] svg { transform: rotate(45deg); }
@@ -4541,7 +4538,7 @@
 
             <div class="section-block" style="margin-top: auto; padding-top: 10px; border-top: 1px solid var(--divider);">
               <div class="field" id="ai-key-wrap" style="display: none;">
-                <label for="ai-api-key">Optional AI Key (OpenAI or Gemini — stored locally)</label>
+                <label for="ai-api-key">Optional AI Key (OpenAI or Gemini, stored locally)</label>
                 <input id="ai-api-key" class="input" type="password" placeholder="sk-... or AIza... (optional)" />
               </div>
               <div style="display: flex; gap: 8px;">
@@ -4568,7 +4565,7 @@
             <textarea id="resume-editor" class="resume-editor" placeholder="Upload a resume on the left or paste your base resume here…"></textarea>
 
             <div class="field">
-              <label for="studio-jd-preview">Target Job Description (editable — updates ATS score live)</label>
+              <label for="studio-jd-preview">Target Job Description (editable, updates ATS score live)</label>
               <textarea id="studio-jd-preview" class="notes-area" style="min-height: 92px;" placeholder="Paste the job description here to score keywords and tailor your resume…"></textarea>
             </div>
           </div>
@@ -5026,24 +5023,24 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           id: 'referral',
           label: 'Warm Referral Ask',
           subject: `Quick question about ${role} at ${company}`,
-          body: `Hi ${firstName},\n\nHope you're doing well! I saw the ${role} opening at ${company} and it feels like a really strong match for my background.\n\nSince you're on the team, I'd love to hear your honest take on the group — and if it feels comfortable, I'd be grateful for a referral. Totally understand either way, and happy to send over my tailored resume!\n\n${signOff}`
+          body: `Hi ${firstName},\n\nHope you're doing well! I saw the ${role} opening at ${company} and it feels like a really strong match for my background.\n\nSince you're on the team, I'd love to hear your honest take on the group, and if it feels comfortable, I'd be grateful for a referral. Totally understand either way, and happy to send over my tailored resume!\n\n${signOff}`
         },
         {
           id: 'recruiter',
           label: 'Recruiter Follow-Up',
-          subject: `Following up — ${role} at ${company}`,
+          subject: `Following up: ${role} at ${company}`,
           body: `Hi ${firstName},\n\nI recently applied for the ${role} position at ${company} and wanted to briefly follow up. I'm especially excited about the team's direction and believe my experience aligns closely with what you're looking for.\n\nWould love to connect for a quick 10-minute intro whenever you have a moment.\n\nWarm regards,`
         },
         {
           id: 'coffee',
           label: 'Coffee Chat (15 min)',
           subject: `Quick 15-min chat about your work at ${company}?`,
-          body: `Hi ${firstName},\n\nI've been following your work at ${company} and really admire what your team has been shipping. I'm currently exploring ${role} opportunities and would love to ask 2–3 quick questions about your experience there.\n\nNo pressure at all — if you have 15 minutes over the next couple weeks, I'd really appreciate it!\n\n${signOff}`
+          body: `Hi ${firstName},\n\nI've been following your work at ${company} and really admire what your team has been shipping. I'm currently exploring ${role} opportunities and would love to ask 2–3 quick questions about your experience there.\n\nNo pressure at all, if you have 15 minutes over the next couple weeks, I'd really appreciate it!\n\n${signOff}`
         },
         {
           id: 'thankyou',
           label: 'Post-Interview Thank You',
-          subject: `Thank you — ${role} conversation`,
+          subject: `Thank you: ${role} conversation`,
           body: `Hi ${firstName},\n\nThank you so much for taking the time to speak with me about the ${role} role at ${company}. I really enjoyed learning more about the team's priorities and walked away even more excited about the opportunity.\n\nPlease let me know if there's any additional context or work samples I can share. Looking forward to staying in touch!\n\n${signOff}`
         }
       ];
@@ -5064,7 +5061,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <input id="tpl-subject" class="input" value="${esc(cur.subject)}" />
           </div>
           <div class="field">
-            <label for="tpl-body">Message (personalized — edit freely)</label>
+            <label for="tpl-body">Message (personalized, edit freely)</label>
             <textarea id="tpl-body" class="notes-area" style="min-height: 170px;">${esc(cur.body)}</textarea>
           </div>
           <div class="modal-footer">
@@ -5547,18 +5544,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const tabInfo = { today: ['today', 'Today', todayCount, b.overdue.length > 0], coming: ['coming', 'Coming up', week, false] };
       const tabs = lay.map((k) => tabInfo[k]);
 
-      const chip = (n, label, tone) => `<span class="hh-chip ${tone}"><b>${n}</b> ${label}</span>`;
-      const chips = [
-        b.overdue.length ? chip(b.overdue.length, 'overdue', 'is-red') : '',
-        chip(b.today.length, 'today', b.today.length ? 'is-accent' : ''),
-        chip(week, week === 1 ? 'item this week' : 'items this week', '')
-      ].join('');
-
       dash.innerHTML = `
         <section class="home-head glass">
           <div class="hh-kicker">${ico(hour < 6 || hour >= 18 ? 'moon' : hour < 10 ? 'sunrise' : 'sun', 14)} ${esc(todayLabel)}</div>
           <h2 class="home-greeting">${hi}${firstName ? ', ' + esc(firstName) : ''}</h2>
-          <div class="hh-chips" aria-label="Today at a glance">${chips}</div>
           <p class="nl-summary ${ui.homeSummaryOpen ? 'is-open' : ''}" aria-live="polite">${homeSummaryHTML(b)}</p>
           <button type="button" class="nl-more" data-nl-toggle hidden>${ui.homeSummaryOpen ? 'Show less' : 'Read more'}</button>
           <div class="home-quick">
@@ -7877,7 +7866,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           updateATSDisplay();
           toast('AI tailored resume ready');
         } else {
-          toast('AI returned an empty response — please try again');
+          toast('AI returned an empty response. Please try again.');
         }
       } catch (err) {
         toast(`AI rewrite failed: ${err.message}`);
@@ -7942,7 +7931,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         }
 
         if (!extracted || extracted.trim().length < 20) {
-          toast('Could not read text from this file — try a text-based PDF, DOCX, or TXT.');
+          toast('Could not read text from this file. Try a text-based PDF, DOCX, or TXT.');
           state.baseResumeName = file.name;
           saveState();
           renderCurrentView();
@@ -7967,7 +7956,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           ? `Loaded ${file.name} & filled ${filled.join(', ')}`
           : `Loaded ${file.name} — job match scores updated`);
       } catch (e) {
-        toast('Could not parse file automatically — try a DOCX, TXT, or text-based PDF.');
+        toast('Could not parse the file automatically. Try a DOCX, TXT, or text-based PDF.');
       }
     }
 
@@ -8329,7 +8318,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             saveState(true);
             updateAuthUI();
             setSyncDetail('Session expired — sign in again to sync your data.', true);
-            toast('Session expired — please sign in again to resume sync');
+            toast('Session expired. Sign in again to resume sync');
             return null;
           }
         } catch {}
@@ -8566,13 +8555,13 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         renderCurrentView();
         if (authType === 'recovery') {
           setTimeout(() => openSetNewPasswordModal(), 200);
-          toast('Reset link verified — choose your new password');
+          toast('Reset link verified. Choose your new password');
         } else {
           maybePromptProfileSetup();
           toast(`Signed in as ${state.profile.name || user?.email || 'Lumen user'}`);
         }
       } catch (e) {
-        toast('LinkedIn sign-in failed — check Supabase Auth settings');
+        toast('LinkedIn sign-in failed. Check Supabase Auth settings');
       }
     }
 
@@ -8634,7 +8623,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           ${isOnboarding ? 'Personalize Lumen for your job search — your name, target role, and preferences sync automatically across all devices.' : 'Update your name, LinkedIn profile, and default job preferences.'}
         </p>
         <div class="field">
-          <label for="ob-linkedin">LinkedIn Profile URL <span style="font-weight:450; color:var(--text-tertiary)">(optional — paste to auto-fill)</span></label>
+          <label for="ob-linkedin">LinkedIn Profile URL <span style="font-weight:450; color:var(--text-tertiary)">(optional, paste to auto-fill)</span></label>
           <div class="u-row8">
             <input id="ob-linkedin" class="u-flex1 input" type="url" value="${esc(prof.linkedinUrl || '')}" placeholder="https://www.linkedin.com/in/your-name" />
             <button type="button" class="btn btn-sm" id="ob-autofill-btn" style="height:38px; padding:0 12px;">Auto-Fill</button>
@@ -8774,7 +8763,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           const ok = await sendMagicLinkEmail(email);
           if (ok) {
             $('#modal-auth-msg').textContent = 'Check your inbox! Click the sign-in link on any device to sync.';
-            toast('Magic link sent — check your email');
+            toast('Magic link sent. Check your email');
           }
         } catch (err) {
           $('#modal-auth-msg').style.color = 'var(--red)';
@@ -9143,7 +9132,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         </div>
         <div class="field">
-          <label for="m-j-url">Job Posting Link <span style="font-weight:450; color:var(--text-tertiary)">— paste a link to prefill details automatically</span></label>
+          <label for="m-j-url">Job Posting Link <span style="font-weight:450; color:var(--text-tertiary)">Paste a link to prefill details automatically</span></label>
           <div class="u-row8">
             <input id="m-j-url" class="u-flex1 input" type="url" value="${esc(j.url)}" placeholder="https://boards.greenhouse.io/… or any career URL" />
             <button type="button" class="btn btn-sm" id="autofill-job-btn" style="height:38px; padding:0 14px;">Auto-Fill</button>
@@ -9370,7 +9359,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         </div>
         <div class="field">
-          <label for="m-p-linkedin">LinkedIn Profile URL <span style="font-weight:450; color:var(--text-tertiary)">— paste a profile link to prefill automatically</span></label>
+          <label for="m-p-linkedin">LinkedIn Profile URL <span style="font-weight:450; color:var(--text-tertiary)">Paste a profile link to prefill automatically</span></label>
           <div class="u-row8">
             <input id="m-p-linkedin" class="u-flex1 input" type="url" value="${esc(p.linkedin)}" placeholder="https://www.linkedin.com/in/…" />
             <button type="button" class="btn btn-sm" id="autofill-person-btn" style="height:38px; padding:0 14px;">Auto-Fill</button>
@@ -10350,7 +10339,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       };
       saveState();
       renderSyncView();
-      toast('Profile saved — Lumen personalized');
+      toast('Profile saved');
     });
     $('#prof-upload-resume-btn')?.addEventListener('click', () => $('#resume-file-input')?.click());
 
@@ -10818,7 +10807,7 @@ create policy "Users manage own Lumen data"
       }
       openJobModal(null, { status: 'Saved' });
       setTimeout(() => $('#m-j-url')?.focus(), 60);
-      toast(clipText.trim() ? 'No URL found in clipboard — paste your job link below' : 'Paste your copied job link below');
+      toast(clipText.trim() ? 'No URL found in clipboard. Paste your job link below' : 'Paste your copied job link below');
     }
     $('#jobs-paste-job-btn')?.addEventListener('click', () => pasteJobFromClipboard());
 
@@ -11060,7 +11049,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v52';
+    const APP_VERSION = 'v53';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

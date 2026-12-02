@@ -1,6 +1,17 @@
 {
-  "latest": "v52",
+  "latest": "v53",
   "releases": [
+    {
+      "version": "v53",
+      "date": "2026-12-02",
+      "title": "Less decoration",
+      "highlights": [
+        "Buttons, tabs and bars use flat colour instead of gradients and glowing shadows",
+        "Small headings are in normal case instead of all caps",
+        "Removed the status chips on Home that repeated the briefing",
+        "Plainer wording in messages, labels and email templates"
+      ]
+    },
     {
       "version": "v52",
       "date": "2026-12-02",
