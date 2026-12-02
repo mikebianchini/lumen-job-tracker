@@ -3961,8 +3961,14 @@
     .tab-n { margin-left: 6px; padding: 0 6px; min-width: 18px; border-radius: 999px; background: var(--glass-bg-subtle); color: var(--text-secondary); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
     .seg-btn.active .tab-n { background: var(--accent-soft); color: var(--accent-text); }
     .tab-n.is-alert { background: var(--red-soft) !important; color: var(--red) !important; }
-    .home-move { padding: 0 6px; }
-    .home-move:disabled { opacity: 0.3; cursor: default; }
+    .home-foot { display: flex; justify-content: center; padding: 4px 0 12px; }
+    .arr-help { margin: 0 0 12px; font-size: 13.5px; color: var(--text-secondary); }
+    .arr-list { display: flex; flex-direction: column; gap: 8px; }
+    .arr-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--glass-border-subtle); border-radius: 12px; background: var(--glass-bg-subtle); }
+    .arr-pos { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text); font-size: 12px; font-weight: 700; }
+    .arr-name { font-weight: 650; flex: 1; }
+    .arr-where { font-size: 12.5px; color: var(--text-tertiary); margin-right: 4px; }
+    .arr-row .btn:disabled { opacity: 0.3; }
     .home-menu { width: 224px; }
     .home-menu button { display: flex; align-items: center; gap: 10px; }
     .home-menu button .ico-svg { color: var(--text-tertiary); }
@@ -3986,6 +3992,51 @@
     @media (max-width: 980px) {
       .nl-summary:not(.is-open) { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
       .nl-more:not([hidden]) { display: inline-block; }
+    }
+
+    /* People v2: scannable person cards */
+    .people-sort { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-tertiary); }
+    .people-sort select { height: 32px; padding: 0 28px 0 10px; border-radius: 999px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .pc-list { display: flex; flex-direction: column; gap: 10px; }
+    .pc { display: grid; grid-template-columns: minmax(270px, 1fr) minmax(0, 1.5fr) auto; align-items: center; gap: 8px 24px; padding: 14px 18px; border-radius: var(--radius-xl); background: var(--glass-bg); border: 1px solid var(--glass-border-subtle); box-shadow: var(--glass-shadow); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+    .pc:hover { border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-border-subtle)); }
+    .pc:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pc.selected { border-color: color-mix(in srgb, var(--accent) 45%, var(--glass-border-subtle)); background: color-mix(in srgb, var(--accent) 4%, var(--glass-bg)); }
+    .pc-id { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .pc-id .monogram { width: 46px; height: 46px; flex: none; font-size: 15px; }
+    .pc-name { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
+    .pc-name .cat-wrap { flex: none; }
+    .pc-name .crm-name { font-size: 16.5px; font-weight: 700; color: var(--text-primary); overflow: visible; }
+    .pc-sub { margin-top: 2px; font-size: 13.5px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pc-status { display: flex; flex-direction: column; gap: 7px; min-width: 0; align-items: flex-start; }
+    .pc-next { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 7px 14px; border-radius: 12px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--text-primary); font: inherit; font-size: 14px; cursor: pointer; text-align: left; }
+    .pc-next:hover { border-color: var(--accent); }
+    .pc-lab { font-size: 10.5px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-tertiary); }
+    .pc-next strong { font-weight: 700; white-space: nowrap; }
+    .pc-next-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-secondary); }
+    .pc-next.tone-overdue { background: var(--red-soft); border-color: transparent; color: var(--red); }
+    .pc-next.tone-overdue .pc-lab, .pc-next.tone-overdue .pc-next-title { color: inherit; opacity: 0.8; }
+    .pc-next.tone-today { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+    .pc-next.tone-today .pc-lab, .pc-next.tone-today .pc-next-title { color: inherit; opacity: 0.8; }
+    .pc-next.none { background: transparent; border-style: dashed; color: var(--text-tertiary); }
+    .pc-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-tertiary); }
+    .pc-meta .col-last { width: auto; flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+    .pc-meta > * { flex: none; max-width: 100%; }
+    .pc-meta .pc-prev { flex: 0 1 auto; }
+    .pc-meta strong { color: var(--text-secondary); font-weight: 650; }
+    .pc-meta .col-last.is-stale, .pc-meta .col-last.is-stale strong { color: var(--amber); }
+    .pc-prev { padding: 0; border: 0; background: none; font: inherit; color: var(--text-tertiary); cursor: pointer; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pc-prev:hover { color: var(--accent-text); }
+    .pc-actions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+    .pc-primary { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+    .home-menu .menu-link { display: flex; align-items: center; gap: 10px; padding: 8px 12px; color: inherit; text-decoration: none; font-size: 14px; }
+    @media (max-width: 1100px) { .pc { grid-template-columns: minmax(0, 1fr) auto; } .pc-status { grid-column: 1 / -1; order: 3; } .pc-actions { grid-column: 2; grid-row: 1; } }
+    @media (max-width: 700px) {
+      .pc { grid-template-columns: 1fr; padding: 14px; gap: 10px; }
+      .pc-actions { grid-column: 1; grid-row: auto; order: 4; justify-content: flex-start; }
+      .pc-actions .btn { min-height: 40px; }
+      .pc-next { width: 100%; }
+      .people-sort span { display: none; }
     }
   </style>
 </head>
@@ -4970,6 +5021,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     const UI_ICONS = {
       chevron: '<polyline points="6 9 12 15 18 9"></polyline>',
+      more: '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>',
       arrowUp: '<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>',
       arrowDown: '<line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline>',
       mail: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline>',
@@ -5340,14 +5392,37 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       state.homeLayout = l;
       saveState();
       renderHome();
-      const btns = [...document.querySelectorAll(`.home-card[data-tab="${key}"] [data-home-move]`)];
-      (btns.find((x) => x.dataset.homeMove === String(dir) && !x.disabled) || btns.find((x) => !x.disabled))?.focus();
     }
-    function withArrange(html, key, l) {
-      const i = l.indexOf(key);
-      const btn = (d, icon, label, dis) => `<button type="button" class="btn btn-ghost btn-sm btn-icon home-move" data-home-move="${d}" data-move-key="${key}" aria-label="${label}" title="${label}" ${dis ? 'disabled' : ''}>${ico(icon, 14)}</button>`;
-      const ctl = btn(-1, 'arrowUp', 'Move earlier', i === 0) + btn(1, 'arrowDown', 'Move later', i === l.length - 1);
-      return html.replace('<div class="home-head-right">', '<div class="home-head-right">' + ctl);
+    const HOME_SECTION_LABELS = { coming: 'Coming up', today: 'Today', follow: 'Follow up' };
+    function openArrangeModal() {
+      const draw = () => {
+        const l = homeLayout();
+        const body = document.getElementById('arrange-list');
+        if (!body) return;
+        body.innerHTML = l.map((k, i) => `<div class="arr-row" data-arr-row="${k}"><span class="arr-pos">${i + 1}</span><span class="arr-name">${HOME_SECTION_LABELS[k]}</span><span class="arr-where">${i === 0 ? 'Left column' : 'Right column'}</span>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon" data-arr-key="${k}" data-arr-dir="-1" aria-label="Move ${HOME_SECTION_LABELS[k]} up" ${i === 0 ? 'disabled' : ''}>${ico('arrowUp', 14)}</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon" data-arr-key="${k}" data-arr-dir="1" aria-label="Move ${HOME_SECTION_LABELS[k]} down" ${i === l.length - 1 ? 'disabled' : ''}>${ico('arrowDown', 14)}</button></div>`).join('');
+      };
+      openModal(`
+        <div class="modal-header">
+          <h3 class="modal-title">Rearrange sections</h3>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+        </div>
+        <p class="arr-help">The first section sits in the left column on desktop, the others stack on the right. On phones this sets the tab order.</p>
+        <div id="arrange-list" class="arr-list"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="arr-reset">Reset to default</button>
+          <button type="button" class="btn btn-primary" onclick="closeModal()">Done</button>
+        </div>`);
+      draw();
+      document.getElementById('arrange-list').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-arr-key]');
+        if (!b || b.disabled) return;
+        moveHomeSection(b.dataset.arrKey, Number(b.dataset.arrDir));
+        draw();
+        document.querySelector(`#arrange-list [data-arr-key="${b.dataset.arrKey}"][data-arr-dir="${b.dataset.arrDir}"]:not([disabled])`)?.focus();
+      });
+      document.getElementById('arr-reset').addEventListener('click', () => { state.homeLayout = null; saveState(); renderHome(); draw(); });
     }
 
     function renderHome() {
@@ -5368,7 +5443,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       dash.dataset.tab = tab;
       const lay = homeLayout();
       const secHTML = { today: homeTodaySectionHTML(b), follow: homeFollowUpSectionHTML(), coming: homeComingUpSectionHTML(b) };
-      const sec = (k) => withArrange(secHTML[k], k, lay);
+      const sec = (k) => secHTML[k];
       const tabInfo = { today: ['today', 'Today', todayCount, b.overdue.length > 0], follow: ['follow', 'Follow up', fuCount, false], coming: ['coming', 'Coming up', week, false] };
       const tabs = lay.map((k) => tabInfo[k]);
 
@@ -5404,7 +5479,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <details class="home-more glass" id="home-more" ${ui.homeMoreOpen ? 'open' : ''}>
           <summary><span class="hm-title">${ico('layers', 16)} More: pipeline, recent applications and activity</span><span class="hm-sub">${activeJobs} active role${activeJobs === 1 ? '' : 's'} · ${interviewing} interviewing</span></summary>
           <div id="home-more-body"></div>
-        </details>`;
+        </details>
+        <div class="home-foot"><button type="button" class="btn btn-ghost btn-sm" data-home-arrange>${ico('layers', 14)} Rearrange sections</button></div>`;
       const sumEl = dash.querySelector('.nl-summary');
       const moreBtn = dash.querySelector('[data-nl-toggle]');
       if (sumEl && moreBtn) moreBtn.hidden = !window.matchMedia('(max-width: 980px)').matches || (!ui.homeSummaryOpen && sumEl.scrollHeight <= sumEl.clientHeight + 1);
@@ -5430,8 +5506,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           document.querySelectorAll('[data-home-tab]').forEach((b) => { const on = b.dataset.homeTab === ui.homeTab; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
           return;
         }
-        const mv = t.closest('[data-home-move]');
-        if (mv) { moveHomeSection(mv.dataset.moveKey, Number(mv.dataset.homeMove)); return; }
+        if (t.closest('[data-home-arrange]')) { openArrangeModal(); return; }
         const hm = t.closest('[data-home-menu]');
         if (hm) { openHomeMenu(hm); return; }
         const add = t.closest('[data-home-add]');
@@ -6828,6 +6903,53 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return '';
     }
 
+    const PEOPLE_SORTS = [['name', 1, 'Name A to Z'], ['next', 1, 'Next up soonest'], ['last', 1, 'Haven\'t talked in longest'], ['last', -1, 'Talked to recently'], ['company', 1, 'Company']];
+
+    function personCardHTML(p) {
+      const r = personRowHTML(p);
+      const evIcon = (i) => ico(i.src === 'event' ? (EVENT_ICON[i.evType] || 'calendar') : (TASK_KINDS[i.kind]?.icon || 'checkSquare'), 14);
+      const next = r.nt
+        ? `<button type="button" class="pc-next tone-${r.d.tone}" data-task-edit="${r.nt.id}" title="${esc(r.nt.title)}"><span class="pc-lab">Next up</span>${evIcon(r.nt)}<strong>${esc(r.d.label)}</strong><span class="pc-next-title">${esc(r.nt.title)}</span></button>`
+        : `<button type="button" class="pc-next none" data-p-act="task" data-pid="${p.id}"><span class="pc-lab">Next up</span>${ico('plus', 14)}<span>Nothing scheduled</span></button>`;
+      const prev = r.pv
+        ? `<button type="button" class="pc-prev" data-task-edit="${r.pv.id}" title="${esc(r.pv.title)}">Previous <strong>${esc(formatDate(r.pv.when))}</strong> ${esc(r.pv.title)}</button>`
+        : '<span class="pc-prev-none">No previous events</span>';
+      return `<article class="crm-row pc ${r.sel}" data-person-id="${p.id}" tabindex="0">
+        <div class="pc-id">
+          <div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div>
+          <div class="u-min0">
+            <div class="pc-name"><span class="crm-name">${esc(p.name)}</span>${catSelectHTML(p)}</div>
+            <div class="pc-sub">${esc([p.title, p.company].filter(Boolean).join(' · ') || 'No title or company yet')}</div>
+          </div>
+        </div>
+        <div class="pc-status">
+          ${next}
+          <div class="pc-meta"><span class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${r.lc.stale ? ico('clock', 13) + ' ' : ''}Last talked <strong>${esc(r.lc.label === '—' ? 'never' : r.lc.label.toLowerCase())}</strong></span>${prev}</div>
+        </div>
+        <div class="pc-actions">
+          <button type="button" class="btn btn-sm" data-p-act="log" data-pid="${p.id}" title="Mark that you spoke with them today" aria-label="Log that you talked with ${esc(p.name)} today">${ico('checkSquare', 14)} Talked today</button>
+          <button type="button" class="btn btn-sm pc-primary" data-p-act="task" data-pid="${p.id}" title="Schedule a task or event with this person" aria-label="Schedule a follow-up with ${esc(p.name)}">${ico('plus', 14)} Follow-up</button>
+          <button type="button" class="btn btn-ghost btn-sm btn-icon" data-p-menu="${p.id}" aria-haspopup="menu" aria-label="More actions for ${esc(p.name)}" title="More">${ico('more', 16)}</button>
+        </div>
+      </article>`;
+    }
+
+    function openPersonMenu(btn, pid) {
+      const p = state.people.find((x) => x.id === pid);
+      if (!p) return;
+      closeTaskMenu();
+      const m = document.createElement('div');
+      m.className = 'task-menu home-menu';
+      m.setAttribute('role', 'menu');
+      const it = (act, icon, label) => `<button type="button" role="menuitem" data-p-act="${act}" data-pid="${p.id}">${ico(icon, 16)}<span>${label}</span></button>`;
+      m.innerHTML = it('note', 'edit', 'Add a note') + (p.email ? `<a role="menuitem" class="menu-link" href="mailto:${esc(p.email)}">${ico('mail', 16)}<span>Email ${esc(p.email)}</span></a>` : '') + it('edit', 'user', 'Edit person');
+      document.body.appendChild(m);
+      const r = btn.getBoundingClientRect();
+      m.style.top = Math.min(window.innerHeight - 160, r.bottom + 6) + 'px';
+      m.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.right - 224)) + 'px';
+      m.querySelector('button, a')?.focus();
+    }
+
     function personRowHTML(p) {
       const [bg, fg] = tintFor(p.name);
       const jobs = state.jobs.filter((j) => (j.personIds || []).includes(p.id));
@@ -6843,7 +6965,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         ? `<button type="button" class="crm-next is-prev" data-task-edit="${pv.id}" title="${esc(pv.title)}">${ico(pv.src === 'event' ? (EVENT_ICON[pv.evType] || 'calendar') : (TASK_KINDS[pv.kind]?.icon || 'checkSquare'), 13)}<span>${esc(formatDate(pv.when))}</span><span class="crm-next-title">${esc(pv.title)}</span></button>`
         : '<span class="crm-dash">None yet</span>';
       const acts = personActsHTML(p);
-      return { bg, fg, jobs, lc, nextCell, prevCell, acts, sel };
+      return { bg, fg, jobs, lc, nextCell, prevCell, acts, sel, nt, d, pv };
     }
 
     function renderPeople() {
@@ -6857,6 +6979,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $('#people-toolbar').innerHTML = `
         <div class="people-chips">${chips.map(([id, label, icon, n]) => `<button type="button" class="pill ${f === id ? 'active' : ''} ${id === 'Attention' && n ? 'is-alert' : ''}" data-pfilter="${id}">${ico(icon, 13)} ${label} <span style="opacity:0.65">${n}</span></button>`).join('')}</div>
         <div class="people-tools">
+          <label class="people-sort"><span>Sort</span><select id="people-sort" aria-label="Sort people">${PEOPLE_SORTS.map(([k, d, label]) => `<option value="${k}:${d}" ${ui.peopleSort.key === k && ui.peopleSort.dir === d ? 'selected' : ''}>${label}</option>`).join('')}</select></label>
           <button type="button" class="btn btn-sm" id="people-categories">${ico('layers', 14)} Categories</button>
           <button type="button" class="btn btn-sm" id="people-export" ${state.people.length ? '' : 'disabled'}>${ico('download', 14)} Export CSV</button>
         </div>`;
@@ -6884,41 +7007,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         return;
       }
 
-      const th = (k, label, cls = '') => `<th class="${cls}" aria-sort="${key === k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" data-psort="${k}">${label}<span class="sort-ind">${key === k ? (dir === 1 ? '↑' : '↓') : ''}</span></button></th>`;
-      const rows = filtered.map((p) => {
-        const r = personRowHTML(p);
-        return `<tr class="crm-row ${r.sel}" data-person-id="${p.id}" tabindex="0">
-          <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}${p.title ? `<span class="crm-title"> · ${esc(p.title)}</span>` : ''}</div></div></div></td>
-          <td class="col-company">${esc(p.company || '—')}</td>
-          <td class="col-role">${catSelectHTML(p)}</td>
-          <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
-          <td class="col-acts">${r.acts}</td>
-        </tr>
-        <tr class="crm-sub-row ${r.sel}" data-person-id="${p.id}"><td colspan="5"><div class="crm-sub-inner"><div class="crm-ev-line"><span class="ev-tag">Previous</span>${r.prevCell}</div><div class="crm-ev-line"><span class="ev-tag">Next</span>${r.nextCell}</div></div></td></tr>`;
-      }).join('');
-      const cards = filtered.map((p) => {
-        const r = personRowHTML(p);
-        return `<div class="crm-card ${r.sel}" data-person-id="${p.id}">
-          <div class="crm-card-top">
-            <div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div>
-            <div class="u-min0 crm-card-id"><div class="crm-name">${esc(p.name)}</div><div class="crm-sub">${esc([p.title, p.company].filter(Boolean).join(' · '))}</div></div>
-            ${catSelectHTML(p)}
-          </div>
-          <div class="crm-card-meta">
-            <span class="crm-last ${r.lc.stale ? 'is-stale' : ''}">${ico('clock', 12)} ${esc(r.lc.label)}</span>
-            <div class="crm-ev-line"><span class="ev-tag">Previous</span>${r.prevCell}</div>
-            <div class="crm-ev-line"><span class="ev-tag">Next</span>${r.nextCell}</div>
-          </div>
-          ${r.acts}
-        </div>`;
-      }).join('');
-
       el.innerHTML = `
-        <div class="crm-table-wrap glass"><table class="crm-table">
-          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last talked', 'col-last')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table></div>
-        <div class="crm-cards">${cards}</div>
+        <div class="pc-list">${filtered.map(personCardHTML).join('')}</div>
         <div class="crm-count">${filtered.length} of ${state.people.length} contact${state.people.length === 1 ? '' : 's'}</div>`;
 
       if (ui.mobileDetailOpen && state.people.some((p) => p.id === ui.selectedPersonId)) openPersonDrawer();
@@ -6968,13 +7058,17 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (t.closest('#people-export')) { exportPeopleCSV(); return; }
         if (t.closest('#people-categories')) { openCategoriesModal(); return; }
         if (t.closest('#person-backdrop')) { ui.mobileDetailOpen = false; closePersonDrawer(); renderPeople(); return; }
+        const pm = t.closest('[data-p-menu]');
+        if (pm) { openPersonMenu(pm, pm.dataset.pMenu); return; }
         const act = t.closest('[data-p-act]');
         if (act) {
           const p = state.people.find((x) => x.id === act.dataset.pid);
           if (!p) return;
+          closeTaskMenu();
           const what = act.dataset.pAct;
           if (what === 'task') openAddChooser({ personId: p.id, suggest: 'task', kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: addDaysISO(localToday(), 1) });
           else if (what === 'note') openPersonNoteModal(p);
+          else if (what === 'edit') openPersonModal(p);
           else if (what === 'log') {
             const prev = p.lastContact;
             p.lastContact = localToday();
@@ -6989,6 +7083,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (row) { ui.selectedPersonId = row.dataset.personId; ui.mobileDetailOpen = true; renderPeople(); }
       });
       document.addEventListener('change', (e) => {
+        if (e.target.id === 'people-sort') { const [k, d] = e.target.value.split(':'); ui.peopleSort = { key: k, dir: Number(d) }; renderPeople(); return; }
         const sel = e.target.closest && e.target.closest('.cat-select');
         if (!sel) return;
         const p = state.people.find((x) => x.id === sel.dataset.cat);
@@ -9931,7 +10026,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ---- Delegated events ---- */
     document.addEventListener('click', (e) => {
       const t = e.target;
-      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]') && !t.closest('[data-home-menu]')) closeTaskMenu();
+      if (!t.closest('.task-menu') && !t.closest('[data-task-snooze]') && !t.closest('[data-home-menu]') && !t.closest('[data-p-menu]')) closeTaskMenu();
       const chk = t.closest('[data-task-check]');
       if (chk) {
         const id = chk.dataset.taskCheck;
@@ -10867,7 +10962,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v35';
+    const APP_VERSION = 'v36';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

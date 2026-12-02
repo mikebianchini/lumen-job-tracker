@@ -1,6 +1,17 @@
 {
-  "latest": "v35",
+  "latest": "v36",
   "releases": [
+    {
+      "version": "v36",
+      "date": "2026-12-02",
+      "title": "A friendlier People page",
+      "highlights": [
+        "People is now a list of clear cards: who they are, what is next up (colored when due), when you last talked, and the previous event",
+        "One main action, Follow-up, plus Talked today and a More menu for notes, email and editing",
+        "New Sort menu: name, next up, haven't talked in longest, recently talked, company",
+        "Home: the move arrows on each section are gone; use Rearrange sections at the bottom of the page instead"
+      ]
+    },
     {
       "version": "v35",
       "date": "2026-12-02",
