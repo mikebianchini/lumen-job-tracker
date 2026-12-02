@@ -1,6 +1,19 @@
 {
-  "latest": "v26",
+  "latest": "v27",
   "releases": [
+    {
+      "version": "v27",
+      "date": "2026-12-02",
+      "title": "A new Home built around your conversations",
+      "highlights": [
+        "Home now answers three questions: what is on today, who needs a follow-up, and what is coming up in the next 7 days",
+        "A status header with clickable counts: Overdue, Today, Next 7 days and Need a follow-up",
+        "Add a task or event by typing on Home (\"Call Maya tomorrow at 3pm\"), plus one-tap Add Person and Add Job",
+        "Every item with a person shows when you last talked and your latest note, so you are ready for the conversation; tap the profile icon to open them",
+        "Follow up lists people with no next step or an overdue one, and applications with no follow-up planned, with call, email, log and schedule buttons",
+        "Pipeline, recent applications and activity moved into a collapsed More section; the KPI cards and reorderable sections are gone"
+      ]
+    },
     {
       "version": "v26",
       "date": "2026-12-02",
