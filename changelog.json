@@ -1,6 +1,14 @@
 {
-  "latest": "v47",
+  "latest": "v48",
   "releases": [
+    {
+      "version": "v48",
+      "date": "2026-12-02",
+      "title": "Cooler background",
+      "highlights": [
+        "The whole app has a soft blue-grey gradient background, and the top bar is a touch darker than the page it sits on"
+      ]
+    },
     {
       "version": "v47",
       "date": "2026-12-02",
