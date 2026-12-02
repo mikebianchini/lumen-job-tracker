@@ -1,6 +1,14 @@
 {
-  "latest": "v32",
+  "latest": "v33",
   "releases": [
+    {
+      "version": "v33",
+      "date": "2026-12-02",
+      "title": "A tighter person panel",
+      "highlights": [
+        "The four big boxes at the top of a person's panel are now one compact line: category, last talked, next up and linked jobs"
+      ]
+    },
     {
       "version": "v32",
       "date": "2026-12-02",
