@@ -4019,6 +4019,47 @@
       .pc-next { width: 100%; }
       .people-sort span { display: none; }
     }
+
+    /* ==========================================================================
+       Motion and hover polish. Rules of the road:
+       - only transform / opacity / shadow, no layout-affecting properties
+       - hover effects only on devices that can hover, entrances only on view change
+       - short (under 350ms), nothing loops, nothing runs while idle
+       - disabled entirely under prefers-reduced-motion
+       ========================================================================== */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+      .view-enter :is(.pc, .item-card, .home-card, .task-row):nth-child(-n+8) { animation: riseIn .34s var(--ease-spring) both; }
+      .view-enter :is(.pc, .item-card, .home-card, .task-row):nth-child(2) { animation-delay: 35ms; }
+      .view-enter :is(.pc, .item-card, .home-card, .task-row):nth-child(3) { animation-delay: 70ms; }
+      .view-enter :is(.pc, .item-card, .home-card, .task-row):nth-child(4) { animation-delay: 105ms; }
+      .view-enter :is(.pc, .item-card, .home-card, .task-row):nth-child(5) { animation-delay: 140ms; }
+      .view-enter :is(.pc, .item-card, .home-card, .task-row):nth-child(n+6) { animation-delay: 170ms; }
+      .view-enter .home-col:nth-child(2) .home-card { animation-delay: 60ms; }
+
+      /* Press feedback works for touch too */
+      .btn:active, .icon-btn:active, .pill:active, .crm-act:active, .task-act:active, .seg-btn:active { transform: scale(0.96); }
+      .mobile-tab:active { transform: scale(0.93); }
+      .task-check:active { transform: scale(0.86); }
+
+      .pc, .choose-card, .home-card { transition: transform .22s var(--ease-spring), box-shadow .22s, border-color .15s, background-color .15s; }
+      .task-check, .crm-act, .task-act, .pill, .seg-btn { transition: transform .16s var(--ease-spring), background-color .15s, border-color .15s, color .15s, box-shadow .15s; }
+
+      @media (hover: hover) and (pointer: fine) {
+        .pc:hover { transform: translateY(-2px); box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.28); }
+        .choose-card:hover { transform: translateY(-2px); }
+        .home-card:hover { box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.3); }
+        .item-card:hover, .task-row:hover { box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.3); }
+        .btn:not(:disabled):hover { transform: translateY(-1px); }
+        .btn-primary:not(:disabled):hover { box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+        .icon-btn:hover, .crm-act:hover, .task-act:hover { transform: scale(1.08); }
+        .task-check:hover { transform: scale(1.1); border-color: var(--accent); }
+        .pill:not(.active):hover, .seg-btn:not(.active):hover { transform: translateY(-1px); }
+        .nl-link:hover { text-decoration-thickness: 2px; }
+        .pc:hover .avatar-circle { transform: scale(1.06); }
+      }
+      .pc .avatar-circle { transition: transform .22s var(--ease-spring); }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -5103,9 +5144,14 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     function switchView(viewName) {
       closePersonDrawer();
       if (viewName === 'home' && ui.view !== 'home') ui._heroPlayed = false;
+      const viewChanged = ui.view !== viewName;
       ui.view = viewName;
       ui.mobileDetailOpen = false;
       $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${viewName}`));
+      if (viewChanged) {
+        const vEl = document.getElementById(`view-${viewName}`);
+        if (vEl) { vEl.classList.add('view-enter'); clearTimeout(vEl._enterT); vEl._enterT = setTimeout(() => vEl.classList.remove('view-enter'), 900); }
+      }
       $$('.nav-btn').forEach((b) => { const on = b.dataset.view === viewName; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
       $$('.mobile-tab').forEach((b) => b.classList.toggle('active', b.dataset.view === viewName));
 
@@ -10858,7 +10904,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v40';
+    const APP_VERSION = 'v41';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
