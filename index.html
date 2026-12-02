@@ -3730,9 +3730,14 @@
     .crm-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
     .crm-row.selected td { background: color-mix(in srgb, var(--accent) 6%, var(--glass-bg)); }
     .crm-row.selected td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-    .col-name { width: 25%; } .col-company { width: 10%; } .col-role { width: 13%; }
-    .col-last { width: 10%; } .col-jobs { width: 5%; } .col-acts { width: 37%; }
-    .crm-table td.col-acts, .crm-table td.col-next, .crm-table td.col-jobs { overflow: visible; }
+    .col-name { width: 20%; } .col-company { width: 9%; } .col-role { width: 12%; }
+    .col-last { width: 8%; } .col-ev { width: 22%; } .col-acts { width: 29%; }
+    .crm-table td.col-acts, .crm-table td.col-ev { overflow: visible; }
+    .th-plain { display: block; padding: 12px 10px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text-tertiary); }
+    .crm-ev-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .crm-ev-line + .crm-ev-line { margin-top: 5px; }
+    .ev-tag { flex: 0 0 56px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-tertiary); }
+    .crm-next.is-prev { background: transparent; border-color: var(--glass-border-subtle); }
     .crm-table thead th button { white-space: nowrap; padding: 12px 10px; }
     .crm-table td { padding: 10px 10px; }
     .crm-ident { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -3763,13 +3768,13 @@
     .crm-acts { flex-wrap: wrap; align-items: center; }
     .crm-act.has-label { width: auto; height: 32px; padding: 0 11px; gap: 6px; display: inline-flex; align-items: center; border-radius: 999px; font: inherit; font-size: 12.5px; font-weight: 650; white-space: nowrap; }
     .crm-act.has-label[data-p-act="task"] { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
-    .crm-table .crm-acts { flex-wrap: nowrap; gap: 4px; }
+    .crm-table .crm-acts { flex-wrap: wrap; gap: 4px; }
     .crm-table .crm-act.has-label { padding: 0 9px; gap: 5px; }
     .crm-acts-contact { display: inline-flex; gap: 4px; margin-left: 6px; padding-left: 10px; border-left: 1px solid var(--divider); }
     .crm-count { margin-top: 10px; font-size: 12.5px; color: var(--text-tertiary); }
     .crm-cards { display: none; }
 
-    @media (max-width: 1180px) { .col-jobs { display: none; } }
+    
     @media (max-width: 980px) {
       .crm-table-wrap { display: none; }
       .crm-cards { display: flex; flex-direction: column; gap: 10px; }
@@ -5183,17 +5188,14 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       </div>`;
     }
 
-    function personActsHTML(p, { addPhone = false } = {}) {
+    function personActsHTML(p) {
       const lab = (act, icon, text, tip, aria) => `<button type="button" class="crm-act has-label" data-p-act="${act}" data-pid="${p.id}" aria-label="${aria}" title="${tip}">${ico(icon, 14)}<span>${text}</span></button>`;
-      const call = p.phone
-        ? `<a class="crm-act" href="${esc(telHref(p.phone))}" aria-label="Call ${esc(p.name)}" title="Call ${esc(p.phone)}">${ico('phone', 15)}</a>`
-        : addPhone ? `<button type="button" class="crm-act is-empty" data-p-act="addphone" data-pid="${p.id}" aria-label="Add a phone number for ${esc(p.name)}" title="No phone number yet. Tap to add one">${ico('phone', 15)}</button>` : '';
       const mail = p.email ? `<a class="crm-act" href="mailto:${esc(p.email)}" aria-label="Email ${esc(p.name)}" title="Email ${esc(p.email)}">${ico('mail', 15)}</a>` : '';
       return `<div class="crm-acts">
         ${lab('log', 'checkSquare', 'Talked today', 'Mark that you spoke with them today', `Log that you talked with ${esc(p.name)} today`)}
         ${lab('note', 'edit', 'Note', 'Write a note about this person', `Add a note about ${esc(p.name)}`)}
         ${lab('task', 'plus', 'Follow-up', 'Schedule a task or event with this person', `Schedule a follow-up with ${esc(p.name)}`)}
-        ${call || mail ? `<span class="crm-acts-contact">${call}${mail}</span>` : ''}
+        ${mail ? `<span class="crm-acts-contact">${mail}</span>` : ''}
       </div>`;
     }
 
@@ -6828,8 +6830,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const nextCell = nt
         ? `<button type="button" class="crm-next tone-${d.tone}" data-task-edit="${nt.id}" title="${esc(nt.title)}">${ico(nt.src === 'event' ? (EVENT_ICON[nt.evType] || 'calendar') : (TASK_KINDS[nt.kind]?.icon || 'checkSquare'), 13)}<span>${esc(d.label)}</span><span class="crm-next-title">${esc(nt.title)}</span></button>`
         : `<button type="button" class="crm-next none" data-p-act="task" data-pid="${p.id}">${ico('plus', 13)}<span>Schedule</span></button>`;
-      const acts = personActsHTML(p, { addPhone: true });
-      return { bg, fg, jobs, lc, nextCell, acts, sel };
+      const pv = prevPersonItem(p.id);
+      const prevCell = pv
+        ? `<button type="button" class="crm-next is-prev" data-task-edit="${pv.id}" title="${esc(pv.title)}">${ico(pv.src === 'event' ? (EVENT_ICON[pv.evType] || 'calendar') : (TASK_KINDS[pv.kind]?.icon || 'checkSquare'), 13)}<span>${esc(formatDate(pv.when))}</span><span class="crm-next-title">${esc(pv.title)}</span></button>`
+        : '<span class="crm-dash">None yet</span>';
+      const acts = personActsHTML(p);
+      return { bg, fg, jobs, lc, nextCell, prevCell, acts, sel };
     }
 
     function renderPeople() {
@@ -6874,11 +6880,11 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const rows = filtered.map((p) => {
         const r = personRowHTML(p);
         return `<tr class="crm-row ${r.sel}" data-person-id="${p.id}" tabindex="0">
-          <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}${p.title ? `<span class="crm-title"> · ${esc(p.title)}</span>` : ''}</div><div class="crm-nextline">${r.nextCell}</div></div></div></td>
+          <td class="col-name"><div class="crm-ident"><div class="monogram avatar-circle" style="background:${r.bg}; color:${r.fg}">${esc(initials(p.name))}</div><div class="u-min0"><div class="crm-name">${esc(p.name)}${p.title ? `<span class="crm-title"> · ${esc(p.title)}</span>` : ''}</div></div></div></td>
           <td class="col-company">${esc(p.company || '—')}</td>
           <td class="col-role">${catSelectHTML(p)}</td>
           <td class="col-last ${r.lc.stale ? 'is-stale' : ''}" title="${esc(p.lastContact || '')}">${esc(r.lc.label)}</td>
-          <td class="col-jobs">${r.jobs.length ? `<span class="chip" title="${esc(r.jobs.map((j) => j.company).join(', '))}">${ico('briefcase', 12)}${r.jobs.length}</span>` : '<span class="crm-dash">—</span>'}</td>
+          <td class="col-ev"><div class="crm-ev-line"><span class="ev-tag">Previous</span>${r.prevCell}</div><div class="crm-ev-line"><span class="ev-tag">Next</span>${r.nextCell}</div></td>
           <td class="col-acts">${r.acts}</td>
         </tr>`;
       }).join('');
@@ -6892,7 +6898,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           </div>
           <div class="crm-card-meta">
             <span class="crm-last ${r.lc.stale ? 'is-stale' : ''}">${ico('clock', 12)} ${esc(r.lc.label)}</span>
-            ${r.nextCell}
+            <div class="crm-ev-line"><span class="ev-tag">Previous</span>${r.prevCell}</div>
+            <div class="crm-ev-line"><span class="ev-tag">Next</span>${r.nextCell}</div>
           </div>
           ${r.acts}
         </div>`;
@@ -6900,7 +6907,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
       el.innerHTML = `
         <div class="crm-table-wrap glass"><table class="crm-table">
-          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last contact', 'col-last')}${th('jobs', 'Jobs', 'col-jobs')}<th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
+          <thead><tr>${th('name', 'Name', 'col-name')}${th('company', 'Company', 'col-company')}${th('role', 'Category', 'col-role')}${th('last', 'Last talked', 'col-last')}<th class="col-ev"><span class="th-plain">Previous &amp; next</span></th><th class="col-acts"><span class="sr-only">Actions</span></th></tr></thead>
           <tbody>${rows}</tbody>
         </table></div>
         <div class="crm-cards">${cards}</div>
@@ -6959,7 +6966,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           if (!p) return;
           const what = act.dataset.pAct;
           if (what === 'task') openAddChooser({ personId: p.id, suggest: 'task', kind: p.phone ? 'call' : p.email ? 'email' : 'call', due: addDaysISO(localToday(), 1) });
-          else if (what === 'addphone') openPersonModal(p);
           else if (what === 'note') openPersonNoteModal(p);
           else if (what === 'log') {
             const prev = p.lastContact;
@@ -7053,7 +7059,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
         ${person.phone || person.email || person.linkedin ? `
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            ${person.phone ? `<a class="btn btn-sm" href="${esc(telHref(person.phone))}" style="text-decoration:none;">${ico('phone', 14)} ${esc(person.phone)}</a>` : ''}
+            ${person.phone ? `<span class="chip" style="font-size:13px; padding:6px 12px;" title="Phone number">${ico('phone', 14)} ${esc(person.phone)}</span>` : ''}
             ${person.email ? `<a class="btn btn-sm" href="mailto:${esc(person.email)}" style="text-decoration:none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> ${esc(person.email)}</a>` : ''}
             ${safeUrl(person.linkedin) ? `<a class="btn btn-sm" href="${esc(safeUrl(person.linkedin))}" target="_blank" rel="noopener" style="text-decoration:none;">LinkedIn ↗</a>` : ''}
           </div>
@@ -9454,7 +9460,15 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       };
     }
 
-    function telHref(p) { return 'tel:' + String(p || '').replace(/[^\d+]/g, ''); }
+    function prevPersonItem(personId) {
+      const today = localToday();
+      const nxt = nextPersonTask(personId);
+      const when = (i) => (i.src === 'task' ? String(i.doneAt || i.due || '').slice(0, 10) : i.due);
+      return agendaAll()
+        .filter((i) => i.personId === personId && !(nxt && nxt.id === i.id) && (i.done || (i.src === 'event' && i.due && i.due < today)) && when(i) && when(i) <= today)
+        .sort((a, b) => when(b).localeCompare(when(a)) || String(b.time || '').localeCompare(String(a.time || '')))
+        .map((i) => ({ ...i, when: when(i) }))[0] || null;
+    }
     function nextPersonTask(personId) { return agendaAll().filter((t) => !t.done && t.personId === personId).sort(cmpTask)[0] || null; }
 
     /* ---- Quick-add parsing: "Call Maya tomorrow at 3pm" ---- */
@@ -9614,8 +9628,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const checkSvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
       let contact = '';
       if (!t.done && !isEv && person) {
-        if (t.kind === 'call' && person.phone) contact = `<a class="task-act" href="${esc(telHref(person.phone))}" aria-label="Call ${esc(person.name)}" title="Call ${esc(person.phone)}">${ico('phone', 15)}</a>`;
-        else if ((t.kind === 'email' || t.kind === 'message') && person.email) contact = `<a class="task-act" href="mailto:${esc(person.email)}" aria-label="Email ${esc(person.name)}" title="Email ${esc(person.email)}">${ico('mail', 15)}</a>`;
+        if ((t.kind === 'email' || t.kind === 'message') && person.email) contact = `<a class="task-act" href="mailto:${esc(person.email)}" aria-label="Email ${esc(person.name)}" title="Email ${esc(person.email)}">${ico('mail', 15)}</a>`;
       }
       const doneMeta = t.done ? `<span class="task-due tone-done">${ico('checkSquare', 12)} ${t.doneAt ? 'Done ' + esc(formatDate(String(t.doneAt).slice(0, 10))) : 'Done'}</span>` : `<span class="task-due tone-${d.tone}">${ico(d.tone === 'overdue' ? 'clock' : 'calendar', 12)} ${esc(d.label)}</span>`;
       const evChip = isEv ? `<span class="chip ev-chip">${esc(t.evType)}${t.round ? ' · ' + esc(t.round) : ''}</span>` : '';
@@ -10846,7 +10859,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v33';
+    const APP_VERSION = 'v34';
     const APP_VERSION_DATE = '2026-12-02';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

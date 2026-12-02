@@ -1,6 +1,16 @@
 {
-  "latest": "v33",
+  "latest": "v34",
   "releases": [
+    {
+      "version": "v34",
+      "date": "2026-12-02",
+      "title": "Previous and next event for every person",
+      "highlights": [
+        "The People page now shows each person's most recent past event or completed task next to their next upcoming one",
+        "Click either to open it; the Jobs column moved out of the table (linked jobs are in the person panel)",
+        "Removed the tap-to-call phone links; phone numbers are still saved and shown as text"
+      ]
+    },
     {
       "version": "v33",
       "date": "2026-12-02",
