@@ -4258,6 +4258,39 @@
     .home-head .home-greeting { font-size: 36px; letter-spacing: -0.03em; }
     .home-head .nl-summary { font-size: 16.5px; max-width: 760px; }
     @media (max-width: 980px) { .home-head.glass { padding: 4px 0 8px; } .home-head .home-greeting { font-size: 28px; } .home-head .nl-summary { font-size: 15.5px; } }
+
+    /* v58: person profile, rethought. Identity, quick actions, a glance at the relationship, contact info. */
+    .pd2-head, .pd2-actions, .pd2-summary, .pd2-group { flex-shrink: 0; }
+    .pd2-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; }
+    .pd2-avatar { width: 64px; height: 64px; border-radius: 50%; font-size: 22px; }
+    .pd2-id { min-width: 0; }
+    .pd2-name { font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; overflow-wrap: anywhere; }
+    .pd2-sub { margin-top: 3px; font-size: 15px; color: var(--text-secondary); }
+    .pd2-id .pd-facts { margin: 8px 0 0; }
+    .pd2-top { display: flex; align-items: center; gap: 6px; align-self: start; }
+    .pd2-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+    .pd2-act { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 64px; padding: 10px 8px; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg-subtle); color: var(--accent-text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .pd2-act span { color: var(--text-primary); }
+    @media (hover: hover) and (pointer: fine) { .pd2-act:hover { background: var(--accent-soft); } }
+    .pd2-summary { display: grid; grid-template-columns: 1fr 1fr; border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg); overflow: hidden; }
+    .pd2-cell { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; min-width: 0; }
+    .pd2-cell + .pd2-cell { border-left: 1px solid var(--glass-border-subtle); }
+    .pd2-label { font-size: 12.5px; font-weight: 600; color: var(--text-tertiary); }
+    .pd2-cell strong { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
+    .pd2-hint { font-size: 13px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pd2-group { border-radius: 16px; border: 1px solid var(--glass-border-subtle); background: var(--glass-bg); overflow: hidden; }
+    .pd2-row { display: grid; grid-template-columns: 20px 76px 1fr; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; color: var(--text-tertiary); }
+    .pd2-row + .pd2-row { border-top: 1px solid var(--glass-border-subtle); }
+    .pd2-k { font-size: 14px; color: var(--text-tertiary); }
+    .pd2-v { font-size: 15px; color: var(--text-primary); text-align: left; overflow-wrap: anywhere; }
+    a.pd2-v { color: var(--accent-text); text-decoration: none; }
+    .done-fold { margin-top: 4px; }
+    .done-fold summary { cursor: pointer; padding: 10px 4px; font-size: 13.5px; font-weight: 600; color: var(--text-secondary); list-style: none; }
+    .done-fold summary::-webkit-details-marker { display: none; }
+    .done-fold summary::before { content: "\25B8"; display: inline-block; margin-right: 6px; transition: transform .15s; }
+    .done-fold[open] summary::before { transform: rotate(90deg); }
+    .pd-more-menu .is-danger { color: var(--red); }
+    @media (max-width: 980px) { .pd2-avatar { width: 56px; height: 56px; font-size: 19px; } .pd2-name { font-size: 22px; } }
   </style>
 </head>
 <body class="signed-out">
@@ -7257,44 +7290,51 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       detailEl.innerHTML = `
         <button class="btn btn-ghost btn-sm mobile-back-btn" id="person-mobile-back" style="align-self:flex-start; margin-bottom:-8px;">← Back to People</button>
 
-        <div class="detail-header">
-          <div class="detail-title-group">
-            <div class="monogram detail-monogram avatar-circle" style="background:${bg}; color:${fg}">${esc(initials(person.name))}</div>
-            <div class="u-min0">
-              <h2 class="detail-title">${esc(person.name)}</h2>
-              <div class="detail-company">
-                <span>${esc(person.title)}</span>
-                ${person.company ? `<strong style="color:var(--text-primary)">· ${esc(person.company)}</strong>` : ''}
-              </div>
-            </div>
+        <div class="pd2-head">
+          <div class="monogram avatar-circle pd2-avatar" style="background:${bg}; color:${fg}">${esc(initials(person.name))}</div>
+          <div class="pd2-id">
+            <h2 class="pd2-name">${esc(person.name)}</h2>
+            ${[person.title, person.company].filter(Boolean).length ? `<div class="pd2-sub">${[person.title, person.company].filter(Boolean).map(esc).join(' · ')}</div>` : ''}
+            <div class="pd-facts">${catBadgeHTML(person)}</div>
           </div>
-          <div class="detail-actions">
+          <div class="pd2-top">
             <button class="btn btn-sm" id="edit-person-btn">${ico('edit', 14)} Edit</button>
-            <button class="btn btn-danger btn-sm" id="delete-person-btn">${ico('trash', 14)} Delete</button>
+            <button type="button" class="icon-btn" id="person-more-btn" aria-label="More actions" aria-haspopup="menu" title="More"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
           </div>
         </div>
 
-        <div class="pd-facts">
-          ${catBadgeHTML(person)}
-          <span class="pd-fact">${ico('clock', 14, 'var(--teal)')} Last talked <strong>${person.lastContact ? formatDate(person.lastContact) : 'never'}</strong></span>
-          <span class="pd-fact">${ico('calendar', 14, 'var(--amber)')} Next <strong>${(() => { const nt = nextPersonTask(person.id); return nt ? esc(taskDue(nt).label) : 'none scheduled'; })()}</strong></span>
-          ${linkedJobs.length ? `<span class="pd-fact">${ico('briefcase', 14, 'var(--accent)')} <strong>${linkedJobs.length}</strong> job${linkedJobs.length === 1 ? '' : 's'}</span>` : ''}
+        <div class="pd2-actions" role="group" aria-label="Quick actions">
+          <button type="button" class="pd2-act" data-task-add data-person-id="${esc(person.id)}" data-job-id="" data-suggest="task" data-kind="call">${ico('checkSquare', 20)}<span>Task</span></button>
+          <button type="button" class="pd2-act" data-task-add data-person-id="${esc(person.id)}" data-job-id="" data-suggest="event" data-kind="other">${ico('calendar', 20)}<span>Event</span></button>
+          <button type="button" class="pd2-act" id="pd-note-btn">${ico('edit', 20)}<span>Note</span></button>
+          ${person.email ? `<a class="pd2-act" href="mailto:${esc(person.email)}">${ico('mail', 20)}<span>Email</span></a>` : ''}
         </div>
 
-        ${person.phone || person.email || person.linkedin ? `
-          <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            ${person.phone ? `<span class="chip" style="font-size:13px; padding:6px 12px;" title="Phone number">${ico('phone', 14)} ${esc(person.phone)}</span>` : ''}
-            ${person.email ? `<a class="btn btn-sm" href="mailto:${esc(person.email)}" style="text-decoration:none;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg> ${esc(person.email)}</a>` : ''}
-            ${safeUrl(person.linkedin) ? `<a class="btn btn-sm" href="${esc(safeUrl(person.linkedin))}" target="_blank" rel="noopener" style="text-decoration:none;">LinkedIn ↗</a>` : ''}
+        <div class="pd2-summary">
+          <div class="pd2-cell">
+            <span class="pd2-label">Last talked</span>
+            <strong>${person.lastContact ? formatDate(person.lastContact) : 'Not yet'}</strong>
+            ${person.lastContact ? `<span class="pd2-hint">${(() => { const n = Math.round((new Date(localToday() + 'T12:00:00') - new Date(person.lastContact + 'T12:00:00')) / 864e5); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; })()}</span>` : ''}
           </div>
-        ` : ''}
+          <div class="pd2-cell">
+            <span class="pd2-label">Next up</span>
+            ${(() => { const nt = nextPersonTask(person.id); return nt ? `<strong>${esc(taskDue(nt).label)}</strong><span class="pd2-hint">${esc(nt.title)}</span>` : '<strong>Nothing scheduled</strong>'; })()}
+          </div>
+        </div>
+
+        ${person.phone || person.email || safeUrl(person.linkedin) ? `
+          <div class="pd2-group" aria-label="Contact info">
+            ${person.phone ? `<div class="pd2-row">${ico('phone', 16)}<span class="pd2-k">Phone</span><span class="pd2-v">${esc(person.phone)}</span></div>` : ''}
+            ${person.email ? `<div class="pd2-row">${ico('mail', 16)}<span class="pd2-k">Email</span><a class="pd2-v" href="mailto:${esc(person.email)}">${esc(person.email)}</a></div>` : ''}
+            ${safeUrl(person.linkedin) ? `<div class="pd2-row">${ico('link', 16)}<span class="pd2-k">LinkedIn</span><a class="pd2-v" href="${esc(safeUrl(person.linkedin))}" target="_blank" rel="noopener">Open profile</a></div>` : ''}
+          </div>` : ''}
 
         ${agendaSectionHTML({ personId: person.id })}
 
         <!-- Linked Jobs -->
         <div class="section-block">
           <div class="section-head">
-            <span class="section-title">${ico("briefcase", 16, "var(--accent)")} Linked Job Applications (${linkedJobs.length})</span>
+            <span class="section-title">${ico("briefcase", 16, "var(--accent)")} Linked jobs${linkedJobs.length ? ` (${linkedJobs.length})` : ""}</span>
             <button class="btn btn-sm" id="link-job-to-person-btn">+ Link Job</button>
           </div>
           <div class="linked-list">
@@ -7310,7 +7350,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
                 </div>`
                     )
                     .join('')
-                : `<span style="font-size:13px; color:var(--text-tertiary)">No jobs linked yet. Link an application to connect this conversation.</span>`
+                : `<span style="font-size:13px; color:var(--text-tertiary)">No jobs linked.</span>`
             }
           </div>
         </div>
@@ -7318,7 +7358,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <!-- Conversation Notes (Multiple Notes with Add, Edit, Pin & Delete) -->
         <div class="section-block">
           <div class="section-head">
-            <span class="section-title">${ico("message", 16, "var(--teal)")} Conversation Notes (${person.comments.length})</span>
+            <span class="section-title">${ico("message", 16, "var(--teal)")} Conversation notes${person.comments.length ? ` (${person.comments.length})` : ""}</span>
             <span style="font-size:12px; color:var(--text-tertiary);">⌘Enter to save</span>
           </div>
           <div class="comment-composer">
@@ -7382,7 +7422,25 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
 
       $('#edit-person-btn').addEventListener('click', () => openPersonModal(person));
-      $('#delete-person-btn').addEventListener('click', () => {
+      $('#pd-note-btn')?.addEventListener('click', () => { const ta = $('#new-person-note-input'); if (ta) { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); ta.focus({ preventScroll: true }); } });
+      $('#person-more-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (document.querySelector('.pd-more-menu')) { closeTaskMenu(); return; }
+        closeTaskMenu();
+        const btn = e.currentTarget;
+        const m = document.createElement('div');
+        m.className = 'task-menu home-menu pd-more-menu';
+        m.setAttribute('role', 'menu');
+        m.innerHTML = `<button type="button" role="menuitem" class="is-danger" id="delete-person-btn">${ico('trash', 16)}<span>Delete contact</span></button>`;
+        document.body.appendChild(m);
+        const r = btn.getBoundingClientRect();
+        m.style.top = (r.bottom + 6) + 'px';
+        m.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.right - 224)) + 'px';
+        m.querySelector('button').addEventListener('click', deletePerson);
+        m.querySelector('button').focus();
+      });
+      function deletePerson() {
+        closeTaskMenu();
         if (!confirm(`Delete ${person.name}?`)) return;
         state.people = state.people.filter((p) => p.id !== person.id);
         state.jobs.forEach((j) => (j.personIds = (j.personIds || []).filter((id) => id !== person.id)));
@@ -7391,7 +7449,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         saveState();
         renderPeople();
         toast('Contact deleted');
-      });
+      }
 
       $('#person-draft-msg-btn')?.addEventListener('click', () => {
         openOutreachModal({
@@ -9890,7 +9948,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const done = agendaAll().filter((t) => t.done && match(t)).sort((a, b) => String(b.due || '').localeCompare(String(a.due || ''))).slice(0, 5);
       const rounds = jobId ? (state.events || []).filter((ev) => ev.jobId === jobId && ev.round).sort((a, b) => (a.date + ' ' + (a.time || '')).localeCompare(b.date + ' ' + (b.time || ''))) : [];
       const strip = rounds.length ? `<div class="round-strip">${rounds.map((r, i) => `${i ? '<span class="round-arrow">→</span>' : ''}<span class="chip ${r.completed ? 'round-done' : ''}">${r.completed ? '✓ ' : ''}${esc(r.round)}</span>`).join('')}</div>` : '';
-      const rows = open.map((t) => taskRowHTML(t, { hidePerson: Boolean(personId), hideJob: Boolean(jobId) })).join('') + done.map((t) => taskRowHTML(t, { hidePerson: Boolean(personId), hideJob: Boolean(jobId) })).join('');
+      const ro = { hidePerson: Boolean(personId), hideJob: Boolean(jobId) };
+      const rows = open.map((t) => taskRowHTML(t, ro)).join('') + (done.length ? `<details class="done-fold"><summary>Completed (${done.length})</summary>${done.map((t) => taskRowHTML(t, ro)).join('')}</details>` : '');
       return `<div class="section-block">
         <div class="section-head">
           <span class="section-title">${ico('checkSquare', 16, 'var(--green)')} Tasks &amp; events (${open.length})</span>
@@ -11084,7 +11143,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v57';
+    const APP_VERSION = 'v58';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
