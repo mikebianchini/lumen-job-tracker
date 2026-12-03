@@ -3879,8 +3879,8 @@
       .task-row { flex-wrap: wrap; }
       .task-row .task-main { flex: 1 1 0; }
     }
-    /* Under ~480px the action buttons drop to their own row; wider screens (Duo, small tablets) keep them at the right */
-    @media (max-width: 480px) {
+    /* Under ~400px the action buttons drop to their own row; wider screens (Duo outer display at ~466px, small tablets) keep them at the right */
+    @media (max-width: 400px) {
       .task-row .task-actions { flex: 1 1 100%; padding-left: 42px; justify-content: flex-start; margin-top: -2px; }
     }
 
@@ -11497,7 +11497,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v75';
+    const APP_VERSION = 'v76';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
