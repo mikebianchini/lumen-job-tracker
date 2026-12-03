@@ -1,6 +1,14 @@
 {
-  "latest": "v78",
+  "latest": "v79",
   "releases": [
+    {
+      "version": "v79",
+      "date": "2026-12-03",
+      "title": "Logo stays left",
+      "highlights": [
+        "On the iPhone Duo outer display the logo stays at the far left, with the account and settings buttons right beside it, away from the camera"
+      ]
+    },
     {
       "version": "v78",
       "date": "2026-12-03",
