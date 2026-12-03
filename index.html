@@ -4291,6 +4291,29 @@
     .done-fold[open] summary::before { transform: rotate(90deg); }
     .pd-more-menu .is-danger { color: var(--red); }
     @media (max-width: 980px) { .pd2-avatar { width: 56px; height: 56px; font-size: 19px; } .pd2-name { font-size: 22px; } }
+
+    .pd2-status { width: auto; height: 32px; padding: 0 30px 0 14px; border-radius: 999px; font-weight: 650; font-size: 13.5px; }
+    .pd2-logo { border-radius: 16px; }
+    .pd2-actions { grid-auto-columns: minmax(0, 1fr); }
+    .pd2-log { align-self: flex-start; margin-top: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 650; color: var(--accent-text); cursor: pointer; text-align: left; }
+    .pd2-log:hover { text-decoration: underline; }
+
+    /* v59: the contact profile opens centred, not sliding in from the side */
+    #person-detail.person-drawer { opacity: 0; transition: transform .24s var(--ease-spring), opacity .2s, visibility 0s .24s; }
+    #person-detail.person-drawer.open { opacity: 1; transition: transform .24s var(--ease-spring), opacity .2s, visibility 0s; }
+    @media (min-width: 981px) {
+      #person-detail.person-drawer {
+        top: 50%; left: 50%; right: auto; bottom: auto; width: min(640px, calc(100vw - 48px)); max-height: min(88vh, 880px);
+        border-radius: 24px; padding: 26px 30px 36px; transform: translate(-50%, -47%) scale(0.97);
+        box-shadow: 0 30px 80px -24px rgba(0, 0, 0, 0.45);
+      }
+      #person-detail.person-drawer.open { transform: translate(-50%, -50%); }
+    }
+    @media (max-width: 980px) {
+      #person-detail.person-drawer { transform: translateY(14px); }
+      #person-detail.person-drawer.open { transform: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { #person-detail.person-drawer { transform: none !important; } }
   </style>
 </head>
 <body class="signed-out">
@@ -5464,7 +5487,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
            ${td.length ? `<div class="home-group"><div class="task-group-head"><span>Today</span><span class="task-group-count">${td.length}</span></div>${rows(td, 8)}</div>` : ''}`
         : `<div class="task-empty"><div class="task-empty-icon">${ico('checkSquare', 22)}</div><div><strong>Nothing on your list today</strong><span>Add a conversation or follow-up, or check who needs a nudge below.</span></div></div>`;
       return `<div class="home-panel glass home-card" data-tab="today">
-        ${homeSectionHead('checkSquare', 'Today', `${od.length ? `<span class="badge badge-archived">${od.length} overdue</span>` : ''}<button type="button" class="btn btn-sm" data-task-add data-suggest="task" data-kind="call">${ico('plus', 14)} Add</button>`)}
+        ${homeSectionHead('checkSquare', 'Today', `${od.length ? `<span class="badge badge-archived">${od.length} overdue</span>` : ''}<button type="button" class="btn btn-sm" data-task-add data-direct data-suggest="task" data-kind="call">${ico('plus', 14)} Add</button>`)}
         ${body}
         ${hidden ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>+${hidden} more · View full agenda →</button>` : ''}
       </div>`;
@@ -5494,7 +5517,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         : `<div class="task-empty"><div class="task-empty-icon">${ico('calendar', 22)}</div><div><strong>Nothing in the next 7 days</strong><span>Schedule your next conversation or follow-up.</span></div></div>`;
       const hidden = Math.max(0, soon.length - 6) + later;
       return `<div class="home-panel glass home-card" data-tab="coming">
-        ${homeSectionHead('calendar', 'Coming up', `<span class="chip">next 7 days</span><button type="button" class="btn btn-sm" data-task-add data-suggest="event">${ico('plus', 14)} Add</button>`)}
+        ${homeSectionHead('calendar', 'Coming up', `<span class="chip">next 7 days</span><button type="button" class="btn btn-sm" data-task-add data-direct data-suggest="event">${ico('plus', 14)} Add</button>`)}
         ${body}
         ${hidden ? `<button type="button" class="btn btn-ghost btn-sm task-viewall" data-goto-tasks>${soon.length > 6 ? `+${soon.length - 6} more this week` : ''}${soon.length > 6 && later ? ' · ' : ''}${later ? `${later} later` : ''} · View full agenda →</button>` : ''}
       </div>`;
@@ -6567,44 +6590,45 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       detailEl.innerHTML = `
         <button class="btn btn-ghost btn-sm mobile-back-btn" id="job-mobile-back" style="align-self:flex-start; margin-bottom:-8px;">← Back to Jobs</button>
 
-        <div class="detail-header">
-          <div class="detail-title-group">
-            <div class="monogram detail-monogram" style="background:${bg}; color:${fg}">${esc(initials(job.company))}</div>
-            <div class="u-min0">
-              <h2 class="detail-title">${esc(job.role)}</h2>
-              <div class="detail-company">
-                <strong style="color:var(--text-primary)">${esc(job.company)}</strong>
-                ${job.location ? `<span>· ${esc(job.location)}</span>` : ''}
-                ${safeUrl(job.url) ? `<a href="${esc(safeUrl(job.url))}" target="_blank" rel="noopener" style="color:var(--accent-text); text-decoration:none; font-weight:560;">View Posting ↗</a>` : ''}
-              </div>
-            </div>
-          </div>
-          <div class="detail-actions">
-            <select id="detail-job-status" class="select" style="width:auto; height:34px; font-weight:600; border-radius:999px;">
+        <div class="pd2-head">
+          <div class="monogram pd2-avatar pd2-logo" style="background:${bg}; color:${fg}">${esc(initials(job.company))}</div>
+          <div class="pd2-id">
+            <h2 class="pd2-name">${esc(job.role)}</h2>
+            <div class="pd2-sub">${[job.company, job.location].filter(Boolean).map(esc).join(' · ')}</div>
+            <div class="pd-facts"><select id="detail-job-status" class="select pd2-status" aria-label="Status">
               ${JOB_STATUSES.map((s) => `<option value="${s.id}" ${s.id === job.status ? 'selected' : ''}>${s.id}</option>`).join('')}
-            </select>
+            </select></div>
+          </div>
+          <div class="pd2-top">
             <button class="btn btn-sm" id="edit-job-btn">${ico('edit', 14)} Edit</button>
-            <button class="btn btn-danger btn-sm" id="delete-job-btn">${ico('trash', 14)} Delete</button>
+            <button type="button" class="icon-btn" id="job-more-btn" aria-label="More actions" aria-haspopup="menu" title="More"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button>
           </div>
         </div>
 
-        <div class="meta-grid">
-          <div class="meta-tile">
-            <span class="meta-label">${ico("dollar", 13, "var(--green)")} Compensation</span>
-            <span class="meta-value">${esc(job.comp || 'Not set')}</span>
+        <div class="pd2-actions" role="group" aria-label="Quick actions">
+          <button type="button" class="pd2-act" data-task-add data-direct data-person-id="" data-job-id="${esc(job.id)}" data-suggest="task" data-kind="other">${ico('checkSquare', 20)}<span>Task</span></button>
+          <button type="button" class="pd2-act" data-task-add data-direct data-person-id="" data-job-id="${esc(job.id)}" data-suggest="event" data-kind="other">${ico('calendar', 20)}<span>Event</span></button>
+          <button type="button" class="pd2-act" id="jd-note-btn">${ico('edit', 20)}<span>Note</span></button>
+          <button type="button" class="pd2-act" id="link-person-top-btn">${ico('users', 20)}<span>Person</span></button>
+          ${safeUrl(job.url) ? `<a class="pd2-act" href="${esc(safeUrl(job.url))}" target="_blank" rel="noopener">${ico('link', 20)}<span>Posting</span></a>` : ''}
+        </div>
+
+        <div class="pd2-summary">
+          <div class="pd2-cell">
+            <span class="pd2-label">Applied</span>
+            <strong>${job.appliedDate ? formatDate(job.appliedDate) : 'Not yet'}</strong>
+            ${job.appliedDate ? `<span class="pd2-hint">${(() => { const n = Math.round((new Date(localToday() + 'T12:00:00') - new Date(job.appliedDate + 'T12:00:00')) / 864e5); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; })()}</span>` : ''}
           </div>
-          <div class="meta-tile">
-            <span class="meta-label">${ico("layers", 13, "var(--accent)")} Role Level</span>
-            <span class="meta-value">${esc(job.level || 'Not set')}</span>
+          <div class="pd2-cell">
+            <span class="pd2-label">Next up</span>
+            ${(() => { const nt = agendaAll().filter((t) => !t.done && t.jobId === job.id).sort(cmpTask)[0]; return nt ? `<strong>${esc(taskDue(nt).label)}</strong><span class="pd2-hint">${esc(nt.title)}</span>` : job.nextStepDate ? `<strong>${esc(formatDate(job.nextStepDate))}</strong><span class="pd2-hint">Next step</span>` : '<strong>Nothing scheduled</strong>'; })()}
           </div>
-          <div class="meta-tile">
-            <span class="meta-label">${ico("mapPin", 13, "var(--teal)")} Work Mode</span>
-            <span class="meta-value">${esc(job.workMode || 'Not set')}</span>
-          </div>
-          <div class="meta-tile">
-            <span class="meta-label">${ico("calendar", 13, "var(--amber)")} ${job.nextStepDate ? 'Applied / Next Step' : 'Applied Date'}</span>
-            <span class="meta-value">${job.nextStepDate ? `${formatDate(job.appliedDate)} · ${formatDate(job.nextStepDate)}` : formatDate(job.appliedDate)}</span>
-          </div>
+        </div>
+
+        <div class="pd2-group" aria-label="Role details">
+          <div class="pd2-row">${ico('dollar', 16)}<span class="pd2-k">Pay</span><span class="pd2-v">${esc(job.comp || 'Not set')}</span></div>
+          <div class="pd2-row">${ico('layers', 16)}<span class="pd2-k">Level</span><span class="pd2-v">${esc(job.level || 'Not set')}</span></div>
+          <div class="pd2-row">${ico('mapPin', 16)}<span class="pd2-k">Work mode</span><span class="pd2-v">${esc(job.workMode || 'Not set')}</span></div>
         </div>
 
         ${agendaSectionHTML({ jobId: job.id })}
@@ -6612,7 +6636,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <!-- Linked People -->
         <div class="section-block">
           <div class="section-head">
-            <span class="section-title">${ico("users", 16, "var(--teal)")} Linked People (${linkedPeople.length})</span>
+            <span class="section-title">${ico("users", 16, "var(--teal)")} Linked people${linkedPeople.length ? ` (${linkedPeople.length})` : ""}</span>
             <button class="btn btn-sm" id="link-person-btn">${ico('plus', 14)} Link Person</button>
           </div>
           <div class="linked-list">
@@ -6628,7 +6652,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
                 </div>`
                     )
                     .join('')
-                : `<span style="font-size:13px; color:var(--text-tertiary)">No contacts linked yet. Connect a recruiter, referral, or hiring manager.</span>`
+                : `<span style="font-size:13px; color:var(--text-tertiary)">No people linked. Add a recruiter, referral or hiring manager.</span>`
             }
           </div>
         </div>
@@ -6750,7 +6774,26 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
 
       $('#edit-job-btn').addEventListener('click', () => openJobModal(job));
-      $('#delete-job-btn').addEventListener('click', () => {
+      $('#jd-note-btn')?.addEventListener('click', () => { const ta = $('#new-comment-input'); if (ta) { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); ta.focus({ preventScroll: true }); } });
+      $('#link-person-top-btn')?.addEventListener('click', () => openLinkPersonModal(job));
+      $('#job-more-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (document.querySelector('.pd-more-menu')) { closeTaskMenu(); return; }
+        closeTaskMenu();
+        const btn = e.currentTarget;
+        const m = document.createElement('div');
+        m.className = 'task-menu home-menu pd-more-menu';
+        m.setAttribute('role', 'menu');
+        m.innerHTML = `<button type="button" role="menuitem" class="is-danger" id="delete-job-btn">${ico('trash', 16)}<span>Delete job</span></button>`;
+        document.body.appendChild(m);
+        const r = btn.getBoundingClientRect();
+        m.style.top = (r.bottom + 6) + 'px';
+        m.style.left = Math.max(8, Math.min(window.innerWidth - 232, r.right - 224)) + 'px';
+        m.querySelector('button').addEventListener('click', deleteJob);
+        m.querySelector('button').focus();
+      });
+      function deleteJob() {
+        closeTaskMenu();
         if (!confirm(`Delete ${job.role} at ${job.company}?`)) return;
         state.jobs = state.jobs.filter((j) => j.id !== job.id);
         ui.selectedJobId = state.jobs[0]?.id || null;
@@ -6758,7 +6801,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         saveState();
         renderJobs();
         toast('Job deleted');
-      });
+      }
 
       $('#link-person-btn').addEventListener('click', () => openLinkPersonModal(job));
 
@@ -7304,8 +7347,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         </div>
 
         <div class="pd2-actions" role="group" aria-label="Quick actions">
-          <button type="button" class="pd2-act" data-task-add data-person-id="${esc(person.id)}" data-job-id="" data-suggest="task" data-kind="call">${ico('checkSquare', 20)}<span>Task</span></button>
-          <button type="button" class="pd2-act" data-task-add data-person-id="${esc(person.id)}" data-job-id="" data-suggest="event" data-kind="other">${ico('calendar', 20)}<span>Event</span></button>
+          <button type="button" class="pd2-act" data-task-add data-direct data-person-id="${esc(person.id)}" data-job-id="" data-suggest="task" data-kind="call">${ico('checkSquare', 20)}<span>Task</span></button>
+          <button type="button" class="pd2-act" data-task-add data-direct data-person-id="${esc(person.id)}" data-job-id="" data-suggest="event" data-kind="other">${ico('calendar', 20)}<span>Event</span></button>
           <button type="button" class="pd2-act" id="pd-note-btn">${ico('edit', 20)}<span>Note</span></button>
           ${person.email ? `<a class="pd2-act" href="mailto:${esc(person.email)}">${ico('mail', 20)}<span>Email</span></a>` : ''}
         </div>
@@ -7315,6 +7358,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             <span class="pd2-label">Last talked</span>
             <strong>${person.lastContact ? formatDate(person.lastContact) : 'Not yet'}</strong>
             ${person.lastContact ? `<span class="pd2-hint">${(() => { const n = Math.round((new Date(localToday() + 'T12:00:00') - new Date(person.lastContact + 'T12:00:00')) / 864e5); return n <= 0 ? 'Today' : n === 1 ? 'Yesterday' : n + ' days ago'; })()}</span>` : ''}
+            ${person.lastContact === localToday() ? '' : `<button type="button" class="pd2-log" id="pd-log-btn">Log a conversation today</button>`}
           </div>
           <div class="pd2-cell">
             <span class="pd2-label">Next up</span>
@@ -7422,6 +7466,13 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
 
       $('#edit-person-btn').addEventListener('click', () => openPersonModal(person));
+      $('#pd-log-btn')?.addEventListener('click', () => {
+        const prev = person.lastContact || '';
+        person.lastContact = localToday();
+        saveState();
+        renderPeople();
+        toast(`Logged a conversation with ${person.name}`, { label: 'Undo', run: () => { person.lastContact = prev; saveState(); renderPeople(); } });
+      });
       $('#pd-note-btn')?.addEventListener('click', () => { const ta = $('#new-person-note-input'); if (ta) { ta.scrollIntoView({ block: 'center', behavior: 'smooth' }); ta.focus({ preventScroll: true }); } });
       $('#person-more-btn').addEventListener('click', (e) => {
         e.stopPropagation();
@@ -10161,6 +10212,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ---- Add chooser: is it a task or an event? ---- */
     function openAddChooser(d = {}) {
       const suggest = d.suggest || 'task';
+      const go = (which) => {
+        closeModal();
+        if (which === 'event') openEventModal(null, { jobId: d.jobId || '', personId: d.personId || '', type: d.type || (d.jobId ? 'Interview' : 'Meeting'), date: d.due || d.date || localToday() });
+        else openTaskModal(null, { jobId: d.jobId || '', personId: d.personId || '', kind: d.kind || 'other', due: d.due || '' });
+      };
+      if (d.direct) { go(suggest); return; }
       const card = (id, icon, title, desc) => `<button type="button" class="choose-card ${suggest === id ? 'is-suggested' : ''}" data-choose="${id}">
         <span class="choose-icon">${ico(icon, 22)}</span>
         <span class="choose-text"><strong>${title}${suggest === id ? '<span class="choose-tag">Suggested</span>' : ''}</strong><span>${desc}</span></span>
@@ -10174,11 +10231,6 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           ${card('task', 'checkSquare', 'Task', 'Something to do: a follow-up call, an email, interview prep. Needs a due date, time is optional.')}
           ${card('event', 'calendar', 'Event', 'Something on the calendar: an interview, screening, coffee chat or deadline. Has a date and time.')}
         </div>`);
-      const go = (which) => {
-        closeModal();
-        if (which === 'event') openEventModal(null, { jobId: d.jobId || '', personId: d.personId || '', type: d.type || (d.jobId ? 'Interview' : 'Meeting'), date: d.due || d.date || localToday() });
-        else openTaskModal(null, { jobId: d.jobId || '', personId: d.personId || '', kind: d.kind || 'other', due: d.due || '' });
-      };
       $$('[data-choose]').forEach((b) => b.addEventListener('click', () => go(b.dataset.choose)));
       setTimeout(() => document.querySelector(`[data-choose="${suggest}"]`)?.focus(), 60);
     }
@@ -10243,7 +10295,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const add = t.closest('[data-task-add]');
       if (add) {
         const linked = add.dataset.personId || add.dataset.jobId;
-        openAddChooser({ personId: add.dataset.personId || '', jobId: add.dataset.jobId || '', suggest: add.dataset.suggest || 'task', kind: add.dataset.kind || 'other', due: linked ? addDaysISO(localToday(), 1) : '' });
+        openAddChooser({ personId: add.dataset.personId || '', jobId: add.dataset.jobId || '', suggest: add.dataset.suggest || 'task', kind: add.dataset.kind || 'other', due: linked ? addDaysISO(localToday(), 1) : '', direct: add.hasAttribute('data-direct') });
         return;
       }
       const flt = t.closest('[data-task-filter]');
@@ -11143,7 +11195,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v58';
+    const APP_VERSION = 'v59';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

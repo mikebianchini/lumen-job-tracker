@@ -1,6 +1,18 @@
 {
-  "latest": "v58",
+  "latest": "v59",
   "releases": [
+    {
+      "version": "v59",
+      "date": "2026-12-03",
+      "title": "Job profile and quick logging",
+      "highlights": [
+        "Job profile redesigned like the contact profile: role and company up top, status, quick actions (Task, Event, Note, Person, Posting), applied date and next up at a glance, and details in one list",
+        "Delete moved into a More menu on jobs too",
+        "On a contact, tap Log a conversation today to update Last talked in one tap, with Undo",
+        "The contact profile now opens centred on screen instead of sliding in from the right",
+        "Tapping Task or Event goes straight to that form instead of asking which one you want"
+      ]
+    },
     {
       "version": "v58",
       "date": "2026-12-03",
