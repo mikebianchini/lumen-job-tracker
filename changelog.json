@@ -1,6 +1,14 @@
 {
-  "latest": "v64",
+  "latest": "v65",
   "releases": [
+    {
+      "version": "v65",
+      "date": "2026-12-03",
+      "title": "Smoother pill labels",
+      "highlights": [
+        "Hover labels now open as a pill instead of an oval, with a smoother slide and no extra browser tooltip"
+      ]
+    },
     {
       "version": "v64",
       "date": "2026-12-03",
