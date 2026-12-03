@@ -1,6 +1,14 @@
 {
-  "latest": "v73",
+  "latest": "v74",
   "releases": [
+    {
+      "version": "v74",
+      "date": "2026-12-03",
+      "title": "Narrow-screen layout",
+      "highlights": [
+        "Tighter layout for very narrow screens such as foldable cover displays: forms, headers, cards, tab bar and toasts fit without cut-off or sideways scrolling"
+      ]
+    },
     {
       "version": "v73",
       "date": "2026-12-03",
