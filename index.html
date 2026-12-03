@@ -4335,7 +4335,7 @@
     .smart-hint:empty { display: none; }
 
     /* v64: icon-only buttons expand on hover to say what they do */
-    @media (hover: hover) {
+    @media (hover: hover) and (pointer: fine) {
       .task-act.has-lab, .crm-act.has-lab-x { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 36px; padding: 0 9px; border-radius: 999px;
         transition: padding .55s cubic-bezier(.45,.05,.35,1), background-color .2s, border-color .2s, color .12s; }
       .act-lab { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; font-size: 12.5px; font-weight: 650; margin-left: 0;
@@ -5228,7 +5228,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             supaKey: (parsed.sync && parsed.sync.supaKey) || 'sb_publishable_7IVH5r3zpjW9_rDebvSK6A_QwDK0L2J'
           },
           profile: { ...getDefaultState().profile, ...(parsed.profile || {}) },
-          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : []
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
+          jobs: Array.isArray(parsed.jobs) ? parsed.jobs : getDefaultState().jobs,
+          people: Array.isArray(parsed.people) ? parsed.people : getDefaultState().people,
+          events: Array.isArray(parsed.events) ? parsed.events : []
         };
       } catch {
         return getDefaultState();
@@ -6159,7 +6162,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           if (btn.dataset.nudgeAction === 'outreach') {
             openOutreachModal({ name: 'Hiring Team', company: job.company, role: job.role });
           } else if (btn.dataset.nudgeAction === 'person') {
-            openPersonModal({ name: '', title: '', company: job.company, roleType: 'Referral', email: '', linkedin: '', lastContact: new Date().toISOString().slice(0, 10), followUpDate: '', notes: '' });
+            openPersonModal({ name: '', title: '', company: job.company, roleType: 'Referral', email: '', linkedin: '', lastContact: localToday(), followUpDate: '', notes: '' });
           } else if (btn.dataset.nudgeAction === 'resume') {
             ui.selectedJobId = job.id;
             switchView('jobs');
@@ -6186,7 +6189,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         type: defaults.type || 'Interview',
         round: defaults.round || '',
         title: defaults.title || '',
-        date: defaults.date || new Date().toISOString().slice(0, 10),
+        date: defaults.date || localToday(),
         time: defaults.time || '',
         jobId: defaults.jobId || '',
         personId: defaults.personId || '',
@@ -6539,7 +6542,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             if (job && targetStage && job.status !== targetStage) {
               const prev = job.status;
               job.status = targetStage;
-              if (job.status !== "Saved" && !job.appliedDate) job.appliedDate = new Date().toISOString().slice(0, 10);
+              if (job.status !== "Saved" && !job.appliedDate) job.appliedDate = localToday();
               logActivity({
                 kind: targetStage === 'Interviewing' ? 'interview' : targetStage === 'Offer' ? 'offer' : 'status',
                 title: `Moved ${job.company} to ${targetStage}`,
@@ -6570,7 +6573,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
             if (job) {
               const prev = job.status;
               job.status = btn.dataset.knext;
-              if (job.status !== "Saved" && !job.appliedDate) job.appliedDate = new Date().toISOString().slice(0, 10);
+              if (job.status !== "Saved" && !job.appliedDate) job.appliedDate = localToday();
               logActivity({
                 kind: job.status === 'Interviewing' ? 'interview' : job.status === 'Offer' ? 'offer' : 'status',
                 title: `Moved ${job.company} to ${job.status}`,
@@ -6808,7 +6811,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $('#detail-job-status').addEventListener('change', (e) => {
         const prev = job.status;
         job.status = e.target.value;
-        if (job.status !== "Saved" && !job.appliedDate) job.appliedDate = new Date().toISOString().slice(0, 10);
+        if (job.status !== "Saved" && !job.appliedDate) job.appliedDate = localToday();
         logActivity({
           kind: job.status === 'Interviewing' ? 'interview' : job.status === 'Offer' ? 'offer' : 'status',
           title: `Moved ${job.company} to ${job.status}`,
@@ -7600,7 +7603,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           createdAt: new Date().toISOString(),
           pinned: false
         });
-        person.lastContact = new Date().toISOString().slice(0, 10);
+        person.lastContact = localToday();
         logActivity({
           kind: 'person',
           title: `${tag} note on ${person.name}${person.company ? ' (' + person.company + ')' : ''}`,
@@ -9023,12 +9026,35 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
        MODALS (Add/Edit Job, Add/Edit Person, Link Entities, Scripts)
        ========================================================================== */
     function openModal(html) {
+      if (!$('#modal-backdrop').classList.contains('open')) modalReturnFocus = document.activeElement;
       $('#modal-content').innerHTML = html;
       $('#modal-backdrop').classList.add('open');
+      const m = $('#modal-content');
+      const title = m.querySelector('.modal-title');
+      const dlg = $('#modal-backdrop');
+      if (dlg && title) { if (!title.id) title.id = 'modal-title'; dlg.setAttribute('aria-labelledby', title.id); }
     }
+    /* Modal keyboard: Escape closes, Tab stays inside the dialog */
+    document.addEventListener('keydown', (e) => {
+      const bd = document.getElementById('modal-backdrop');
+      if (!bd || !bd.classList.contains('open')) return;
+      if (e.key === 'Escape') { if (document.querySelector('.fab-menu, .task-menu, .pd-more-menu.open')) return; e.preventDefault(); closeModal(); return; }
+      if (e.key !== 'Tab') return;
+      const f = [...bd.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((x) => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (!bd.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    });
 
+    let modalReturnFocus = null;
     function closeModal() {
-      $('#modal-backdrop').classList.remove('open');
+      const bd = $('#modal-backdrop');
+      const wasOpen = bd.classList.contains('open');
+      bd.classList.remove('open');
+      if (wasOpen && modalReturnFocus && modalReturnFocus.isConnected) { try { modalReturnFocus.focus({ preventScroll: true }); } catch (e) {} }
+      modalReturnFocus = null;
     }
 
     /* ==========================================================================
@@ -9042,9 +9068,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     function stripHtml(html) {
-      const div = document.createElement('div');
-      div.innerHTML = html || '';
-      return (div.textContent || div.innerText || '').replace(/\s+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+      return (doc.body.textContent || '').replace(/\s+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
     }
 
     function detectLevel(text) {
@@ -9123,7 +9148,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const ghMatch = u.href.match(/(?:boards|job-boards)\.greenhouse\.io\/([^/]+)\/jobs\/(\d+)/i);
       if (ghMatch) {
         try {
-          const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${ghMatch[1]}/jobs/${ghMatch[2]}`);
+          const res = await fetch(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(ghMatch[1])}/jobs/${encodeURIComponent(ghMatch[2])}`);
           if (res.ok) {
             const data = await res.json();
             const jd = stripHtml(data.content || '').slice(0, 2600);
@@ -9146,7 +9171,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const leverMatch = u.href.match(/jobs\.lever\.co\/([^/]+)\/([0-9a-f-]{10,})/i);
       if (leverMatch) {
         try {
-          const res = await fetch(`https://api.lever.co/v0/postings/${leverMatch[1]}/${leverMatch[2]}`);
+          const res = await fetch(`https://api.lever.co/v0/postings/${encodeURIComponent(leverMatch[1])}/${encodeURIComponent(leverMatch[2])}`);
           if (res.ok) {
             const data = await res.json();
             const jd = [data.descriptionPlain || stripHtml(data.description || ''), ...(data.lists || []).map((l) => `${l.text}\n${stripHtml(l.content)}`)].join('\n\n').slice(0, 2600);
@@ -9411,7 +9436,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const role = $('#m-j-role').value.trim();
         const cEl = $('#m-j-company'), rEl = $('#m-j-role'); cEl.classList.toggle('input-error', !company); rEl.classList.toggle('input-error', !role); if (!company || !role) { (!company ? cEl : rEl).focus(); return toast('Please enter both Company and Role'); }
 
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const todayIso = localToday();
         const statusVal = $('#m-j-status').value;
         const payload = {
           company,
@@ -9543,7 +9568,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     window.openPersonModal = function (existing = null) {
       const p = existing || {
         name: '', title: '', company: '', roleType: 'Recruiter', email: '', linkedin: '',
-        lastContact: new Date().toISOString().slice(0, 10), followUpDate: '', notes: ''
+        lastContact: localToday(), followUpDate: '', notes: ''
       };
       openModal(`
         <div class="modal-header">
@@ -9844,7 +9869,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     function prevPersonItem(personId) {
       const today = localToday();
       const nxt = nextPersonTask(personId);
-      const when = (i) => (i.src === 'task' ? String(i.doneAt || i.due || '').slice(0, 10) : i.due);
+      const when = (i) => (i.src === 'task' ? (i.doneAt ? toISO(new Date(i.doneAt)) : String(i.due || '').slice(0, 10)) : i.due);
       return agendaAll()
         .filter((i) => i.personId === personId && !(nxt && nxt.id === i.id) && (i.done || (i.src === 'event' && i.due && i.due < today)) && when(i) && when(i) <= today)
         .sort((a, b) => when(b).localeCompare(when(a)) || String(b.time || '').localeCompare(String(a.time || '')))
@@ -9869,7 +9894,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         out.time = `${pad2(Number(m[1]))}:${m[2]}`; text = text.replace(m[0], ' ');
       } else if ((m = text.match(/\b(?:at\s+)?noon\b/i))) {
         out.time = '12:00'; text = text.replace(m[0], ' ');
-      } else if ((m = text.match(/\bat\s+(\d{1,2})\b(?!\s*(?:\/|:|st\b|nd\b|rd\b|th\b|days?\b|weeks?\b))/i)) && Number(m[1]) >= 1 && Number(m[1]) <= 12) {
+      } else if ((m = text.match(/\bat\s+(\d{1,2})\b(?!\s*(?:\/|:|st\b|nd\b|rd\b|th\b|days?\b|weeks?\b))(?!\s+(?:companies|people|jobs|roles|places|things|contacts|recruiters|managers|applications|emails|calls)\b)/i)) && Number(m[1]) >= 1 && Number(m[1]) <= 12) {
         const h = Number(m[1]);
         out.time = `${pad2(h === 12 ? 12 : h <= 7 ? h + 12 : h)}:00`; text = text.replace(m[0], ' ');
       } else if ((m = text.match(/\b(?:in the\s+|this\s+)?(morning|afternoon|evening)\b/i))) {
@@ -9877,11 +9902,11 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       }
       /* date */
       const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
-      if ((m = text.match(/\b(today|tonight)\b/i))) { out.due = today; text = text.replace(m[0], ' '); }
+      if ((m = text.match(/\b(today|tonight)\b(?!['’]s)/i))) { out.due = today; text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\b(tomorrow|tmrw|tmw)\b/i))) { out.due = plus(1); text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\b(eod|end of (?:the )?day)\b/i))) { out.due = today; text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\bnext\s+week\b/i))) { out.due = plus(((8 - dow) % 7) || 7); text = text.replace(m[0], ' '); }
-      else if ((m = text.match(/\bin\s+(\d+)\s*(days?|d|weeks?|w)\b/i))) { out.due = plus(Number(m[1]) * (/^w/i.test(m[2]) ? 7 : 1)); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\bin\s+(\d+)\s*(days?|d|weeks?|w)\b/i))) { out.due = plus(Math.min(Number(m[1]), 3650) * (/^w/i.test(m[2]) ? 7 : 1)); text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\b(?:on\s+|this\s+)?weekend\b/i))) { out.due = plus(((6 - dow + 7) % 7) || 7); text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\b(?:on\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i)) && Number(m[2]) >= 1 && Number(m[2]) <= 31) {
         const mo = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1;
@@ -9903,6 +9928,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         }
       }
       if (out.time && !out.due) out.due = today;
+      if (out.due && !(/^\d{4}-\d{2}-\d{2}$/.test(out.due) && toISO(parseISO(out.due)) === out.due)) out.due = '';
+      if (out.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(out.time)) out.time = '';
       out.dueAuto = !!out.due; out.timeAuto = !!out.time;
       let title = text.replace(/\s{2,}/g, ' ').replace(/\b(on|at|by|for|this|next)\s*$/i, '').replace(/[,\-–]\s*$/, '').trim();
       out.title = title || String(raw).trim();
@@ -9965,6 +9992,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           const sp = document.createElement('span');
           sp.className = 'act-lab'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = txt;
           b.appendChild(sp);
+          if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', txt);
           b.removeAttribute('title');
           b.classList.add(b.classList.contains('task-act') ? 'has-lab' : 'has-lab-x');
           if (b.classList.contains('has-lab-x')) b.classList.add('has-lab');
@@ -10027,7 +10055,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const key = it.src === 'event' ? 'date' : 'due';
       const prev = { [key]: o[key], time: o.time };
       const today = localToday();
-      o[key] = absoluteDate || addDaysISO(o[key] && o[key] > today ? o[key] : today, days);
+      o[key] = absoluteDate || addDaysISO(today, days);
       saveState();
       refreshTaskViews();
       toast(`Moved to ${o[key] === today ? 'today' : formatDate(o[key])}`, { label: 'Undo', run: () => { Object.assign(o, prev); saveState(); refreshTaskViews(); } });
@@ -10271,7 +10299,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     /* ---- Task modal ---- */
     function openTaskModal(existing = null, defaults = {}) {
-      const t = existing ? { ...existing } : newTask({ kind: defaults.kind || 'other', due: defaults.due || '', time: defaults.time || '', jobId: defaults.jobId || '', personId: defaults.personId || '', title: defaults.title || '' });
+      const t = existing ? { ...existing } : newTask({ kind: defaults.kind || 'other', due: defaults.due || '', time: defaults.time || '', jobId: defaults.jobId || '', personId: defaults.personId || '', title: defaults.title || '', notes: defaults.notes || '' });
       let kind = t.kind;
       const today = localToday();
       openModal(`
@@ -10416,7 +10444,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         hint.innerHTML = `<span class="tq-hint">Auto-filled</span>` + quickPreviewHTML({ ...r, type: mode, evType: $('#m-ev-type') ? $('#m-ev-type').value : r.evType, kind: mode === 'task' ? (document.querySelector('#m-t-kinds .active')?.dataset.mk || r.kind) : r.kind, due: el('due').value, time: el('time').value, personId: el('person').value, jobId: el('job').value });
       };
       const switchTo = (type) => {
-        if (!titleEl.isConnected) return;
+        if (!titleEl.isConnected || !document.getElementById('modal-backdrop').classList.contains('open')) return;
         const carry = { title: titleEl.value, notes: el('notes').value, personId: touched.person ? el('person').value : '', jobId: touched.job ? el('job').value : '' };
         if (touched.due) carry[type === 'event' ? 'date' : 'due'] = el('due').value;
         if (touched.time) carry.time = el('time').value;
@@ -10431,7 +10459,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       };
       /* strip the words that were turned into a date or time, only when they were auto-applied */
       el('save').addEventListener('click', () => {
-        if (!parsed || (!applied.due && !applied.time) || touched.due) return;
+        if (!parsed || (!applied.due && !applied.time) || touched.due || touched.time) return;
         if (parsed.title && parsed.title !== titleEl.value.trim()) titleEl.value = parsed.title;
       }, true);
       titleEl.addEventListener('input', run);
@@ -11335,7 +11363,7 @@ create policy "Users manage own Lumen data"
         const prev = job.status;
         const prevApplied = job.appliedDate;
         job.status = status;
-        if (status !== 'Saved' && status !== 'Archived' && !job.appliedDate) job.appliedDate = new Date().toISOString().slice(0, 10);
+        if (status !== 'Saved' && status !== 'Archived' && !job.appliedDate) job.appliedDate = localToday();
         logActivity({
           kind: status === 'Interviewing' ? 'interview' : status === 'Offer' ? 'offer' : 'status',
           title: `Moved ${job.company} to ${status}`,
@@ -11425,7 +11453,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v70';
+    const APP_VERSION = 'v71';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
