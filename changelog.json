@@ -1,6 +1,16 @@
 {
-  "latest": "v79",
+  "latest": "v80",
   "releases": [
+    {
+      "version": "v80",
+      "date": "2026-12-03",
+      "title": "A little more life",
+      "highlights": [
+        "Completing a task now pops the check, sends out a small burst and gives a light tap on phones that support it",
+        "Tab icons spring when you switch pages and the page title slides in",
+        "Toasts settle with a slight spring; all of it is off when Reduce motion is on"
+      ]
+    },
     {
       "version": "v79",
       "date": "2026-12-03",

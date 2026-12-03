@@ -4381,6 +4381,16 @@
     html[data-top-side="left"] .hub-topbar-in { grid-template-columns: auto 1fr; }
     html[data-top-side="left"] .hub-topbar-in .hub-brand { justify-self: start; }
     html[data-top-side="left"] .hub-topbar-in { justify-content: flex-start; gap: 12px; }
+
+    /* v80: life and polish. Transform and opacity only, user-triggered, no idle loops. */
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes checkPop { 0% { transform: scale(0.8); } 55% { transform: scale(1.28); } 100% { transform: scale(1); } }
+      @keyframes tabPop { 0% { transform: scale(0.8) translateY(2px); } 60% { transform: scale(1.14) translateY(-1px); } 100% { transform: none; } }
+      @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
+      .task-row.completing .task-check { animation: checkPop .38s cubic-bezier(0.34, 1.56, 0.64, 1) both, ringPulse .5s ease-out both; }
+      .mobile-tab.active svg { animation: tabPop .38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+      .toast.show { transition-timing-function: cubic-bezier(0.34, 1.4, 0.64, 1); }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -5497,6 +5507,29 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       }
     }
 
+    /* Motion helpers (v80). Everything here is skipped under prefers-reduced-motion. */
+    const motionOK = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    function celebrate(el) {
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (e) {}
+      if (!motionOK() || !el || !el.animate) return;
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const colors = ['var(--green)', 'var(--accent)', '#f5b942', '#5ac8fa'];
+      const N = 9;
+      for (let i = 0; i < N; i++) {
+        const d = document.createElement('i');
+        const size = 5 + (i % 3);
+        d.style.cssText = `position:fixed;left:${cx - size / 2}px;top:${cy - size / 2}px;width:${size}px;height:${size}px;border-radius:50%;background:${colors[i % colors.length]};pointer-events:none;z-index:300;will-change:transform,opacity`;
+        document.body.appendChild(d);
+        const ang = (Math.PI * 2 * i) / N + (i % 2 ? 0.2 : -0.1);
+        const dist = 26 + (i % 3) * 8;
+        const a = d.animate([
+          { transform: 'translate(0,0) scale(1)', opacity: 1 },
+          { transform: `translate(${Math.cos(ang) * dist}px,${Math.sin(ang) * dist}px) scale(0.2)`, opacity: 0 }
+        ], { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+        a.onfinish = () => d.remove();
+      }
+    }
     function switchView(viewName) {
       closePersonDrawer();
       if (viewName === 'home' && ui.view !== 'home') ui._heroPlayed = false;
@@ -5517,6 +5550,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (gear) { gear.style.borderColor = viewName === 'sync' ? 'var(--accent)' : ''; gear.style.color = viewName === 'sync' ? 'var(--accent)' : ''; }
       const titleIcons = { home: 'home', jobs: 'briefcase', people: 'person', resume: 'fileText', sync: 'gear', tasks: 'checkSquare' };
       $('#page-title').innerHTML = `${ico(titleIcons[viewName], 22)}<span>${titles[viewName]}</span>`;
+      if (viewChanged && motionOK()) { const pt = $('#page-title'); if (pt && pt.animate) pt.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }); }
 
       const searchVisible = viewName === 'jobs' || viewName === 'people';
       $('#search-wrap').style.display = searchVisible ? '' : 'none';
@@ -10622,7 +10656,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const id = chk.dataset.taskCheck;
         const it = findAgenda(id);
         const row = chk.closest('.task-row');
-        if (row && it && !it.done) { row.classList.add('completing'); setTimeout(() => setTaskDone(id, true), 260); } else setTaskDone(id, !(it && it.done));
+        if (row && it && !it.done) { row.classList.add('completing'); celebrate(chk); setTimeout(() => setTaskDone(id, true), 260); } else setTaskDone(id, !(it && it.done));
         return;
       }
       const snz = t.closest('[data-task-snooze]');
@@ -11551,7 +11585,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v79';
+    const APP_VERSION = 'v80';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
