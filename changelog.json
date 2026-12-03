@@ -1,6 +1,14 @@
 {
-  "latest": "v59",
+  "latest": "v60",
   "releases": [
+    {
+      "version": "v60",
+      "date": "2026-12-03",
+      "title": "No zoom when typing",
+      "highlights": [
+        "The page no longer zooms in when you tap a text box on a phone; pinch to zoom still works"
+      ]
+    },
     {
       "version": "v59",
       "date": "2026-12-03",
