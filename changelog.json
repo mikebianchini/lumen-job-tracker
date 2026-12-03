@@ -1,6 +1,15 @@
 {
-  "latest": "v74",
+  "latest": "v75",
   "releases": [
+    {
+      "version": "v75",
+      "date": "2026-12-03",
+      "title": "Mid-width screens",
+      "highlights": [
+        "On screens about 480 to 980px wide (dual-screen phones, small tablets) task buttons stay on the right instead of dropping to their own row",
+        "Bottom tab labels now line up, including Add"
+      ]
+    },
     {
       "version": "v74",
       "date": "2026-12-03",
