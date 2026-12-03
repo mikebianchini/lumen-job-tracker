@@ -4353,6 +4353,22 @@
 
     /* v73: no double-tap zoom on controls */
     button, a, input, select, textarea, label, summary, [role="button"] { touch-action: manipulation; }
+
+    /* v74: very narrow screens (foldable cover displays, ~280-340px) */
+    @media (max-width: 340px) {
+      .section-head, .home-head-right { flex-wrap: wrap; row-gap: 6px; }
+      .studio-col, .sync-card, .home-card { padding: 14px; min-width: 0; }
+      #modal-content, .modal-content * { min-width: 0; }
+      #modal-content .input, .modal-content .select, .modal-content textarea { max-width: 100%; box-sizing: border-box; }
+      #modal-content input[type="date"], .modal-content input[type="time"] { min-width: 0; width: 100%; }
+      #modal-content .modal-footer { flex-wrap: wrap; gap: 8px; }
+      #modal-content .modal-footer .u-row8 { flex-wrap: wrap; width: 100%; }
+      #modal-content .modal-footer .btn { flex: 1 1 auto; }
+      .tq-group, .tq-group.wrap { flex-wrap: wrap; }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar { padding-left: 4px; padding-right: 4px; gap: 0; }
+      .mobile-tabbar .mobile-tab { font-size: 11px; padding-left: 0; padding-right: 0; min-width: 0; }
+      .toast { max-width: calc(100vw - 24px); font-size: 13px; }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -11475,7 +11491,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v73';
+    const APP_VERSION = 'v74';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
