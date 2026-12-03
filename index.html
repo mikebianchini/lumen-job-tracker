@@ -4327,6 +4327,16 @@
     /* v63: smart hint under the title in new task and event forms */
     .smart-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
     .smart-hint:empty { display: none; }
+
+    /* v64: icon-only buttons expand on hover to say what they do */
+    @media (hover: hover) {
+      .task-act.has-lab, .crm-act.has-lab-x { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 36px; padding: 0 9px; }
+      .act-lab { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; font-size: 12.5px; font-weight: 650; margin-left: 0;
+        transition: max-width .22s var(--ease-spring, ease), opacity .15s, margin-left .22s; }
+      .has-lab:hover .act-lab, .has-lab:focus-visible .act-lab, .has-lab-x:hover .act-lab, .has-lab-x:focus-visible .act-lab { max-width: 96px; opacity: 1; margin-left: 6px; }
+      .has-lab:hover, .has-lab-x:hover { transform: none !important; }
+    }
+    @media (hover: none) { .act-lab { display: none; } }
   </style>
 </head>
 <body class="signed-out">
@@ -9922,6 +9932,35 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     /* ---- Actions ---- */
+    /* Hover labels: icon-only action buttons get a text label that slides open on hover */
+    (function () {
+      const SEL = '.task-act, .crm-act:not(.has-label)';
+      const labelOf = (b) => {
+        const a = b.getAttribute('aria-label') || '', t = b.getAttribute('title') || '';
+        if (/^email\b/i.test(a)) return 'Email';
+        if (/profile/i.test(a)) return 'Profile';
+        const w = (t && !/@/.test(t) ? t : a).trim();
+        return w.length > 18 ? w.split(/\s+/)[0] : w;
+      };
+      const enhance = (root) => {
+        const list = root.matches && root.matches(SEL) ? [root] : [];
+        if (root.querySelectorAll) root.querySelectorAll(SEL).forEach((b) => list.push(b));
+        list.forEach((b) => {
+          if (b.querySelector('.act-lab')) return;
+          const txt = labelOf(b);
+          if (!txt) return;
+          const sp = document.createElement('span');
+          sp.className = 'act-lab'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = txt;
+          b.appendChild(sp);
+          b.classList.add(b.classList.contains('task-act') ? 'has-lab' : 'has-lab-x');
+          if (b.classList.contains('has-lab-x')) b.classList.add('has-lab');
+        });
+      };
+      new MutationObserver((muts) => { for (const m of muts) m.addedNodes.forEach((n) => { if (n.nodeType === 1) enhance(n); }); })
+        .observe(document.documentElement, { childList: true, subtree: true });
+      enhance(document.body || document.documentElement);
+    })();
+
     function refreshTaskViews() { renderCurrentView(); updateTaskBadges(); }
 
     function addTask(p) {
@@ -11372,7 +11411,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v63';
+    const APP_VERSION = 'v64';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
