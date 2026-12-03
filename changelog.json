@@ -1,6 +1,14 @@
 {
-  "latest": "v63",
+  "latest": "v64",
   "releases": [
+    {
+      "version": "v64",
+      "date": "2026-12-03",
+      "title": "Hover labels on icons",
+      "highlights": [
+        "Icon-only buttons (reschedule, email, profile and more) slide open to show their name when you hover or focus them"
+      ]
+    },
     {
       "version": "v63",
       "date": "2026-12-03",
