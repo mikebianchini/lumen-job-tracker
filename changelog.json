@@ -1,6 +1,14 @@
 {
-  "latest": "v71",
+  "latest": "v72",
   "releases": [
+    {
+      "version": "v72",
+      "date": "2026-12-03",
+      "title": "Sync-safe edits",
+      "highlights": [
+        "Editing a task or undoing a delete still works if a cloud sync lands while the form or toast is open"
+      ]
+    },
     {
       "version": "v71",
       "date": "2026-12-03",

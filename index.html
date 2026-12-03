@@ -10070,7 +10070,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const [removed] = arr.splice(i, 1);
       saveState();
       refreshTaskViews();
-      toast(it.src === 'event' ? 'Event deleted' : 'Task deleted', { label: 'Undo', run: () => { arr.splice(Math.min(i, arr.length), 0, removed); saveState(); refreshTaskViews(); } });
+      toast(it.src === 'event' ? 'Event deleted' : 'Task deleted', { label: 'Undo', run: () => { const cur = it.src === 'event' ? (state.events = state.events || []) : (state.tasks = state.tasks || []); if (!cur.some((x) => x.id === removed.id)) cur.splice(Math.min(i, cur.length), 0, removed); saveState(); refreshTaskViews(); } });
     }
 
     /* One-time (idempotent) migration of the old per-person follow-up date into tasks. */
@@ -10369,7 +10369,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const r = read();
         const el = $('#m-t-title'); el.classList.toggle('input-error', !r.title);
         if (!r.title) { el.focus(); return toast('Please describe the task'); }
-        if (existing) { Object.assign(existing, r); saveState(); closeModal(); refreshTaskViews(); toast('Task updated'); }
+        if (existing) { const live = (state.tasks || []).find((x) => x.id === existing.id) || existing; Object.assign(live, r); if (live !== existing && !state.tasks.includes(live)) state.tasks.unshift(live); saveState(); closeModal(); refreshTaskViews(); toast('Task updated'); }
         else { closeModal(); addTask(r); toast('Task added'); }
       });
       if (!existing) smartAssist('task', defaults);
@@ -11453,7 +11453,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v71';
+    const APP_VERSION = 'v72';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
