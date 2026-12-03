@@ -1,6 +1,14 @@
 {
-  "latest": "v68",
+  "latest": "v69",
   "releases": [
+    {
+      "version": "v69",
+      "date": "2026-12-03",
+      "title": "Task check polish",
+      "highlights": [
+        "The task checkbox animates only the properties that change"
+      ]
+    },
     {
       "version": "v68",
       "date": "2026-12-03",
