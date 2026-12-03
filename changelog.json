@@ -1,6 +1,14 @@
 {
-  "latest": "v65",
+  "latest": "v66",
   "releases": [
+    {
+      "version": "v66",
+      "date": "2026-12-03",
+      "title": "Slower label ease",
+      "highlights": [
+        "Hover labels open and close more gradually"
+      ]
+    },
     {
       "version": "v65",
       "date": "2026-12-03",
