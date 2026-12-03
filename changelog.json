@@ -1,6 +1,16 @@
 {
-  "latest": "v67",
+  "latest": "v68",
   "releases": [
+    {
+      "version": "v68",
+      "date": "2026-12-03",
+      "title": "Motion polish",
+      "highlights": [
+        "Buttons, cards and tabs now animate only the properties that change, so presses and hovers feel tighter",
+        "Hover lift effects no longer stick after a tap on touch screens",
+        "Reduced-motion users get a plain fade on hover labels"
+      ]
+    },
     {
       "version": "v67",
       "date": "2026-12-03",
