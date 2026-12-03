@@ -1,6 +1,14 @@
 {
-  "latest": "v69",
+  "latest": "v70",
   "releases": [
+    {
+      "version": "v70",
+      "date": "2026-12-03",
+      "title": "Faster label slide",
+      "highlights": [
+        "Hover labels open a bit quicker"
+      ]
+    },
     {
       "version": "v69",
       "date": "2026-12-03",
