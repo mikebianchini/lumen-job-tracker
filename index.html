@@ -4231,6 +4231,13 @@
     @media (prefers-reduced-transparency: reduce) {
       body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar { background: var(--glass-bg); }
     }
+
+    /* v54: page titles carry the nav icon; Home's title lives in the hero */
+    .page-title { display: inline-flex; align-items: center; gap: 10px; }
+    .page-title .ico-svg { color: var(--accent); flex-shrink: 0; }
+    body[data-view="home"] .topbar { display: none; }
+    .hh-title { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 680; letter-spacing: -0.03em; color: var(--text-primary); }
+    .hh-title .ico-svg { color: var(--accent); }
   </style>
 </head>
 <body class="signed-out">
@@ -4420,7 +4427,7 @@
       <!-- Top Bar -->
       <header class="topbar glass">
         <div class="topbar-left">
-          <h1 class="page-title" id="page-title">Home</h1>
+          <h1 class="page-title" id="page-title"></h1>
           <div class="search-wrap" id="search-wrap" style="display: none;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <input id="global-search" class="search-input" type="search" placeholder="Search roles, companies, people…" autocomplete="off" />
@@ -5206,6 +5213,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     }
 
     const UI_ICONS = {
+      home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>',
+      person: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle>',
+      gear: '<circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>',
       chevron: '<polyline points="6 9 12 15 18 9"></polyline>',
       more: '<circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>',
       arrowUp: '<line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline>',
@@ -5323,7 +5333,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const titles = { home: 'Home', jobs: 'Jobs', people: 'People', resume: 'Resume Studio', sync: 'Settings', tasks: 'Agenda' };
       const gear = $('#hub-settings-btn');
       if (gear) { gear.style.borderColor = viewName === 'sync' ? 'var(--accent)' : ''; gear.style.color = viewName === 'sync' ? 'var(--accent)' : ''; }
-      $('#page-title').textContent = titles[viewName];
+      const titleIcons = { home: 'home', jobs: 'briefcase', people: 'person', resume: 'fileText', sync: 'gear', tasks: 'checkSquare' };
+      $('#page-title').innerHTML = `${ico(titleIcons[viewName], 22)}<span>${titles[viewName]}</span>`;
 
       const searchVisible = viewName === 'jobs' || viewName === 'people';
       $('#search-wrap').style.display = searchVisible ? '' : 'none';
@@ -5546,6 +5557,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
       dash.innerHTML = `
         <section class="home-head glass">
+          <div class="hh-title">${ico('home', 22)}<span>Home</span></div>
           <div class="hh-kicker">${ico(hour < 6 || hour >= 18 ? 'moon' : hour < 10 ? 'sunrise' : 'sun', 14)} ${esc(todayLabel)}</div>
           <h2 class="home-greeting">${hi}${firstName ? ', ' + esc(firstName) : ''}</h2>
           <p class="nl-summary ${ui.homeSummaryOpen ? 'is-open' : ''}" aria-live="polite">${homeSummaryHTML(b)}</p>
@@ -11049,8 +11061,8 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v53';
-    const APP_VERSION_DATE = '2026-12-02';
+    const APP_VERSION = 'v54';
+    const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
       if (!el) return;
