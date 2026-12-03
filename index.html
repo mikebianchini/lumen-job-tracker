@@ -4375,6 +4375,12 @@
 
     /* v75: tab labels share one baseline; Add's taller circle no longer pushes its label down */
     .mobile-tabbar .mobile-tab { align-self: stretch; justify-content: flex-end; }
+
+    /* v78: account and settings buttons can sit at the left, away from a camera in the top-right corner */
+    html[data-top-side="left"] .hub-topbar-in .hub-right { order: -1; justify-self: start; }
+    html[data-top-side="left"] .hub-topbar-in { grid-template-columns: auto 1fr; }
+    html[data-top-side="left"] .hub-topbar-in .hub-brand { justify-self: start; }
+    html[data-top-side="left"] .hub-topbar-in { justify-content: flex-start; gap: 12px; }
   </style>
 </head>
 <body class="signed-out">
@@ -4734,6 +4740,14 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;">
             <button type="button" class="btn btn-sm" id="settings-theme-btn">Light / Dark</button>
+            <div class="bg-picker" title="Which side of the top bar the account and settings buttons sit on">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Top buttons</span>
+              <div class="seg" role="group" aria-label="Top buttons side">
+                <button type="button" class="seg-btn" data-topside="auto">Auto</button>
+                <button type="button" class="seg-btn" data-topside="right">Right</button>
+                <button type="button" class="seg-btn" data-topside="left">Left</button>
+              </div>
+            </div>
             <div class="bg-picker" title="Space below the camera or status icons at the top of the screen">
               <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Top space</span>
               <div class="seg" role="group" aria-label="Top space">
@@ -5422,16 +5436,18 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
        Theme & Navigation
        ========================================================================== */
     /* Camera clearance: some phones put the front camera or status icons in the top corner without telling the page.
-       'auto' adds room on the iPhone Duo outer display (about 466 x 678 points); the setting lets anyone choose. */
+       On the iPhone Duo outer display (about 466 x 678 points) 'auto' moves the account and settings buttons to the left,
+       away from the camera; Top space can also push the bar down. */
     function applyTopClear() {
       const v = state.topClear == null ? 'auto' : String(state.topClear);
-      let px = 0;
-      if (v === 'auto') {
-        const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
-        px = (a >= 455 && a <= 480 && b >= 660 && b <= 700) ? 36 : 0;
-      } else px = Math.max(0, Math.min(80, Number(v) || 0));
+      const sd = state.topSide == null ? 'auto' : String(state.topSide);
+      const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+      const duo = a >= 455 && a <= 480 && b >= 660 && b <= 700;
+      const px = v === 'auto' ? 0 : Math.max(0, Math.min(80, Number(v) || 0));
       document.documentElement.style.setProperty('--top-clear', px + 'px');
-      $$('[data-topclear]').forEach((b) => b.classList.toggle('active', b.dataset.topclear === v));
+      document.documentElement.setAttribute('data-top-side', sd === 'left' || (sd === 'auto' && duo) ? 'left' : 'right');
+      $$('[data-topclear]').forEach((x) => x.classList.toggle('active', x.dataset.topclear === v));
+      $$('[data-topside]').forEach((x) => x.classList.toggle('active', x.dataset.topside === sd));
     }
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
@@ -10664,6 +10680,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     $('#settings-theme-btn')?.addEventListener('click', toggleTheme);
     $('#hub-settings-btn')?.addEventListener('click', () => switchView('sync'));
     $('#theme-toggle-mobile').addEventListener('click', toggleTheme);
+    $$('[data-topside]').forEach((btn) =>
+      btn.addEventListener('click', () => { state.topSide = btn.dataset.topside; applyTopClear(); saveState(true); toast('Top buttons moved'); })
+    );
     $$('[data-topclear]').forEach((btn) =>
       btn.addEventListener('click', () => { state.topClear = btn.dataset.topclear; applyTopClear(); saveState(true); toast('Top space updated'); })
     );
@@ -10672,6 +10691,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       try {
         const v = new URLSearchParams(location.search).get('topclear');
         if (v !== null && /^(auto|\d{1,2})$/.test(v)) { state.topClear = v; saveState(true); applyTopClear(); }
+        const sd = new URLSearchParams(location.search).get('topside');
+        if (sd === 'left' || sd === 'right' || sd === 'auto') { state.topSide = sd; saveState(true); applyTopClear(); }
       } catch (e) {}
     })();
     $$('[data-bg-pick]').forEach((btn) =>
@@ -11530,7 +11551,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v77';
+    const APP_VERSION = 'v78';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

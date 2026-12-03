@@ -1,6 +1,15 @@
 {
-  "latest": "v77",
+  "latest": "v78",
   "releases": [
+    {
+      "version": "v78",
+      "date": "2026-12-03",
+      "title": "Top buttons on the left",
+      "highlights": [
+        "On the iPhone Duo outer display the account and settings buttons now sit at the left, away from the camera",
+        "New Top buttons setting (Auto, Right, Left) in Settings; open ?topside=left if you need it on another screen"
+      ]
+    },
     {
       "version": "v77",
       "date": "2026-12-03",
