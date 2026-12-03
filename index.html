@@ -4377,7 +4377,7 @@
     .mobile-tabbar .mobile-tab { align-self: stretch; justify-content: flex-end; }
 
     /* v78: account and settings buttons can sit at the left, away from a camera in the top-right corner */
-    html[data-top-side="left"] .hub-topbar-in .hub-right { order: -1; justify-self: start; }
+    html[data-top-side="left"] .hub-topbar-in .hub-right { justify-self: start; }
     html[data-top-side="left"] .hub-topbar-in { grid-template-columns: auto 1fr; }
     html[data-top-side="left"] .hub-topbar-in .hub-brand { justify-self: start; }
     html[data-top-side="left"] .hub-topbar-in { justify-content: flex-start; gap: 12px; }
@@ -11551,7 +11551,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v78';
+    const APP_VERSION = 'v79';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
