@@ -1,6 +1,14 @@
 {
-  "latest": "v75",
+  "latest": "v76",
   "releases": [
+    {
+      "version": "v76",
+      "date": "2026-12-03",
+      "title": "Compact task rows on Duo",
+      "highlights": [
+        "On screens about 400px and wider, including the iPhone Duo outer display, task action buttons stay on the right and rows are shorter"
+      ]
+    },
     {
       "version": "v75",
       "date": "2026-12-03",
