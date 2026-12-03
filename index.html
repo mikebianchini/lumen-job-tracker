@@ -3583,8 +3583,8 @@
       touch-action: pan-y; transition: transform .22s var(--ease-spring), opacity .22s, border-color .2s, box-shadow .2s;
     }
     .task-row:hover { border-color: var(--glass-border); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
-    .task-row.tone-overdue { box-shadow: inset 3px 0 0 var(--red); }
-    .task-row.tone-today { box-shadow: inset 3px 0 0 var(--accent); }
+    .task-row.tone-overdue { box-shadow: none; }
+    .task-row.tone-today { box-shadow: none; }
     .task-row.completing { opacity: 0.55; transform: translateX(8px); }
     .task-check {
       width: 28px; height: 28px; flex-shrink: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
@@ -3808,7 +3808,7 @@
     #tasks-filters .seg { margin-left: auto; }
     #tq-type.seg { align-self: flex-start; }
     .ev-chip { background: var(--amber-soft); color: var(--amber); border-color: transparent; font-weight: 650; }
-    .task-row.is-event:not(.tone-overdue):not(.tone-today) { box-shadow: inset 3px 0 0 var(--amber); }
+    .task-row.is-event:not(.tone-overdue):not(.tone-today) { box-shadow: none; }
     .round-strip { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
     .round-arrow { font-size: 12px; color: var(--text-tertiary); }
     .round-done { background: var(--green-soft); color: var(--green); border-color: transparent; }
@@ -4089,12 +4089,11 @@
     .hh-chip.is-accent { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
     .hh-chip.is-accent b { color: var(--accent-text); }
     .home-head .home-quick { margin-top: 10px; }
-    .home-head .home-quick-row .input { background: var(--glass-bg); border-color: color-mix(in srgb, var(--accent) 24%, var(--input-border)); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); }
+    .home-head .home-quick-row .input { background: var(--glass-bg); box-shadow: none; }
     .home-head .home-quick-row .input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent); }
 
     /* Today: the primary card */
     .home-card[data-tab="today"] {
-      border-top: 3px solid var(--accent);
       box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--accent) 40%, transparent), var(--glass-shadow);
     }
     .home-card[data-tab="today"] .section-title { font-size: 18px !important; font-weight: 750; }
@@ -4238,17 +4237,17 @@
     .hh-title .ico-svg { color: var(--accent); }
 
     /* v56: soft mesh-gradient backgrounds with colour options */
-    html[data-bg="rose"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 160, 185, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(150, 185, 255, 0.5), transparent 66%) fixed no-repeat, #fcf7fa; }
-    html[data-bg="ocean"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(110, 190, 255, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(120, 230, 225, 0.5), transparent 66%) fixed no-repeat, #f4f9fd; }
-    html[data-bg="mint"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(120, 220, 170, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(140, 200, 255, 0.5), transparent 66%) fixed no-repeat, #f6fbf8; }
-    html[data-bg="lavender"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(190, 160, 255, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 170, 210, 0.5), transparent 66%) fixed no-repeat, #f9f7fd; }
-    html[data-bg="peach"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 190, 140, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 225, 150, 0.5), transparent 66%) fixed no-repeat, #fdf9f4; }
+    html[data-bg="rose"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 160, 185, 0.26), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(150, 185, 255, 0.22), transparent 66%) fixed no-repeat, #fcf7fa; }
+    html[data-bg="ocean"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(110, 190, 255, 0.26), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(120, 230, 225, 0.22), transparent 66%) fixed no-repeat, #f4f9fd; }
+    html[data-bg="mint"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(120, 220, 170, 0.26), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(140, 200, 255, 0.22), transparent 66%) fixed no-repeat, #f6fbf8; }
+    html[data-bg="lavender"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(190, 160, 255, 0.26), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 170, 210, 0.22), transparent 66%) fixed no-repeat, #f9f7fd; }
+    html[data-bg="peach"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 190, 140, 0.26), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 225, 150, 0.22), transparent 66%) fixed no-repeat, #fdf9f4; }
     html[data-bg="plain"] { --bg-canvas: #fdfdfd; }
-    html[data-theme="dark"][data-bg="rose"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 110, 150, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(110, 150, 255, 0.2), transparent 66%) fixed no-repeat, #17121a; }
-    html[data-theme="dark"][data-bg="ocean"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(60, 150, 255, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(60, 200, 190, 0.2), transparent 66%) fixed no-repeat, #10161c; }
-    html[data-theme="dark"][data-bg="mint"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(60, 190, 130, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(80, 160, 230, 0.2), transparent 66%) fixed no-repeat, #111815; }
-    html[data-theme="dark"][data-bg="lavender"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(150, 110, 255, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 110, 180, 0.2), transparent 66%) fixed no-repeat, #15131c; }
-    html[data-theme="dark"][data-bg="peach"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 150, 90, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(230, 190, 90, 0.2), transparent 66%) fixed no-repeat, #1a1613; }
+    html[data-theme="dark"][data-bg="rose"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 110, 150, 0.13), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(110, 150, 255, 0.11), transparent 66%) fixed no-repeat, #17121a; }
+    html[data-theme="dark"][data-bg="ocean"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(60, 150, 255, 0.13), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(60, 200, 190, 0.11), transparent 66%) fixed no-repeat, #10161c; }
+    html[data-theme="dark"][data-bg="mint"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(60, 190, 130, 0.13), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(80, 160, 230, 0.11), transparent 66%) fixed no-repeat, #111815; }
+    html[data-theme="dark"][data-bg="lavender"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(150, 110, 255, 0.13), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 110, 180, 0.11), transparent 66%) fixed no-repeat, #15131c; }
+    html[data-theme="dark"][data-bg="peach"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 150, 90, 0.13), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(230, 190, 90, 0.11), transparent 66%) fixed no-repeat, #1a1613; }
     html[data-theme="dark"][data-bg="plain"] { --bg-canvas: #121212; }
     /* top bar: transparent so the colour runs right to the top edge */
     .hub-topbar::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 60%, rgba(255, 255, 255, 0) 100%); }
@@ -11085,7 +11084,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v56';
+    const APP_VERSION = 'v57';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
