@@ -1,6 +1,14 @@
 {
-  "latest": "v61",
+  "latest": "v62",
   "releases": [
+    {
+      "version": "v62",
+      "date": "2026-12-03",
+      "title": "Smaller Add button",
+      "highlights": [
+        "The Add button under the greeting on Home is smaller and no longer stretches across the row"
+      ]
+    },
     {
       "version": "v61",
       "date": "2026-12-03",

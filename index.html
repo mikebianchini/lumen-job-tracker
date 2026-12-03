@@ -4320,6 +4320,9 @@
       input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
       select, textarea { font-size: 16px !important; }
     }
+
+    /* v62: smaller quick-add button on Home */
+    .home-quick-row .btn#home-quick-add { flex: 0 0 auto; height: 38px; min-height: 38px; padding: 0 20px; font-size: 14px; margin-left: auto; }
   </style>
 </head>
 <body class="signed-out">
@@ -11201,7 +11204,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v61';
+    const APP_VERSION = 'v62';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
