@@ -1,6 +1,17 @@
 {
-  "latest": "v62",
+  "latest": "v63",
   "releases": [
+    {
+      "version": "v63",
+      "date": "2026-12-03",
+      "title": "Smarter Task and Event entry",
+      "highlights": [
+        "Type a title and Lumen picks Task or Event for you, in the quick-add bars and in the Task and Event forms",
+        "The forms fill in the kind, date, time, person and job as you type, and only touch fields you have not set yourself",
+        "Understands more phrasing: noon, at 3, this morning, Dec 5th, this weekend, follow up, thank you, phone screen, lunch",
+        "If you start a task that is really an event (or the other way round) the form switches, with a Keep option"
+      ]
+    },
     {
       "version": "v62",
       "date": "2026-12-03",

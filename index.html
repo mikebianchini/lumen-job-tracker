@@ -4323,6 +4323,10 @@
 
     /* v62: smaller quick-add button on Home */
     .home-quick-row .btn#home-quick-add { flex: 0 0 auto; height: 38px; min-height: 38px; padding: 0 20px; font-size: 14px; margin-left: auto; }
+
+    /* v63: smart hint under the title in new task and event forms */
+    .smart-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+    .smart-hint:empty { display: none; }
   </style>
 </head>
 <body class="signed-out">
@@ -5748,6 +5752,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const hq = t.closest('[data-hq-type]');
         if (hq) {
           ui.homeQuickType = hq.dataset.hqType;
+          ui.homeQuickManual = true;
           document.querySelectorAll('[data-hq-type]').forEach((b) => { const on = b.dataset.hqType === ui.homeQuickType; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
           const input = document.getElementById('home-quick-input');
           if (input) { input.placeholder = ui.homeQuickType === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm'; input.focus(); }
@@ -5773,12 +5778,22 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const input = document.getElementById('home-quick-input');
       const el = document.getElementById('home-quick-preview');
       if (!input || !el) return;
-      el.innerHTML = input.value.trim() ? quickPreviewHTML(resolvedQuick(input.value, ui.homeQuickType, {})) : '';
+      if (!ui.homeQuickManual && input.value.trim()) {
+        const det = parseQuickTask(input.value).type;
+        if (det !== ui.homeQuickType) { ui.homeQuickType = det; syncHomeQuickType(); }
+      }
+      el.innerHTML = input.value.trim() ? quickPreviewHTML(resolvedQuick(input.value, ui.homeQuickType, {}, ui.homeQuickManual)) : '';
+    }
+    function syncHomeQuickType() {
+      document.querySelectorAll('[data-hq-type]').forEach((b) => { const on = b.dataset.hqType === ui.homeQuickType; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+      const input = document.getElementById('home-quick-input');
+      if (input) input.placeholder = ui.homeQuickType === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm';
     }
     function submitHomeQuick() {
       const input = document.getElementById('home-quick-input');
       if (!input || !input.value.trim()) { input?.focus(); return; }
-      const { r, when } = createQuickItem(input.value, ui.homeQuickType, {});
+      const { r, when } = createQuickItem(input.value, ui.homeQuickType, {}, ui.homeQuickManual);
+      ui.homeQuickManual = false;
       toast(r.type === 'event' ? `Event added · ${when}` : (r.due ? `Task added · ${when}` : 'Task added'));
       setTimeout(() => document.getElementById('home-quick-input')?.focus(), 50);
     }
@@ -6300,6 +6315,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         closeModal();
         renderCurrentView();
       });
+      if (!existing) smartAssist('event', defaults);
     }
 
     /* ==========================================================================
@@ -9816,24 +9832,41 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ---- Quick-add parsing: "Call Maya tomorrow at 3pm" ---- */
     function parseQuickTask(raw) {
       let text = String(raw || '').trim();
-      const out = { title: '', kind: 'other', due: '', time: '', personId: '', jobId: '' };
+      const out = { title: '', kind: 'other', due: '', time: '', personId: '', jobId: '', type: 'task', typeStrong: false, evType: 'Meeting', round: '', dueAuto: false, timeAuto: false };
       if (!text) return out;
-      const kinds = [[/^(call|phone|ring)\b/i, 'call'], [/^(e-?mail)\b/i, 'email'], [/^(message|text|dm|ping)\b/i, 'message'], [/^(apply|submit)\b/i, 'apply'], [/^(prep|prepare|research|practice)\b/i, 'prep']];
-      for (const [re, k] of kinds) if (re.test(text)) { out.kind = k; break; }
       const today = localToday();
       const dow = parseISO(today).getDay();
       const plus = (n) => addDaysISO(today, n);
       let m;
+      /* time */
       if ((m = text.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i))) {
         let h = Number(m[1]) % 12; if (/pm/i.test(m[3])) h += 12;
         out.time = `${pad2(h)}:${m[2] || '00'}`; text = text.replace(m[0], ' ');
       } else if ((m = text.match(/\bat\s+(\d{1,2}):(\d{2})\b/i))) {
         out.time = `${pad2(Number(m[1]))}:${m[2]}`; text = text.replace(m[0], ' ');
+      } else if ((m = text.match(/\b(?:at\s+)?noon\b/i))) {
+        out.time = '12:00'; text = text.replace(m[0], ' ');
+      } else if ((m = text.match(/\bat\s+(\d{1,2})\b(?!\s*(?:\/|:|st\b|nd\b|rd\b|th\b|days?\b|weeks?\b))/i)) && Number(m[1]) >= 1 && Number(m[1]) <= 12) {
+        const h = Number(m[1]);
+        out.time = `${pad2(h === 12 ? 12 : h <= 7 ? h + 12 : h)}:00`; text = text.replace(m[0], ' ');
+      } else if ((m = text.match(/\b(?:in the\s+|this\s+)?(morning|afternoon|evening)\b/i))) {
+        out.time = { morning: '09:00', afternoon: '14:00', evening: '18:00' }[m[1].toLowerCase()]; text = text.replace(m[0], ' ');
       }
+      /* date */
+      const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
       if ((m = text.match(/\b(today|tonight)\b/i))) { out.due = today; text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\b(tomorrow|tmrw|tmw)\b/i))) { out.due = plus(1); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\b(eod|end of (?:the )?day)\b/i))) { out.due = today; text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\bnext\s+week\b/i))) { out.due = plus(((8 - dow) % 7) || 7); text = text.replace(m[0], ' '); }
       else if ((m = text.match(/\bin\s+(\d+)\s*(days?|d|weeks?|w)\b/i))) { out.due = plus(Number(m[1]) * (/^w/i.test(m[2]) ? 7 : 1)); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\b(?:on\s+|this\s+)?weekend\b/i))) { out.due = plus(((6 - dow + 7) % 7) || 7); text = text.replace(m[0], ' '); }
+      else if ((m = text.match(/\b(?:on\s+)?(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/i)) && Number(m[2]) >= 1 && Number(m[2]) <= 31) {
+        const mo = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase()) + 1;
+        const y = new Date().getFullYear();
+        let iso = `${y}-${pad2(mo)}-${pad2(Number(m[2]))}`;
+        if (iso < today) iso = `${y + 1}-${pad2(mo)}-${pad2(Number(m[2]))}`;
+        out.due = iso; text = text.replace(m[0], ' ');
+      }
       else if ((m = text.match(/\b(?:on\s+|next\s+|this\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday|sun|mon|tues?|wed|thur?s?|fri|sat)\b/i))) {
         const idx = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].indexOf(m[1].slice(0, 3).toLowerCase());
         out.due = plus(((idx - dow + 7) % 7) || 7); text = text.replace(m[0], ' ');
@@ -9847,7 +9880,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         }
       }
       if (out.time && !out.due) out.due = today;
-      let title = text.replace(/\s{2,}/g, ' ').replace(/\b(on|at|by|for)\s*$/i, '').replace(/[,\-–]\s*$/, '').trim();
+      out.dueAuto = !!out.due; out.timeAuto = !!out.time;
+      let title = text.replace(/\s{2,}/g, ' ').replace(/\b(on|at|by|for|this|next)\s*$/i, '').replace(/[,\-–]\s*$/, '').trim();
       out.title = title || String(raw).trim();
 
       const lower = String(raw).toLowerCase();
@@ -9858,6 +9892,32 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const job = state.jobs.find((j) => j.company && j.company.length >= 3 && hasWord(j.company.toLowerCase())) ||
         (person ? state.jobs.find((j) => (j.personIds || []).includes(person.id)) : null);
       if (job) out.jobId = job.id;
+
+      /* what kind of task: the leading verb wins, then keywords anywhere */
+      const reach = person && person.email ? 'email' : person ? 'message' : 'email';
+      const leadKinds = [[/^(call|phone|ring)\b/, 'call'], [/^(e-?mail|reply|respond)\b/, 'email'], [/^(message|text|dm|ping|connect|reach out)\b/, 'message'],
+        [/^(apply|submit)\b/, 'apply'], [/^(prep|prepare|research|practice|review|update|write|draft|study|read)\b/, 'prep'],
+        [/^(follow[ -]?up|thank)/, reach], [/^send\b/, /resume|cv|application|cover letter/.test(lower) ? 'apply' : 'email']];
+      let kind = '';
+      for (const [re, k] of leadKinds) if (re.test(lower)) { kind = k; break; }
+      if (!kind) {
+        const anyKinds = [[/\b(follow[ -]?up|thank(?:s| you)?)\b/, reach], [/\b(linkedin|dm|inmail)\b/, 'message'], [/\b(apply|application|submit)\b/, 'apply'],
+          [/\b(call|phone)\b/, 'call'], [/\be-?mail\b/, 'email'], [/\b(prep|prepare|research|practice|study)\b/, 'prep']];
+        for (const [re, k] of anyKinds) if (re.test(lower)) { kind = k; break; }
+      }
+      out.kind = kind || 'other';
+
+      /* task or event? */
+      const lead = /^(?:please\s+|remember to\s+|don'?t forget to\s+)?(call|phone|ring|e-?mail|message|text|dm|ping|send|follow[ -]?up|prep|prepare|apply|submit|review|update|write|draft|research|practice|thank|reply|respond|ask|remind|check|finish|complete|read|study|buy|print|pay|fill|reach|share|post|log|schedule|book|confirm|reschedule|connect)\b/i.test(lower.trim());
+      const noun = /\b(interview|screen(?:ing)?|on-?site|coffee|lunch|dinner|drinks|brunch|meeting|meet(?:up)?|sync|stand-?up|panel|demo|deadline|webinar|conference|1:1|one-on-one|catch[- ]?up|recruiter call|office hours|networking event|event|chat)\b/i.test(lower);
+      const prepMod = /\b(prep|prepare|prepping|notes|questions|thank|thanks|follow[- ]?up|research|practice|reschedule)\b/i.test(lower);
+      const callishEvent = /^(call|phone|ring)\b/.test(lower) && /\b(screen(?:ing)?|interview|on-?site)\b/.test(lower);
+      if (callishEvent) { out.type = 'event'; out.typeStrong = true; }
+      else if (lead || (noun && prepMod)) { out.type = 'task'; out.typeStrong = true; }
+      else if (noun) { out.type = 'event'; out.typeStrong = true; }
+      else if (out.time && (person || /\bwith\b/.test(lower))) { out.type = 'event'; }
+      out.evType = guessEventType(raw);
+      out.round = guessEventRound(raw);
       return out;
     }
 
@@ -10059,12 +10119,22 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
 
     function guessEventType(text) {
       const s = String(text || '');
-      if (/interview/i.test(s)) return 'Interview';
+      if (/recruiter/i.test(s)) return 'Recruiter Call';
       if (/screen/i.test(s)) return 'Screening';
-      if (/on-?site|in-?person/i.test(s)) return 'In-Person';
-      if (/coffee/i.test(s)) return 'Coffee Chat';
+      if (/interview/i.test(s)) return 'Interview';
+      if (/on-?site|in-?person|loop/i.test(s)) return 'In-Person';
+      if (/coffee|lunch|dinner|drinks|brunch|catch[- ]?up|\bchat\b/i.test(s)) return 'Coffee Chat';
       if (/deadline|due\b/i.test(s)) return 'Deadline';
+      if (/follow[- ]?up/i.test(s)) return 'Follow-Up';
       return 'Meeting';
+    }
+    function guessEventRound(text) {
+      const s = String(text || '');
+      if (/final/i.test(s)) return 'Final Round';
+      if (/panel|case study/i.test(s)) return 'Panel / Case Study';
+      if (/recruiter (screen|call)/i.test(s)) return 'Recruiter Screen';
+      const m = s.match(/\b(?:round|r)\s*([1-4])\b/i);
+      return m ? 'Round ' + m[1] : '';
     }
 
     function renderQuickAddOptions() {
@@ -10087,13 +10157,15 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         `<label class="pill ${q.due && !opts.some((o) => o[2] === q.due) ? 'active' : ''} tq-pick">${ico('calendar', 13)} ${q.due && !opts.some((o) => o[2] === q.due) ? esc(formatDate(q.due)) : 'Pick'}<input type="date" id="tq-date" value="${esc(q.due || '')}" aria-label="Pick a date" /></label>`;
       updateQuickPreview();
     }
-    function resolvedQuick(text, type, over) {
+    function resolvedQuick(text, type, over, manual) {
       text = text != null ? text : (document.getElementById('task-input')?.value || '');
       type = type || ui.quick.type;
       over = over || ui.quick;
+      if (manual === undefined) manual = ui.quick.manual;
       const p = parseQuickTask(text);
-      if (type === 'event') return { ...p, type: 'event', evType: over.kind || guessEventType(text), due: over.due || p.due || localToday() };
-      return { ...p, type: 'task', kind: over.kind || p.kind, due: over.due || p.due };
+      if (!manual && text.trim()) type = p.type;
+      if (type === 'event') return { ...p, type: 'event', evType: QUICK_EVENT_TYPES.includes(over.kind) || EVENT_TYPES.includes(over.kind) ? over.kind : p.evType, due: over.due || p.due || localToday() };
+      return { ...p, type: 'task', kind: TASK_KINDS[over.kind] ? over.kind : p.kind, due: over.due || p.due };
     }
     function quickPreviewHTML(r) {
       const person = r.personId ? state.people.find((p) => p.id === r.personId) : null;
@@ -10111,11 +10183,15 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (!el) return;
       const input = document.getElementById('task-input');
       if (!input || !input.value.trim()) { el.innerHTML = `<span class="tq-hint">${ui.quick.type === 'event' ? 'Tip: events are things on the calendar, like "Interview with Stripe Friday at 2pm".' : 'Tip: type "Call Maya tomorrow at 3pm". Lumen picks up the type, person and date.'}</span>`; return; }
+      if (!ui.quick.manual) {
+        const det = parseQuickTask(input.value).type;
+        if (det !== ui.quick.type) { ui.quick.type = det; ui.quick.kind = ''; renderQuickAddOptions(); return; }
+      }
       el.innerHTML = quickPreviewHTML(resolvedQuick());
     }
     /* Create a task or event from typed text (shared by the Agenda and Home quick-add bars) */
-    function createQuickItem(text, type, over) {
-      const r = resolvedQuick(text, type, over);
+    function createQuickItem(text, type, over, manual) {
+      const r = resolvedQuick(text, type, over, manual);
       const when = taskDue({ due: r.due, time: r.time }).label;
       if (r.type === 'event') {
         if (!Array.isArray(state.events)) state.events = [];
@@ -10132,9 +10208,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     function submitQuickTask() {
       const input = document.getElementById('task-input');
       if (!input || !input.value.trim()) { input?.focus(); return; }
-      const { r, when } = createQuickItem(input.value, ui.quick.type, ui.quick);
+      const { r, when } = createQuickItem(input.value, ui.quick.type, ui.quick, ui.quick.manual);
       input.value = '';
-      ui.quick = { type: ui.quick.type, kind: '', due: '' };
+      ui.quick = { type: ui.quick.type, kind: '', due: '', manual: false };
       renderTasks();
       input.focus();
       toast(r.type === 'event' ? `Event added · ${when}` : (r.due ? `Task added · ${when}` : 'Task added'));
@@ -10215,7 +10291,99 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (existing) { Object.assign(existing, r); saveState(); closeModal(); refreshTaskViews(); toast('Task updated'); }
         else { closeModal(); addTask(r); toast('Task added'); }
       });
+      if (!existing) smartAssist('task', defaults);
       setTimeout(() => $('#m-t-title')?.focus(), 60);
+    }
+
+
+    /* ---- Smart assist: new task / event forms read the title and fill in the rest ---- */
+    function smartAssist(mode, defaults = {}) {
+      const F = mode === 'task'
+        ? { title: '#m-t-title', due: '#m-t-due', time: '#m-t-time', person: '#m-t-person', job: '#m-t-job', save: '#save-task-btn', notes: '#m-t-notes' }
+        : { title: '#m-ev-title', due: '#m-ev-date', time: '#m-ev-time', person: '#m-ev-person', job: '#m-ev-job', save: '#save-ev-modal-btn', notes: '#m-ev-detail' };
+      const el = (k) => document.querySelector(F[k]);
+      const titleEl = el('title');
+      if (!titleEl || !el('due')) return;
+      const hint = document.createElement('div');
+      hint.id = 'smart-hint'; hint.className = 'smart-hint'; hint.setAttribute('aria-live', 'polite');
+      titleEl.parentNode.appendChild(hint);
+      const init = { due: el('due').value, time: el('time').value, person: el('person').value, job: el('job').value };
+      const touched = { person: !!init.person, job: !!init.job };
+      const applied = {};
+      ['due', 'time', 'person', 'job'].forEach((k) => ['input', 'change'].forEach((ev) => el(k).addEventListener(ev, (x) => { if (x.isTrusted) touched[k] = true; })));
+      let initKind = '';
+      if (mode === 'task') {
+        initKind = document.querySelector('#m-t-kinds .active')?.dataset.mk || 'other';
+        if (initKind !== 'other') touched.kind = true;
+        document.querySelectorAll('#m-t-kinds [data-mk]').forEach((b) => b.addEventListener('click', (x) => { if (x.isTrusted) touched.kind = true; }));
+        document.querySelectorAll('[data-md]').forEach((b) => b.addEventListener('click', (x) => { if (x.isTrusted) touched.due = true; }));
+      } else {
+        initKind = $('#m-ev-type').value;
+        if (defaults.type) touched.kind = true;
+        $('#m-ev-type').addEventListener('change', (x) => { if (x.isTrusted) touched.kind = true; });
+        $('#m-ev-round').addEventListener('change', (x) => { if (x.isTrusted) touched.round = true; });
+      }
+      let parsed = null, switchTimer = null;
+      const set = (k, val, def) => {
+        if (touched[k]) return;
+        const e = el(k);
+        if (val) { if (e.value !== val) e.value = val; applied[k] = true; }
+        else if (applied[k]) { e.value = def; applied[k] = false; }
+      };
+      const run = () => {
+        clearTimeout(switchTimer);
+        const text = titleEl.value.trim();
+        parsed = text ? parseQuickTask(text) : null;
+        const r = parsed;
+        set('due', r && r.dueAuto ? r.due : '', init.due);
+        set('time', r && r.timeAuto ? r.time : '', init.time);
+        set('person', r ? r.personId : '', init.person);
+        set('job', r ? r.jobId : '', init.job);
+        if (mode === 'task') {
+          if (!touched.kind) {
+            const want = r && r.kind !== 'other' ? r.kind : (applied.kind ? initKind : null);
+            if (want && want !== (document.querySelector('#m-t-kinds .active')?.dataset.mk)) document.querySelector(`#m-t-kinds [data-mk="${want}"]`)?.click();
+            applied.kind = !!(r && r.kind !== 'other');
+          }
+        } else {
+          if (!touched.kind) {
+            const want = r && (r.typeStrong || r.type === 'event') ? r.evType : (applied.kind ? initKind : null);
+            if (want && EVENT_TYPES.includes(want)) $('#m-ev-type').value = want;
+            applied.kind = !!(r && (r.typeStrong || r.type === 'event'));
+          }
+          if (!touched.round) $('#m-ev-round').value = r && r.round ? r.round : '';
+        }
+        if (!r) { hint.innerHTML = ''; return; }
+        const mismatch = r.typeStrong && r.type !== mode && !defaults.noSwitch;
+        if (mismatch) {
+          hint.innerHTML = `<span class="tq-hint">Looks like ${r.type === 'event' ? 'an event' : 'a task'}, switching…</span>`;
+          switchTimer = setTimeout(() => switchTo(r.type), 650);
+          return;
+        }
+        hint.innerHTML = `<span class="tq-hint">Auto-filled</span>` + quickPreviewHTML({ ...r, type: mode, evType: $('#m-ev-type') ? $('#m-ev-type').value : r.evType, kind: mode === 'task' ? (document.querySelector('#m-t-kinds .active')?.dataset.mk || r.kind) : r.kind, due: el('due').value, time: el('time').value, personId: el('person').value, jobId: el('job').value });
+      };
+      const switchTo = (type) => {
+        if (!titleEl.isConnected) return;
+        const carry = { title: titleEl.value, notes: el('notes').value, personId: touched.person ? el('person').value : '', jobId: touched.job ? el('job').value : '' };
+        if (touched.due) carry[type === 'event' ? 'date' : 'due'] = el('due').value;
+        if (touched.time) carry.time = el('time').value;
+        closeModal();
+        if (type === 'event') openEventModal(null, carry); else openTaskModal(null, carry);
+        const keepAs = mode;
+        toast(`Switched to ${type === 'event' ? 'an event' : 'a task'}`, { label: `Keep as ${keepAs}`, run: () => {
+          closeModal();
+          const c2 = { ...carry, noSwitch: true };
+          if (keepAs === 'event') openEventModal(null, c2); else openTaskModal(null, c2);
+        } });
+      };
+      /* strip the words that were turned into a date or time, only when they were auto-applied */
+      el('save').addEventListener('click', () => {
+        if (!parsed || (!applied.due && !applied.time) || touched.due) return;
+        if (parsed.title && parsed.title !== titleEl.value.trim()) titleEl.value = parsed.title;
+      }, true);
+      titleEl.addEventListener('input', run);
+      if (titleEl.value.trim()) run();
+      setTimeout(() => { try { titleEl.setSelectionRange(titleEl.value.length, titleEl.value.length); } catch (e) {} }, 80);
     }
 
     /* ---- Add chooser: is it a task or an event? ---- */
@@ -10313,7 +10481,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (aty) { ui.agendaType = aty.dataset.agendaType; renderTasks(); return; }
       if (t.closest('[data-goto-tasks]')) { ui.taskFilter = 'open'; switchView('tasks'); return; }
       const qt = t.closest('[data-qtype]');
-      if (qt) { ui.quick = { type: qt.dataset.qtype, kind: '', due: ui.quick.due }; renderQuickAddOptions(); document.getElementById('task-input')?.focus(); return; }
+      if (qt) { ui.quick = { type: qt.dataset.qtype, kind: '', due: ui.quick.due, manual: true }; renderQuickAddOptions(); document.getElementById('task-input')?.focus(); return; }
       const qk = t.closest('[data-qkind]');
       if (qk) { ui.quick.kind = ui.quick.kind === qk.dataset.qkind ? '' : qk.dataset.qkind; renderQuickAddOptions(); return; }
       const qd = t.closest('[data-qdue]');
@@ -11204,7 +11372,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v62';
+    const APP_VERSION = 'v63';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
