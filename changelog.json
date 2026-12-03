@@ -1,6 +1,14 @@
 {
-  "latest": "v60",
+  "latest": "v61",
   "releases": [
+    {
+      "version": "v61",
+      "date": "2026-12-03",
+      "title": "No zoom when typing, take two",
+      "highlights": [
+        "Locked the page scale so a phone cannot zoom in when you tap a text field"
+      ]
+    },
     {
       "version": "v60",
       "date": "2026-12-03",
