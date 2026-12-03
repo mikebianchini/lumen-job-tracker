@@ -4191,8 +4191,6 @@
     }
 
     /* Home: a slight grey that fades to the page colour, and a smaller hero */
-    html[data-bg="linen"], html[data-bg="white"] { --bg-canvas: #fdfdfd linear-gradient(180deg, #e4e5e9 0%, #eff0f2 40%, #fdfdfd 100%) fixed no-repeat; --top-tint: 228, 229, 233; }
-    html[data-theme="dark"][data-bg="linen"], html[data-theme="dark"][data-bg="white"] { --bg-canvas: #14161b linear-gradient(180deg, #1e222b 0%, #171a20 45%, #121418 100%) fixed no-repeat; --top-tint: 6, 8, 12; }
     .home-head.glass { padding: 14px 20px 14px; gap: 6px; }
     .home-head .home-greeting { font-size: 24px; }
     .home-head .nl-summary { font-size: 15.5px; line-height: 1.55; }
@@ -4238,6 +4236,29 @@
     body[data-view="home"] .topbar { display: none; }
     .hh-title { display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 680; letter-spacing: -0.03em; color: var(--text-primary); }
     .hh-title .ico-svg { color: var(--accent); }
+
+    /* v56: soft mesh-gradient backgrounds with colour options */
+    html[data-bg="rose"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 160, 185, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(150, 185, 255, 0.5), transparent 66%) fixed no-repeat, #fcf7fa; }
+    html[data-bg="ocean"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(110, 190, 255, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(120, 230, 225, 0.5), transparent 66%) fixed no-repeat, #f4f9fd; }
+    html[data-bg="mint"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(120, 220, 170, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(140, 200, 255, 0.5), transparent 66%) fixed no-repeat, #f6fbf8; }
+    html[data-bg="lavender"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(190, 160, 255, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 170, 210, 0.5), transparent 66%) fixed no-repeat, #f9f7fd; }
+    html[data-bg="peach"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 190, 140, 0.55), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 225, 150, 0.5), transparent 66%) fixed no-repeat, #fdf9f4; }
+    html[data-bg="plain"] { --bg-canvas: #fdfdfd; }
+    html[data-theme="dark"][data-bg="rose"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 110, 150, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(110, 150, 255, 0.2), transparent 66%) fixed no-repeat, #17121a; }
+    html[data-theme="dark"][data-bg="ocean"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(60, 150, 255, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(60, 200, 190, 0.2), transparent 66%) fixed no-repeat, #10161c; }
+    html[data-theme="dark"][data-bg="mint"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(60, 190, 130, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(80, 160, 230, 0.2), transparent 66%) fixed no-repeat, #111815; }
+    html[data-theme="dark"][data-bg="lavender"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(150, 110, 255, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(255, 110, 180, 0.2), transparent 66%) fixed no-repeat, #15131c; }
+    html[data-theme="dark"][data-bg="peach"] { --bg-canvas: radial-gradient(1000px 640px at 0% 0%, rgba(255, 150, 90, 0.24), transparent 66%) fixed no-repeat, radial-gradient(1000px 760px at 100% 18%, rgba(230, 190, 90, 0.2), transparent 66%) fixed no-repeat, #1a1613; }
+    html[data-theme="dark"][data-bg="plain"] { --bg-canvas: #121212; }
+    /* top bar: transparent so the colour runs right to the top edge */
+    .hub-topbar::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.14) 60%, rgba(255, 255, 255, 0) 100%); }
+    [data-theme="dark"] .hub-topbar::before { background: linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0) 100%); }
+
+    /* Home: the header sits straight on the background, like a page heading */
+    .home-head.glass { background: none; border: 0; box-shadow: none; padding: 6px 0 10px; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .home-head .home-greeting { font-size: 36px; letter-spacing: -0.03em; }
+    .home-head .nl-summary { font-size: 16.5px; max-width: 760px; }
+    @media (max-width: 980px) { .home-head.glass { padding: 4px 0 8px; } .home-head .home-greeting { font-size: 28px; } .home-head .nl-summary { font-size: 15.5px; } }
   </style>
 </head>
 <body class="signed-out">
@@ -4343,11 +4364,12 @@
         <div class="bg-picker" title="Choose App Background">
           <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Canvas</span>
           <div style="display: flex; gap: 6px;">
-            <button class="bg-swatch" data-bg-pick="linen" title="Warm Linen" style="background: #faf8f5;"></button>
-            <button class="bg-swatch" data-bg-pick="white" title="Pure Gallery" style="background: #ffffff;"></button>
-            <button class="bg-swatch" data-bg-pick="sand" title="Sunlit Sand" style="background: #efe6d8;"></button>
-            <button class="bg-swatch" data-bg-pick="sage" title="Morning Sage" style="background: #e4ede6;"></button>
-            <button class="bg-swatch" data-bg-pick="blush" title="Soft Blush" style="background: #f9e6e2;"></button>
+            <button class="bg-swatch" data-bg-pick="rose" title="Rose and Sky" style="background: linear-gradient(135deg,#ffb3c6,#b9ccff);"></button>
+            <button class="bg-swatch" data-bg-pick="ocean" title="Ocean" style="background: linear-gradient(135deg,#86c8ff,#8ae6df);"></button>
+            <button class="bg-swatch" data-bg-pick="mint" title="Mint" style="background: linear-gradient(135deg,#a6ebc9,#b3dbff);"></button>
+            <button class="bg-swatch" data-bg-pick="lavender" title="Lavender" style="background: linear-gradient(135deg,#cbb4ff,#ffb8da);"></button>
+            <button class="bg-swatch" data-bg-pick="peach" title="Peach" style="background: linear-gradient(135deg,#ffc9a0,#ffe39a);"></button>
+            <button class="bg-swatch" data-bg-pick="plain" title="Plain" style="background: #fdfdfd;"></button>
           </div>
         </div>
 
@@ -4599,11 +4621,12 @@
             <div class="bg-picker" title="Choose App Background">
             <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Canvas</span>
             <div style="display: flex; gap: 6px;">
-              <button class="bg-swatch" data-bg-pick="linen" title="Warm Linen" style="background: #faf8f5;"></button>
-              <button class="bg-swatch" data-bg-pick="white" title="Pure Gallery" style="background: #ffffff;"></button>
-              <button class="bg-swatch" data-bg-pick="sand" title="Sunlit Sand" style="background: #efe6d8;"></button>
-              <button class="bg-swatch" data-bg-pick="sage" title="Morning Sage" style="background: #e4ede6;"></button>
-              <button class="bg-swatch" data-bg-pick="blush" title="Soft Blush" style="background: #f9e6e2;"></button>
+              <button class="bg-swatch" data-bg-pick="rose" title="Rose and Sky" style="background: linear-gradient(135deg,#ffb3c6,#b9ccff);"></button>
+              <button class="bg-swatch" data-bg-pick="ocean" title="Ocean" style="background: linear-gradient(135deg,#86c8ff,#8ae6df);"></button>
+              <button class="bg-swatch" data-bg-pick="mint" title="Mint" style="background: linear-gradient(135deg,#a6ebc9,#b3dbff);"></button>
+              <button class="bg-swatch" data-bg-pick="lavender" title="Lavender" style="background: linear-gradient(135deg,#cbb4ff,#ffb8da);"></button>
+              <button class="bg-swatch" data-bg-pick="peach" title="Peach" style="background: linear-gradient(135deg,#ffc9a0,#ffe39a);"></button>
+              <button class="bg-swatch" data-bg-pick="plain" title="Plain" style="background: #fdfdfd;"></button>
             </div>
           </div>
           </div>
@@ -5271,8 +5294,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
        ========================================================================== */
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
-      const validBgs = ['linen', 'white', 'sand', 'sage', 'blush'];
-      const activeBg = validBgs.includes(state.bg) ? state.bg : 'linen';
+      const validBgs = ['rose', 'ocean', 'mint', 'lavender', 'peach', 'plain'];
+      const legacyBg = { linen: 'rose', blush: 'rose', white: 'plain', sand: 'peach', sage: 'mint' };
+      const activeBg = validBgs.includes(state.bg) ? state.bg : (legacyBg[state.bg] || 'rose');
       document.documentElement.setAttribute('data-bg', activeBg);
       $$('[data-bg-pick]').forEach((b) => b.classList.toggle('active', b.dataset.bgPick === activeBg));
       const isDark = state.theme === 'dark';
@@ -11061,7 +11085,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v55';
+    const APP_VERSION = 'v56';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
