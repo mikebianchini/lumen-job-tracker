@@ -1,6 +1,15 @@
 {
-  "latest": "v56",
+  "latest": "v57",
   "releases": [
+    {
+      "version": "v57",
+      "date": "2026-12-03",
+      "title": "Calmer colour",
+      "highlights": [
+        "Background colours are more subtle",
+        "Removed the coloured edges on the Today card and on task and event rows"
+      ]
+    },
     {
       "version": "v56",
       "date": "2026-12-03",
