@@ -4331,11 +4331,11 @@
     /* v64: icon-only buttons expand on hover to say what they do */
     @media (hover: hover) {
       .task-act.has-lab, .crm-act.has-lab-x { display: inline-flex; align-items: center; justify-content: center; width: auto; min-width: 36px; padding: 0 9px; border-radius: 999px;
-        transition: padding .55s cubic-bezier(.22,1,.36,1), background-color .2s, border-color .2s, color .2s; }
+        transition: padding .8s cubic-bezier(.45,.05,.35,1), background-color .2s, border-color .2s, color .2s; }
       .act-lab { max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; font-size: 12.5px; font-weight: 650; margin-left: 0;
-        transition: max-width .55s cubic-bezier(.22,1,.36,1), margin-left .55s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
+        transition: max-width .8s cubic-bezier(.45,.05,.35,1), margin-left .8s cubic-bezier(.45,.05,.35,1), opacity .45s ease; }
       .has-lab:hover, .has-lab:focus-visible { padding: 0 13px 0 11px; }
-      .has-lab:hover .act-lab, .has-lab:focus-visible .act-lab, .has-lab-x:hover .act-lab, .has-lab-x:focus-visible .act-lab { max-width: 96px; opacity: 1; margin-left: 6px; transition-delay: 0s, 0s, .12s; }
+      .has-lab:hover .act-lab, .has-lab:focus-visible .act-lab, .has-lab-x:hover .act-lab, .has-lab-x:focus-visible .act-lab { max-width: 96px; opacity: 1; margin-left: 6px; transition-delay: 0s, 0s, .2s; }
       .has-lab:hover, .has-lab-x:hover { transform: none !important; }
     }
     @media (hover: none) { .act-lab { display: none; } }
@@ -11414,7 +11414,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v66';
+    const APP_VERSION = 'v67';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
