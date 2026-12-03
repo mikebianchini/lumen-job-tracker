@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lumen-v60';
+const CACHE_NAME = 'lumen-v61';
 const PRECACHE = ['./', './index.html', './manifest.json', './changelog.json', './assets/favicon.png', './assets/icon-192.png', './assets/icon-512.png', './assets/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
