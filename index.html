@@ -2586,7 +2586,7 @@
     /* Mobile Pull-to-Refresh Liquid Glass Pill */
     .ptr-pill {
       position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      top: calc(env(safe-area-inset-top, 0px) + var(--top-clear, 0px) + 12px);
       left: 50%;
       transform: translate3d(-50%, -72px, 0);
       z-index: 80;
@@ -2630,7 +2630,7 @@
 
       /* Safe-area aware sticky iOS navigation bar */
       .hub-topbar {
-        padding-top: env(safe-area-inset-top, 0px);
+        padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-clear, 0px));
       }
 
       .hub-topbar-in {
@@ -3515,7 +3515,7 @@
     .ub-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; margin-left: auto; }
     .ub-close { width: 30px; height: 30px; min-width: 30px; }
     @keyframes bannerIn { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
-    @media (max-width: 980px) { .update-banner { top: calc(env(safe-area-inset-top, 0px) + 66px); } }
+    @media (max-width: 980px) { .update-banner { top: calc(env(safe-area-inset-top, 0px) + var(--top-clear, 0px) + 66px); } }
     @media (prefers-reduced-motion: reduce) { .update-banner { animation: none; } }
 
     .has-update { position: relative; }
@@ -3790,7 +3790,7 @@
     #person-detail .mobile-back-btn { display: inline-flex; }
     body.drawer-open { overflow: hidden; }
     @media (max-width: 980px) {
-      #person-detail.person-drawer { width: 100vw; border-radius: 0; padding: calc(env(safe-area-inset-top, 0px) + 14px) 16px calc(48px + env(safe-area-inset-bottom, 0px)); }
+      #person-detail.person-drawer { width: 100vw; border-radius: 0; padding: calc(env(safe-area-inset-top, 0px) + var(--top-clear, 0px) + 14px) 16px calc(48px + env(safe-area-inset-bottom, 0px)); }
     }
     @media (prefers-reduced-motion: reduce) { #person-detail.person-drawer, .person-backdrop { transition: none; } }
 
@@ -4734,6 +4734,16 @@
           </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;">
             <button type="button" class="btn btn-sm" id="settings-theme-btn">Light / Dark</button>
+            <div class="bg-picker" title="Space below the camera or status icons at the top of the screen">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Top space</span>
+              <div class="seg" role="group" aria-label="Top space">
+                <button type="button" class="seg-btn" data-topclear="auto">Auto</button>
+                <button type="button" class="seg-btn" data-topclear="0">None</button>
+                <button type="button" class="seg-btn" data-topclear="24">S</button>
+                <button type="button" class="seg-btn" data-topclear="40">M</button>
+                <button type="button" class="seg-btn" data-topclear="56">L</button>
+              </div>
+            </div>
             <div class="bg-picker" title="Choose App Background">
             <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Canvas</span>
             <div style="display: flex; gap: 6px;">
@@ -5411,6 +5421,18 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* ==========================================================================
        Theme & Navigation
        ========================================================================== */
+    /* Camera clearance: some phones put the front camera or status icons in the top corner without telling the page.
+       'auto' adds room on the iPhone Duo outer display (about 466 x 678 points); the setting lets anyone choose. */
+    function applyTopClear() {
+      const v = state.topClear == null ? 'auto' : String(state.topClear);
+      let px = 0;
+      if (v === 'auto') {
+        const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+        px = (a >= 455 && a <= 480 && b >= 660 && b <= 700) ? 36 : 0;
+      } else px = Math.max(0, Math.min(80, Number(v) || 0));
+      document.documentElement.style.setProperty('--top-clear', px + 'px');
+      $$('[data-topclear]').forEach((b) => b.classList.toggle('active', b.dataset.topclear === v));
+    }
     function applyTheme() {
       document.documentElement.setAttribute('data-theme', state.theme);
       const validBgs = ['rose', 'ocean', 'mint', 'lavender', 'peach', 'plain'];
@@ -5418,6 +5440,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const activeBg = validBgs.includes(state.bg) ? state.bg : (legacyBg[state.bg] || 'rose');
       document.documentElement.setAttribute('data-bg', activeBg);
       $$('[data-bg-pick]').forEach((b) => b.classList.toggle('active', b.dataset.bgPick === activeBg));
+      applyTopClear();
       const isDark = state.theme === 'dark';
       const sunIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
       const moonIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
@@ -10641,6 +10664,16 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     $('#settings-theme-btn')?.addEventListener('click', toggleTheme);
     $('#hub-settings-btn')?.addEventListener('click', () => switchView('sync'));
     $('#theme-toggle-mobile').addEventListener('click', toggleTheme);
+    $$('[data-topclear]').forEach((btn) =>
+      btn.addEventListener('click', () => { state.topClear = btn.dataset.topclear; applyTopClear(); saveState(true); toast('Top space updated'); })
+    );
+    /* ?topclear=40 sets it directly, for when the settings button itself is hidden under the camera */
+    (function () {
+      try {
+        const v = new URLSearchParams(location.search).get('topclear');
+        if (v !== null && /^(auto|\d{1,2})$/.test(v)) { state.topClear = v; saveState(true); applyTopClear(); }
+      } catch (e) {}
+    })();
     $$('[data-bg-pick]').forEach((btn) =>
       btn.addEventListener('click', () => {
         state.bg = btn.dataset.bgPick;
@@ -11497,7 +11530,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v76';
+    const APP_VERSION = 'v77';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
