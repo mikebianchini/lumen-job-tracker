@@ -1,6 +1,15 @@
 {
-  "latest": "v72",
+  "latest": "v73",
   "releases": [
+    {
+      "version": "v73",
+      "date": "2026-12-03",
+      "title": "Zoom resets after typing",
+      "highlights": [
+        "If a phone leaves the page zoomed in after you finish typing, Lumen now snaps it back to normal",
+        "Double-tap no longer zooms on buttons and fields"
+      ]
+    },
     {
       "version": "v72",
       "date": "2026-12-03",

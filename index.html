@@ -4350,6 +4350,9 @@
     @media (prefers-reduced-motion: reduce) {
       .act-lab, .has-lab, .has-lab-x { transition: opacity .2s ease !important; }
     }
+
+    /* v73: no double-tap zoom on controls */
+    button, a, input, select, textarea, label, summary, [role="button"] { touch-action: manipulation; }
   </style>
 </head>
 <body class="signed-out">
@@ -10003,6 +10006,25 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       enhance(document.body || document.documentElement);
     })();
 
+    /* Phones: if the page is left zoomed after a text field loses focus, snap it back to 100% */
+    (function () {
+      const meta = document.querySelector('meta[name="viewport"]');
+      if (!meta || !window.visualViewport) return;
+      const base = meta.getAttribute('content');
+      let t = null;
+      const reset = () => {
+        const vv = window.visualViewport;
+        if (vv.scale <= 1.01 && Math.abs(vv.offsetLeft) < 2) return;
+        meta.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover');
+        setTimeout(() => { meta.setAttribute('content', base); window.scrollTo(0, window.scrollY); }, 80);
+      };
+      document.addEventListener('focusout', (e) => {
+        if (!e.target || !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        clearTimeout(t); t = setTimeout(reset, 250);
+      });
+      window.visualViewport.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) reset(); }, 350); });
+    })();
+
     function refreshTaskViews() { renderCurrentView(); updateTaskBadges(); }
 
     function addTask(p) {
@@ -11453,7 +11475,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v72';
+    const APP_VERSION = 'v73';
     const APP_VERSION_DATE = '2026-12-03';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
