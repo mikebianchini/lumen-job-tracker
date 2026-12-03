@@ -1,6 +1,14 @@
 {
-  "latest": "v66",
+  "latest": "v67",
   "releases": [
+    {
+      "version": "v67",
+      "date": "2026-12-03",
+      "title": "Gentler label slide",
+      "highlights": [
+        "Hover labels start slowly and glide open instead of snapping out"
+      ]
+    },
     {
       "version": "v66",
       "date": "2026-12-03",
