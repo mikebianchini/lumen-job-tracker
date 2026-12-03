@@ -1,6 +1,16 @@
 {
-  "latest": "v57",
+  "latest": "v58",
   "releases": [
+    {
+      "version": "v58",
+      "date": "2026-12-03",
+      "title": "A better contact profile",
+      "highlights": [
+        "Contact profile redesigned: name, role and company up top, quick actions (Task, Event, Note, Email), and a glance at when you last talked and what is next",
+        "Contact details sit in one tidy list; Delete moved into a More menu so it is harder to hit by accident",
+        "Completed tasks fold away under Completed"
+      ]
+    },
     {
       "version": "v57",
       "date": "2026-12-03",
