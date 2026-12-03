@@ -1,6 +1,15 @@
 {
-  "latest": "v76",
+  "latest": "v77",
   "releases": [
+    {
+      "version": "v77",
+      "date": "2026-12-03",
+      "title": "Room for the camera",
+      "highlights": [
+        "The top bar now leaves space below the camera and status icons on the iPhone Duo outer display, so Settings and your account are reachable",
+        "New Top space setting (Auto, None, S, M, L) in Settings; open ?topclear=40 if the gear is hidden"
+      ]
+    },
     {
       "version": "v76",
       "date": "2026-12-03",
