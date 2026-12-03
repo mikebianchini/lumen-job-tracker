@@ -1,6 +1,14 @@
 {
-  "latest": "v54",
+  "latest": "v55",
   "releases": [
+    {
+      "version": "v55",
+      "date": "2026-12-03",
+      "title": "Gradient background",
+      "highlights": [
+        "The app background fades from soft grey at the top to near white at the bottom"
+      ]
+    },
     {
       "version": "v54",
       "date": "2026-12-03",
