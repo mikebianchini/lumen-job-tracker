@@ -1,6 +1,16 @@
 {
-  "latest": "v55",
+  "latest": "v56",
   "releases": [
+    {
+      "version": "v56",
+      "date": "2026-12-03",
+      "title": "Colour backgrounds",
+      "highlights": [
+        "New soft colour backgrounds with six options: Rose and Sky, Ocean, Mint, Lavender, Peach and Plain (pick one under Settings)",
+        "The top bar is see-through so the colour runs to the top edge",
+        "Home's header now sits directly on the background instead of in a card"
+      ]
+    },
     {
       "version": "v55",
       "date": "2026-12-03",
