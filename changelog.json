@@ -1,6 +1,15 @@
 {
-  "latest": "v53",
+  "latest": "v54",
   "releases": [
+    {
+      "version": "v54",
+      "date": "2026-12-03",
+      "title": "Icons on every page",
+      "highlights": [
+        "Each page title now carries its menu icon (Jobs, Agenda, People, Resume Studio, Settings)",
+        "On Home, the separate title is gone: Home and its icon sit at the top of the header card"
+      ]
+    },
     {
       "version": "v53",
       "date": "2026-12-02",
