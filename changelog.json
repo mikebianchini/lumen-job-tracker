@@ -1,6 +1,19 @@
 {
-  "latest": "v70",
+  "latest": "v71",
   "releases": [
+    {
+      "version": "v71",
+      "date": "2026-12-03",
+      "title": "Review fixes",
+      "highlights": [
+        "Security: job text pulled from Greenhouse and Lever links can no longer run scripts",
+        "Smart Task/Event form no longer reopens itself after you close it",
+        "Dates default to your local day, not UTC, so evenings no longer show tomorrow",
+        "Impossible dates and times typed in quick-add are ignored instead of saved",
+        "Dialogs close with Escape, keep focus inside, and return focus when closed",
+        "Snooze Tomorrow, In 3 days and Next week count from today"
+      ]
+    },
     {
       "version": "v70",
       "date": "2026-12-03",
