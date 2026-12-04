@@ -1,6 +1,19 @@
 {
-  "latest": "v80",
+  "latest": "v81",
   "releases": [
+    {
+      "version": "v81",
+      "date": "2026-12-04",
+      "title": "Clearer and calmer",
+      "highlights": [
+        "The bottom bar is more opaque and content fades out behind it, so text no longer shows through its labels",
+        "Crimson now means brand and urgent only: Applied is blue and the Round tag is neutral; overdue tasks get a red edge instead of a box inside a box",
+        "Shorter task cards on phones: the person chip opens their profile, and the Last talked line and extra icons are tucked away",
+        "Home greeting is two lines on phones; one Add button per screen; people cards drop empty lines",
+        "Jobs pipeline legend hides empty stages; scrollable chip rows fade at the edge; search placeholders say what they search",
+        "Pinch-to-zoom is allowed again"
+      ]
+    },
     {
       "version": "v80",
       "date": "2026-12-03",
