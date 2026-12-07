@@ -1,6 +1,14 @@
 {
-  "latest": "v85",
+  "latest": "v86",
   "releases": [
+    {
+      "version": "v86",
+      "date": "2026-12-07",
+      "title": "Sign-in emails can be sent through Gmail",
+      "highlights": [
+        "Magic link and password reset emails can now go through your own Gmail, with no domain needed"
+      ]
+    },
     {
       "version": "v85",
       "date": "2026-12-07",
