@@ -5077,7 +5077,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     const CLOUD_URL = location.protocol.startsWith('http') ? location.origin : 'https://lumen-jobtracker.pages.dev';
     const CLOUD_KEY = 'lumen-cloud';
     /* Magic link and "Forgot password" need an email provider on the backend (see README). Flip to true once RESEND_API_KEY and MAIL_FROM are set. */
-    const EMAIL_LINKS = false;
+    const EMAIL_LINKS = true;
     function getDefaultState() {
       return {
         theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
@@ -11650,7 +11650,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v84';
+    const APP_VERSION = 'v85';
     const APP_VERSION_DATE = '2026-12-07';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
