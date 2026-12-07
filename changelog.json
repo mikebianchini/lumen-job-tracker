@@ -1,6 +1,15 @@
 {
-  "latest": "v82",
+  "latest": "v83",
   "releases": [
+    {
+      "version": "v83",
+      "date": "2026-12-07",
+      "title": "Moved to Cloudflare",
+      "highlights": [
+        "Sign-in and cloud sync now run on Lumen's own Cloudflare backend instead of Supabase",
+        "Sign in again once after this update; your data on each device is kept and re-syncs after you sign in"
+      ]
+    },
     {
       "version": "v82",
       "date": "2026-12-07",
