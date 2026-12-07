@@ -1,6 +1,14 @@
 {
-  "latest": "v83",
+  "latest": "v84",
   "releases": [
+    {
+      "version": "v84",
+      "date": "2026-12-07",
+      "title": "Password sign-in only for now",
+      "highlights": [
+        "Magic link and Forgot password are hidden until email sending is set up; sign in with email and password"
+      ]
+    },
     {
       "version": "v83",
       "date": "2026-12-07",
