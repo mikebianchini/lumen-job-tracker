@@ -1,6 +1,14 @@
 {
-  "latest": "v81",
+  "latest": "v82",
   "releases": [
+    {
+      "version": "v82",
+      "date": "2026-12-07",
+      "title": "Clearer sign-in errors",
+      "highlights": [
+        "Sign-in, magic link and password reset now say why they failed (for example when the sync service is over its plan limit) instead of a generic message"
+      ]
+    },
     {
       "version": "v81",
       "date": "2026-12-04",
