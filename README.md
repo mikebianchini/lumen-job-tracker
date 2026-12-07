@@ -21,3 +21,17 @@ The app checks `changelog.json` (on the deployed site) to learn the latest versi
 3. Set `CACHE_NAME` in `sw.js` to `lumen-<version>`.
 4. Run `node scripts/check-version.js`. It fails if the three disagree, which would show a permanent false "update available" notice.
 5. Merge to `main`; Cloudflare Pages deploys it. Confirm a "Cloudflare Pages" check appears on the merge commit and passes; if it never appears, push another commit to retrigger the build.
+
+## Cloud sync and sign-in (Cloudflare)
+
+Sign-in and sync run on this site's own backend: Cloudflare Pages Functions (`functions/`, shared code in `lib/cf.js`) with a D1 database. The app talks to it at the same address it is served from. Until the steps below are done, the app works fully offline and sign-in shows "Cloud sync is not set up yet."
+
+One-time setup in the Cloudflare dashboard (Workers & Pages, then this Pages project, then Settings):
+
+1. **Create the database.** Storage & Databases, D1, create one called `lumen`. Open its Console and run the contents of `migrations/0001_init.sql`.
+2. **Bind it.** Pages project, Settings, Bindings, add a D1 binding named `DB` pointing at `lumen` (Production, and Preview if you use it).
+3. **Add a secret.** Settings, Variables and Secrets, add a secret named `JWT_SECRET` with a long random value (for example the output of `openssl rand -hex 32`).
+4. **Optional, for magic links, codes and password reset emails.** Add secrets `RESEND_API_KEY` and `MAIL_FROM` (for example `Lumen <no-reply@your-domain>`). Sending to anyone other than yourself needs a verified sending domain with the email provider. Password sign-in works without this step.
+5. Redeploy (push any commit, or retry the latest deployment) so the bindings take effect.
+
+Notes: passwords are hashed with PBKDF2; sessions are signed tokens that last an hour and refresh for 60 days; each account's data is one row in `lumen_state` and is limited to about 1.9 MB.

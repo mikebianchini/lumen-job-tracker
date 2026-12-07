@@ -4938,12 +4938,12 @@
             </div>
             <div id="admin-supa-fields" style="display:none; flex-direction:column; gap:12px;">
               <div class="field">
-                <label for="supa-url">Supabase Project URL (Admin)</label>
-                <input id="supa-url" class="input" type="url" placeholder="https://your-project.supabase.co" />
+                <label for="supa-url">Sync server URL (Admin)</label>
+                <input id="supa-url" class="input" type="url" placeholder="https://lumen-jobtracker.pages.dev" />
               </div>
               <div class="field">
-                <label for="supa-key">Supabase Anon Key (Admin)</label>
-                <input id="supa-key" class="input" type="password" placeholder="eyJhbGciOi..." />
+                <label for="supa-key">Sync key (Admin)</label>
+                <input id="supa-key" class="input" type="password" placeholder="lumen-cloud" />
               </div>
             </div>
             <div id="supa-auth-status" style="font-size:13px; color:var(--text-secondary);"></div>
@@ -5073,6 +5073,9 @@ Airbnb — Senior Product Designer (2019 – 2022)
 SKILLS
 Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Research, Accessibility (WCAG), iOS Human Interface Guidelines, Information Architecture, Cross-Functional Leadership, HTML/CSS, Motion Design`;
 
+    /* Cloud sync and sign-in run on this site's own Cloudflare backend (Pages Functions + D1), at the same address as the app. */
+    const CLOUD_URL = location.protocol.startsWith('http') ? location.origin : 'https://lumen-jobtracker.pages.dev';
+    const CLOUD_KEY = 'lumen-cloud';
     function getDefaultState() {
       return {
         theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
@@ -5175,8 +5178,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           autoSync: true,
           gsheetsUrl: '',
           // Public client config (publishable key is designed to be public; row-level security protects data).
-          supaUrl: 'https://qyrzolvejabspgyuikba.supabase.co',
-          supaKey: 'sb_publishable_7IVH5r3zpjW9_rDebvSK6A_QwDK0L2J',
+          supaUrl: CLOUD_URL,
+          supaKey: CLOUD_KEY,
           aiApiKey: '',
           supaSession: null
         },
@@ -5323,8 +5326,10 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           sync: {
             ...getDefaultState().sync,
             ...(parsed.sync || {}),
-            supaUrl: (parsed.sync && parsed.sync.supaUrl) || 'https://qyrzolvejabspgyuikba.supabase.co',
-            supaKey: (parsed.sync && parsed.sync.supaKey) || 'sb_publishable_7IVH5r3zpjW9_rDebvSK6A_QwDK0L2J'
+            // Anything saved from the old Supabase setup is replaced; its sign-in tokens no longer work, so those are dropped too
+            supaUrl: parsed.sync && parsed.sync.supaUrl && !/supabase\.co/i.test(parsed.sync.supaUrl) ? parsed.sync.supaUrl : CLOUD_URL,
+            supaKey: parsed.sync && parsed.sync.supaKey && !/^sb_|^eyJ/.test(parsed.sync.supaKey) ? parsed.sync.supaKey : CLOUD_KEY,
+            supaSession: parsed.sync && parsed.sync.supaUrl && /supabase\.co/i.test(parsed.sync.supaUrl) ? null : (parsed.sync && parsed.sync.supaSession) || null
           },
           profile: { ...getDefaultState().profile, ...(parsed.profile || {}) },
           tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
@@ -8680,7 +8685,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (!url || !key) {
         closeModal();
         switchView('sync');
-        toast('Paste your Supabase Project URL & Anon Key first');
+        toast('Cloud sync is not set up on this device yet');
         return false;
       }
       state.sync.supaUrl = url;
@@ -8906,7 +8911,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           toast(`Signed in as ${state.profile.name || user?.email || 'Lumen user'}`);
         }
       } catch (e) {
-        toast('LinkedIn sign-in failed. Check Supabase Auth settings');
+        toast('Sign-in failed. Please request a new link.');
       }
     }
 
@@ -9080,7 +9085,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <button class="icon-btn" onclick="closeModal()" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
         </div>
         <p style="font-size:13.5px; color:var(--text-secondary); line-height:1.5;">
-          Enter your email to get a 1-click Magic Sign-In Link (works out of the box with Supabase — no password or OAuth apps required).
+          Enter your email to get a 1-click Magic Sign-In Link (no password needed).
         </p>
         <div class="field">
           <label for="modal-auth-email">Email Address</label>
@@ -9089,7 +9094,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         <div id="modal-auth-msg" style="font-size:12.5px; color:var(--green); min-height:16px;"></div>
         <button type="button" class="btn btn-primary" id="modal-magic-btn" style="height:44px; width:100%;">Send Magic Sign-In Link</button>
         <div style="font-size:12px; color:var(--text-tertiary); text-align:center;">
-          ${state.sync.supaUrl && state.sync.supaKey ? 'Connected to your Supabase project.' : 'First time? Paste your Supabase URL & Anon Key in Settings.'}
+          ${state.sync.supaUrl && state.sync.supaKey ? 'Your data syncs privately between your devices.' : 'Cloud sync is not set up on this device yet.'}
         </div>
         <div class="modal-footer">
           <button class="btn btn-ghost" onclick="closeModal(); switchView('sync');">Open Settings</button>
@@ -9112,7 +9117,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           }
         } catch (err) {
           $('#modal-auth-msg').style.color = 'var(--red)';
-          $('#modal-auth-msg').textContent = err.message || 'Could not send link — check Supabase URL & Key.';
+          $('#modal-auth-msg').textContent = err.message || 'Could not send link. Please try again.';
         } finally {
           btn.disabled = false;
           btn.textContent = 'Send Magic Sign-In Link';
@@ -11106,7 +11111,7 @@ function doPost(e) {
               toast('Account created & signed in');
             } else {
               msgEl.style.color = 'var(--green)';
-              msgEl.textContent = 'Account created! Check your email to confirm, or switch Confirm Email off in Supabase for instant sign-in.';
+              msgEl.textContent = 'Account created. You can sign in now.';
             }
           } else {
             await signInWithPassword(email, pass);
@@ -11256,7 +11261,7 @@ create policy "Users manage own Lumen data"
         state.sync.supaKey = $('#supa-key').value.trim();
         saveState(true);
         if (state.sync.supaUrl && state.sync.supaKey) {
-          autoPullFromCloud(true).then(() => toast('Auto-Sync enabled with Supabase'));
+          autoPullFromCloud(true).then(() => toast('Auto-Sync enabled'));
         }
       })
     );
@@ -11639,7 +11644,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v82';
+    const APP_VERSION = 'v83';
     const APP_VERSION_DATE = '2026-12-07';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
