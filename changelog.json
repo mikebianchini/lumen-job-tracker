@@ -1,6 +1,14 @@
 {
-  "latest": "v84",
+  "latest": "v85",
   "releases": [
+    {
+      "version": "v85",
+      "date": "2026-12-07",
+      "title": "Magic link and Forgot password are back",
+      "highlights": [
+        "Reverted v84: the Magic Link tab and Forgot password show again"
+      ]
+    },
     {
       "version": "v84",
       "date": "2026-12-07",
