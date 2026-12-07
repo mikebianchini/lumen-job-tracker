@@ -5076,6 +5076,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     /* Cloud sync and sign-in run on this site's own Cloudflare backend (Pages Functions + D1), at the same address as the app. */
     const CLOUD_URL = location.protocol.startsWith('http') ? location.origin : 'https://lumen-jobtracker.pages.dev';
     const CLOUD_KEY = 'lumen-cloud';
+    /* Magic link and "Forgot password" need an email provider on the backend (see README). Flip to true once RESEND_API_KEY and MAIL_FROM are set. */
+    const EMAIL_LINKS = false;
     function getDefaultState() {
       return {
         theme: window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light',
@@ -8621,7 +8623,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         }
         if (status) status.textContent = state.sync.supaUrl && state.sync.supaKey ? 'Cloud sync connected — sign in to sync your data across devices.' : 'Sync configuration is managed by the admin.';
         if (signOutBtn) signOutBtn.style.display = 'none';
-        if (liBtn) liBtn.style.display = '';
+        if (liBtn) liBtn.style.display = EMAIL_LINKS ? '' : 'none';
       }
     }
 
@@ -10987,7 +10989,10 @@ function doPost(e) {
     let gateAuthMode = 'password';
     let gateIsSignUp = false;
     const syncGateUI = () => {
+      if (!EMAIL_LINKS) gateAuthMode = 'password';
       const isPass = gateAuthMode === 'password';
+      const methodTabs = document.querySelector('.view-seg[aria-label="Sign in method"]');
+      if (methodTabs) methodTabs.style.display = EMAIL_LINKS ? '' : 'none';
       const titleEl = document.querySelector('.auth-card-title');
       const passEl = $('#gate-password');
       $('#gate-tab-password')?.classList.toggle('active', isPass);
@@ -10995,7 +11000,7 @@ function doPost(e) {
       if ($('#gate-pass-wrap')) $('#gate-pass-wrap').style.display = isPass ? '' : 'none';
       if ($('#gate-otp-wrap') && isPass) $('#gate-otp-wrap').style.display = 'none';
       if ($('#gate-name-wrap')) $('#gate-name-wrap').style.display = isPass && gateIsSignUp ? '' : 'none';
-      if ($('#gate-forgot-btn')) $('#gate-forgot-btn').style.display = isPass && !gateIsSignUp ? '' : 'none';
+      if ($('#gate-forgot-btn')) $('#gate-forgot-btn').style.display = EMAIL_LINKS && isPass && !gateIsSignUp ? '' : 'none';
       if ($('#gate-signup-btn')) {
         $('#gate-signup-btn').style.display = isPass ? '' : 'none';
         $('#gate-signup-btn').textContent = gateIsSignUp ? 'Already have an account? Sign In' : 'New here? Create Account';
@@ -11034,6 +11039,7 @@ function doPost(e) {
         msgEl.textContent = err.message || 'Could not send reset email.';
       }
     });
+    syncGateUI();
     $('#gate-tab-password')?.addEventListener('click', () => { gateAuthMode = 'password'; syncGateUI(); });
     $('#gate-tab-magic')?.addEventListener('click', () => { gateAuthMode = 'magic'; syncGateUI(); });
     $('#gate-verify-otp-btn')?.addEventListener('click', async () => {
@@ -11644,7 +11650,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v83';
+    const APP_VERSION = 'v84';
     const APP_VERSION_DATE = '2026-12-07';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
