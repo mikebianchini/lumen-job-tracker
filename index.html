@@ -8666,6 +8666,14 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return _supaRefreshPromise;
     }
 
+    /* Turn a failed auth response into a readable error. Supabase answers some failures with { message } only
+       (for example 402 when a project is over its plan limits), which used to fall through to a generic line. */
+    function authFail(res, data, fallback) {
+      const m = (data && (data.error_description || data.msg || data.message)) || '';
+      if (res.status === 402 || /restricted|quota|spend cap/i.test(m)) return new Error('Sign-in is unavailable right now because the sync service is over its plan limit. Your data on this device is safe. Try again later.');
+      if (res.status === 429) return new Error('Too many attempts. Please wait a few minutes and try again.');
+      return new Error(m || fallback);
+    }
     async function sendMagicLinkEmail(email) {
       const url = ($('#supa-url')?.value || state.sync.supaUrl || '').trim().replace(/\/$/, '');
       const key = ($('#supa-key')?.value || state.sync.supaKey || '').trim();
@@ -8688,7 +8696,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.msg || err.error_description || res.statusText);
+        throw authFail(res, err, 'Could not send link. Please try again.');
       }
       return true;
     }
@@ -8702,7 +8710,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         body: JSON.stringify({ email, token: token.trim(), type: 'email' })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error_description || data.msg || 'Invalid or expired code');
+      if (!res.ok) throw authFail(res, data, 'Invalid or expired code');
       state.sync.supaSession = {
         access_token: data.access_token,
         refresh_token: data.refresh_token,
@@ -8730,7 +8738,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         body: JSON.stringify({ email, password })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error_description || data.msg || 'Invalid email or password');
+      if (!res.ok) throw authFail(res, data, 'Invalid email or password');
       state.sync.supaSession = {
         access_token: data.access_token,
         refresh_token: data.refresh_token,
@@ -8759,7 +8767,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         body: JSON.stringify(body)
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error_description || data.msg || 'Could not create account');
+      if (!res.ok) throw authFail(res, data, 'Could not create account');
       if (fullName) {
         state.profile = { ...(state.profile || {}), name: fullName };
       }
@@ -8793,7 +8801,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       });
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.error_description || err.msg || 'Could not send reset email');
+        throw authFail(res, err, 'Could not send reset email');
       }
       return true;
     }
@@ -11631,8 +11639,8 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v81';
-    const APP_VERSION_DATE = '2026-12-04';
+    const APP_VERSION = 'v82';
+    const APP_VERSION_DATE = '2026-12-07';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
       if (!el) return;
