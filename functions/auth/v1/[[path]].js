@@ -1,4 +1,4 @@
-import { json, fail, preflight, ready, normEmail, validEmail, nowSec, sha256, randomToken, findUserByEmail, findUserById, createUser,
+import { json, fail, preflight, ready, normEmail, validEmail, isAllowed, nowSec, sha256, randomToken, findUserByEmail, findUserById, createUser,
   hashPassword, checkPassword, issueSession, rotateSession, makeLoginTokens, sendMail, authedUser, publicUser } from '../../../lib/cf.js';
 
 const MAX_FAILS = 10;
@@ -25,7 +25,10 @@ async function emailLink(env, request, user, kind, redirectTo) {
   const codeLine = code ? `<p style="margin:16px 0 0;color:#555">Or enter this code in the app: <strong style="font-size:20px;letter-spacing:2px">${code}</strong></p>` : '';
   const html = `<div style="font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:24px"><h2 style="margin:0 0 12px">Lumen</h2><p>${lead}</p><p><a href="${url}" style="display:inline-block;background:#e00b41;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${magic ? 'Sign in' : 'Reset password'}</a></p>${codeLine}<p style="color:#777;font-size:13px;margin-top:20px">This expires in 15 minutes. If you didn't ask for it, you can ignore this email.</p></div>`;
   const text = `${lead}\n${url}\n${code ? `Code: ${code}\n` : ''}Expires in 15 minutes.`;
-  return sendMail(env, user.email, subject, html, text);
+  const sent = await sendMail(env, user.email, subject, html, text);
+  // A failed send must not leave a live token behind, or the retry throttle blocks the next attempt
+  if (!sent.ok) await env.DB.prepare('DELETE FROM login_tokens WHERE user_id = ?').bind(user.id).run();
+  return sent;
 }
 
 export async function onRequest({ request, env, params }) {
@@ -40,6 +43,7 @@ export async function onRequest({ request, env, params }) {
       const b = await readBody(request);
       const email = normEmail(b.email);
       if (!validEmail(email)) return fail(422, 'Enter a valid email address.');
+      if (!isAllowed(env, email)) return fail(403, 'Sign-up is limited to invited users.');
       if (!b.password || String(b.password).length < 6) return fail(422, 'Password must be at least 6 characters.');
       if (await findUserByEmail(env, email)) return fail(422, 'User already registered');
       const user = await createUser(env, email, String(b.password), b.data && typeof b.data === 'object' ? b.data : {});
@@ -75,6 +79,7 @@ export async function onRequest({ request, env, params }) {
       const email = normEmail(b.email);
       if (!validEmail(email)) return fail(422, 'Enter a valid email address.');
       let user = await findUserByEmail(env, email);
+      if (!user && !isAllowed(env, email)) return fail(403, 'Sign-in links are limited to invited users.');
       if (!user) {
         if (b.create_user === false) return fail(422, 'Signups not allowed for otp');
         user = await createUser(env, email, null, {});
