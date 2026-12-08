@@ -24,6 +24,8 @@ The app checks `changelog.json` (on the deployed site) to learn the latest versi
 
 ## Cloud sync and sign-in (Cloudflare)
 
+Optional but recommended for a private app: add a plain-text variable `ALLOWED_EMAILS` (comma-separated addresses) so only those people can create an account or request a sign-in link. Leave it unset and anyone with the URL can sign up. Bindings, secrets and variables are set per environment: if you want preview deployments to work with sign-in, add them under Preview as well as Production.
+
 Sign-in and sync run on this site's own backend: Cloudflare Pages Functions (`functions/`, shared code in `lib/cf.js`) with a D1 database. The app talks to it at the same address it is served from. Until the steps below are done, the app works fully offline and sign-in shows "Cloud sync is not set up yet."
 
 One-time setup in the Cloudflare dashboard (Workers & Pages, then this Pages project, then Settings):

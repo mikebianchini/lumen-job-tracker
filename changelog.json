@@ -1,6 +1,16 @@
 {
-  "latest": "v86",
+  "latest": "v87",
   "releases": [
+    {
+      "version": "v87",
+      "date": "2026-12-07",
+      "title": "Sign-in hardening",
+      "highlights": [
+        "A failed email send no longer blocks the next try for a minute",
+        "Email service outages now show a clear message instead of a generic error",
+        "Optional invite list so only chosen people can create an account"
+      ]
+    },
     {
       "version": "v86",
       "date": "2026-12-07",

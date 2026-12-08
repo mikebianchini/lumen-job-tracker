@@ -81,3 +81,24 @@ test('script refuses everything until a key is set', () => {
   assert.equal(out.ok, false);
   assert.equal(sent.length, 0);
 });
+
+test('a network error is reported as a failure instead of throwing (Gmail)', async () => {
+  globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+  const r = await sendMail(GMAIL, 'a@example.com', 'S', 'h', 't');
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /Could not reach/);
+});
+
+test('a network error is reported as a failure instead of throwing (Resend)', async () => {
+  globalThis.fetch = async () => { throw new TypeError('fetch failed'); };
+  const r = await sendMail({ RESEND_API_KEY: 'r', MAIL_FROM: 'L <x@example.com>' }, 'a@example.com', 'S', 'h', 't');
+  assert.equal(r.ok, false);
+});
+
+import { isAllowed } from '../lib/cf.js';
+test('invite list: empty means open, otherwise only listed addresses (case-insensitive)', () => {
+  assert.equal(isAllowed({}, 'x@example.com'), true);
+  assert.equal(isAllowed({ ALLOWED_EMAILS: ' ' }, 'x@example.com'), true);
+  assert.equal(isAllowed({ ALLOWED_EMAILS: 'Me@Example.com, two@example.com' }, 'me@example.com'), true);
+  assert.equal(isAllowed({ ALLOWED_EMAILS: 'me@example.com' }, 'stranger@example.com'), false);
+});
