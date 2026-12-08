@@ -1,6 +1,14 @@
 {
-  "latest": "v87",
+  "latest": "v88",
   "releases": [
+    {
+      "version": "v88",
+      "date": "2026-12-08",
+      "title": "New typeface",
+      "highlights": [
+        "Lumen now uses the Allo typeface, served from the app itself"
+      ]
+    },
     {
       "version": "v87",
       "date": "2026-12-07",
