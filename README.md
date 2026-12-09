@@ -29,6 +29,17 @@ Settings has a **Calendar sync** card. It needs no extra setup beyond the cloud 
 - **Lumen to Apple Calendar.** `/cal/<user id>.<signature>.ics` is a read-only feed of your Lumen events (60 days back onward). The link is signed with `JWT_SECRET`; "Make a new link" bumps `calRev` in the user's `meta` and stops the old one. Apple refreshes subscribed calendars about hourly.
 - **Apple Calendar to Lumen.** Paste a calendar's Public Calendar link (webcal on icloud.com) or pick an `.ics` file. The page is parsed in the browser (next 120 days, simple repeat rules, EXDATE and moved occurrences) and fetched through `/api/ical`, which requires sign-in and only reaches `icloud.com` hosts. Imported events carry `src: 'ical'`, are refreshed on open, and are never put back in the feed.
 
+### Google Calendar (two-way)
+
+Lumen creates its own "Lumen Job Search" calendar in the user's Google account and keeps it in step with their events in both directions. It uses the `calendar.app.created` scope only, so it can touch that calendar and nothing else. One-time setup:
+
+1. **Google Cloud Console.** Create a project, enable the **Google Calendar API**, and set up the Google Auth Platform (External). Under Data Access add the scope `https://www.googleapis.com/auth/calendar.app.created`. Under Audience, switch Publishing status from Testing to **In production**: refresh tokens issued while an app is in Testing expire after 7 days. Under Clients create an **OAuth client ID** of type Web application with the authorized redirect URI `https://<your-site>/api/gcal/callback`.
+2. **Cloudflare, Settings, Variables and Secrets.** Add the secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Optionally set `GOOGLE_REDIRECT_URI` if the callback is served from another address.
+3. **Database.** In the D1 console run `migrations/0002_google_calendar.sql`.
+4. Redeploy. Then Settings, Calendar sync, **Connect Google Calendar** (from the production address, since that is the one registered).
+
+Refresh tokens are stored AES-GCM encrypted with a key derived from `JWT_SECRET`; changing `JWT_SECRET` means reconnecting. Each synced event carries `gId`, `gEtag` and `gHash` so the server can tell which side changed; if both changed, Google wins. Sync runs when the app opens, a few seconds after edits, and every five minutes.
+
 ## Cloud sync and sign-in (Cloudflare)
 
 Optional but recommended for a private app: add a plain-text variable `ALLOWED_EMAILS` (comma-separated addresses) so only those people can create an account or request a sign-in link. Leave it unset and anyone with the URL can sign up. Bindings, secrets and variables are set per environment: if you want preview deployments to work with sign-in, add them under Preview as well as Production.

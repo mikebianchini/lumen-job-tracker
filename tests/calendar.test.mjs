@@ -100,3 +100,65 @@ test('feed token accepts its own link and rejects tampering or a rotated link', 
   users['user-1234567'].meta = '{"calRev":1}';
   assert.equal(await checkCalToken(env, `user-1234567.${sig}.ics`), null);
 });
+
+/* ---- Google two-way reconcile ---- */
+import { reconcile, hashEvent, fromGoogle, toGoogleTimes, durationMin } from '../lib/gcal-sync.js';
+import { encryptToken, decryptToken, makeState, readState, authUrl, SCOPE } from '../lib/gcal.js';
+
+const W = { minDate: '2026-11-01', maxDate: '2027-12-01', tz: 'America/New_York' };
+const ge = (id, o = {}) => ({ id, updated: 'u1', summary: 'S', start: { dateTime: '2026-12-10T14:30:00Z' }, end: { dateTime: '2026-12-10T15:30:00Z' }, ...o });
+const synced = (id, gId, o = {}) => { const e = { id, title: 'S', date: '2026-12-10', time: '09:30', notes: '', gId, gEtag: 'u1', ...o }; e.gHash = hashEvent({ title: 'S', date: '2026-12-10', time: '09:30', notes: '' }); return e; };
+
+test('google times land on the local wall clock; all-day stays a date', () => {
+  assert.deepEqual(fromGoogle(ge('a'), 'America/New_York'), { title: 'S', date: '2026-12-10', time: '09:30', notes: '' });
+  assert.deepEqual(fromGoogle({ id: 'b', summary: 'D', start: { date: '2026-12-11' } }, 'UTC'), { title: 'D', date: '2026-12-11', time: '', notes: '' });
+});
+test('lumen to google times keep a length, default an hour, handle all-day', () => {
+  assert.equal(durationMin(ge('a', { end: { dateTime: '2026-12-10T16:30:00Z' } })), 120);
+  assert.equal(toGoogleTimes({ date: '2026-12-10', time: '23:30' }, 'UTC').end.dateTime, '2026-12-11T00:30:00');
+  assert.deepEqual(toGoogleTimes({ date: '2026-12-10', time: '' }, 'UTC').end, { date: '2026-12-11', dateTime: null });
+});
+test('new lumen event is inserted, new google event is added, nothing else moves', () => {
+  const p = reconcile({ ...W, local: [{ id: 'e1', title: 'T', date: '2026-12-10', time: '', notes: '' }], remote: [ge('g1')], known: [] });
+  assert.deepEqual([p.insert.length, p.addLocal.length, p.patch.length, p.deleteLocal.length, p.deleteRemote.length], [1, 1, 0, 0, 0]);
+});
+test('unchanged both sides does nothing; local-only change patches; remote change wins', () => {
+  const e = synced('e1', 'g1');
+  assert.equal(reconcile({ ...W, local: [e], remote: [ge('g1')], known: ['g1'] }).patch.length, 0);
+  assert.equal(reconcile({ ...W, local: [{ ...e, title: 'Edited' }], remote: [ge('g1')], known: ['g1'] }).patch.length, 1);
+  const both = reconcile({ ...W, local: [{ ...e, title: 'Edited' }], remote: [ge('g1', { updated: 'u2', summary: 'Moved' })], known: ['g1'] });
+  assert.equal(both.patch.length, 0);
+  assert.equal(both.updateLocal[0].set.title, 'Moved');
+});
+test('deleted in google removes locally; deleted in lumen removes from google', () => {
+  assert.deepEqual(reconcile({ ...W, local: [synced('e1', 'g1')], remote: [], known: ['g1'] }).deleteLocal, ['e1']);
+  assert.deepEqual(reconcile({ ...W, local: [], remote: [ge('g1')], known: ['g1'] }).deleteRemote, ['g1']);
+});
+test('a lost response is relinked by lumenId instead of duplicated', () => {
+  const p = reconcile({ ...W, local: [{ id: 'e1', title: 'S', date: '2026-12-10', time: '09:30', notes: '' }], remote: [ge('g9', { extendedProperties: { private: { lumenId: 'e1' } } })], known: [] });
+  assert.equal(p.insert.length, 0);
+  assert.equal(p.addLocal.length, 0);
+  assert.equal(p.updateLocal[0].set.gId, 'g9');
+});
+test('a replaced calendar voids old links without deleting anything', () => {
+  const p = reconcile({ ...W, local: [synced('e1', 'old')], remote: [], known: ['old'], resetLinks: true });
+  assert.deepEqual([p.insert.length, p.deleteLocal.length], [1, 0]);
+});
+test('events outside the window are left alone', () => {
+  const p = reconcile({ ...W, local: [synced('e1', 'g1', { date: '2020-01-01' })], remote: [], known: [] });
+  assert.deepEqual([p.insert.length, p.deleteLocal.length], [0, 0]);
+});
+test('tokens round-trip encrypted; state is bound to the user and the right kind', async () => {
+  const env = { JWT_SECRET: 'sec', GOOGLE_CLIENT_ID: 'cid' };
+  const enc1 = await encryptToken(env, 'refresh-123');
+  assert.notEqual(enc1, 'refresh-123');
+  assert.equal(await decryptToken(env, enc1), 'refresh-123');
+  await assert.rejects(decryptToken({ JWT_SECRET: 'other' }, enc1));
+  const st = await makeState(env, 'user-1');
+  assert.equal(await readState(env, st), 'user-1');
+  assert.equal(await readState(env, st + 'x'), null);
+  const u = new URL(authUrl(env, new Request('https://x.example/api/gcal/start'), st));
+  assert.equal(u.searchParams.get('scope'), SCOPE);
+  assert.equal(u.searchParams.get('access_type'), 'offline');
+  assert.equal(u.searchParams.get('redirect_uri'), 'https://x.example/api/gcal/callback');
+});

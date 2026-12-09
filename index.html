@@ -4923,14 +4923,24 @@
 
           <!-- Calendar -->
           <div class="sync-card glass" id="calendar-card">
-            <span class="sync-tag" style="background: var(--amber-soft); color: var(--amber);">Apple Calendar</span>
+            <span class="sync-tag" style="background: var(--amber-soft); color: var(--amber);">Calendars</span>
             <div>
               <h2 style="font-size: 17px; font-weight: 680; letter-spacing: -0.02em;">Calendar sync</h2>
               <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5;">
-                Add an event in either place and it shows up in the other. Both directions are one-way feeds, so Apple Calendar can take about an hour to show a change made in Lumen.
+                Keep one calendar for your job search instead of entering meetings twice. Google Calendar syncs both ways. The Apple Calendar options below are one-way feeds in each direction, so use them only if you do not want Google.
               </p>
             </div>
             <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="font-weight:680; font-size:14px;">Google Calendar <span class="chip">two-way</span></div>
+              <p style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin:0;">Lumen makes its own <strong>Lumen Job Search</strong> calendar in your Google account and keeps it in step with your events, both ways: add or change something in either place and the other follows within a few minutes. It can only see that one calendar, nothing else in your Google account. To see it on your iPhone, add your Google account in Settings, Calendar, Accounts.</p>
+              <div class="u-row8" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="gcal-connect">Connect Google Calendar</button>
+                <button type="button" class="btn btn-sm" id="gcal-now" style="display:none;">Sync now</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="gcal-off" style="display:none;">Disconnect</button>
+              </div>
+              <div id="gcal-status" style="font-size:12px; color:var(--text-tertiary);"></div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--divider); padding-top:14px;">
               <div style="font-weight:680; font-size:14px;">Lumen to Apple Calendar</div>
               <p style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin:0;">Subscribe once and your Lumen events appear in Calendar on your iPhone and Mac. Edit them in Lumen; Calendar shows them read-only.</p>
               <div class="u-row8" style="flex-wrap:wrap;">
@@ -5412,6 +5422,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (!skipCloud && typeof scheduleAutoSync === 'function') {
         scheduleAutoSync();
       }
+      if (!skipCloud && typeof scheduleGcalSync === 'function') scheduleGcalSync();
     }
 
     /* ==========================================================================
@@ -8618,7 +8629,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         homeOrder: state.homeOrder || ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
         homeLayout: state.homeLayout || null,
         profile: state.profile || {},
-        calendar: state.calendar ? { importUrl: state.calendar.importUrl || '' } : undefined,
+        calendar: state.calendar ? { importUrl: state.calendar.importUrl || '', gCal: state.calendar.gCal || '' } : undefined,
         baseResume: state.baseResume,
         baseResumeName: state.baseResumeName,
         updatedAt: state.updatedAt || new Date().toISOString()
@@ -8642,7 +8653,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (Array.isArray(data.homeOrder) && data.homeOrder.length) state.homeOrder = data.homeOrder;
       if (Array.isArray(data.homeLayout) && data.homeLayout.length) state.homeLayout = data.homeLayout;
       if (data.profile && typeof data.profile === 'object') state.profile = { ...state.profile, ...data.profile };
-      if (data.calendar && typeof data.calendar.importUrl === 'string') state.calendar = { ...(state.calendar || {}), importUrl: data.calendar.importUrl };
+      if (data.calendar && typeof data.calendar === 'object') state.calendar = { ...(state.calendar || {}), importUrl: data.calendar.importUrl || (state.calendar || {}).importUrl || '', gCal: data.calendar.gCal || (state.calendar || {}).gCal || '' };
       if (typeof data.baseResume === 'string') state.baseResume = data.baseResume;
       if (typeof data.baseResumeName === 'string') state.baseResumeName = data.baseResumeName;
       state.updatedAt = data.updatedAt || new Date().toISOString();
@@ -9621,6 +9632,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     function renderCalendarCard() {
       const out = $('#cal-feed-out');
       if (!out) return;
+      renderGcalCard();
       const cal = state.calendar || {};
       const input = $('#cal-import-url');
       if (input && document.activeElement !== input) input.value = cal.importUrl || '';
@@ -9641,7 +9653,95 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (rotate) toast('New link made. The old one no longer works');
       } catch (e) { toast(e.message); }
     }
+    /* ---- Google Calendar: two-way, through the server (OAuth tokens never reach the browser) ---- */
+    const gcalFlags = (window.__gcal = { busy: false, applying: false, timer: null });
+    const gcalPick = (e) => ({ id: e.id, title: e.title, date: e.date, time: e.time || '', notes: e.notes || '', gId: e.gId || '', gEtag: e.gEtag || '', gHash: e.gHash || '' });
+    async function gcalSync(silent = true) {
+      if (gcalFlags.busy || !state.sync.supaSession?.access_token || !navigator.onLine) return;
+      gcalFlags.busy = true;
+      const cal = state.calendar || {};
+      try {
+        const d = await calendarApi('/api/gcal/sync', {
+          tz: Intl.DateTimeFormat().resolvedOptions().timeZone, calendarId: cal.gCal || '', known: cal.gKnown || [],
+          events: (state.events || []).filter((e) => e.src !== 'ical' && e.title && e.date).map(gcalPick)
+        });
+        if (!d.connected) {
+          state.calendar = { ...cal, gConnected: false, gNeedsReconnect: Boolean(d.expired) };
+          saveState(true);
+          renderGcalCard();
+          if (!silent && d.expired) toast('Google Calendar needs to be connected again');
+          return;
+        }
+        const events = Array.isArray(state.events) ? state.events : [];
+        const dead = new Set(d.deletes);
+        let changed = d.updates.length + d.adds.length + d.deletes.length;
+        d.updates.forEach((u) => { const e = events.find((x) => x.id === u.id); if (e) Object.assign(e, u.set); });
+        const next = events.filter((e) => !dead.has(e.id));
+        d.adds.forEach((a) => next.unshift({
+          id: 'g_' + icalHash(a.gId), title: a.title, date: a.date, time: a.time, notes: a.notes, gId: a.gId, gEtag: a.gEtag, gHash: a.gHash,
+          type: /interview/i.test(a.title) ? 'Interview' : /coffee/i.test(a.title) ? 'Coffee Chat' : 'Meeting', round: '', jobId: '', personId: '', completed: false
+        }));
+        state.events = next;
+        state.calendar = { ...cal, gConnected: true, gNeedsReconnect: false, gCal: d.calendarId, gKnown: d.known, gLast: new Date().toISOString(), gError: d.failed ? `${d.failed} change(s) could not be sent to Google and will be retried` : '' };
+        if (changed) { gcalFlags.applying = true; try { saveState(); } finally { gcalFlags.applying = false; } renderCurrentView(); }
+        else saveState(true);
+        renderGcalCard();
+        if (!silent) toast(changed ? `Google Calendar synced · ${changed} change${changed === 1 ? '' : 's'}` : 'Google Calendar is up to date');
+      } catch (e) {
+        if (!silent) { state.calendar = { ...cal, gError: e.message }; renderGcalCard(); toast(e.message); }
+      } finally { gcalFlags.busy = false; }
+    }
+    function scheduleGcalSync() {
+      if (!(state.calendar || {}).gConnected || gcalFlags.applying) return;
+      clearTimeout(gcalFlags.timer);
+      gcalFlags.timer = setTimeout(() => gcalSync(true), 6000);
+    }
+    function renderGcalCard() {
+      const el = $('#gcal-status');
+      if (!el) return;
+      const cal = state.calendar || {};
+      const signedIn = Boolean(state.sync.supaSession?.access_token);
+      $('#gcal-connect').style.display = cal.gConnected ? 'none' : '';
+      $('#gcal-connect').textContent = cal.gNeedsReconnect ? 'Reconnect Google Calendar' : 'Connect Google Calendar';
+      $('#gcal-now').style.display = cal.gConnected ? '' : 'none';
+      $('#gcal-off').style.display = cal.gConnected ? '' : 'none';
+      el.style.color = cal.gError ? 'var(--red)' : 'var(--text-tertiary)';
+      el.textContent = cal.gError ? cal.gError
+        : cal.gConnected ? `Connected to the "Lumen Job Search" calendar${cal.gLast ? ' · last synced ' + new Date(cal.gLast).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''}`
+        : cal.gNeedsReconnect ? 'Google stopped honouring the connection. Connect again to resume.'
+        : signedIn ? '' : 'Sign in to Lumen first, then connect Google Calendar.';
+    }
+    async function gcalConnect() {
+      try {
+        const d = await calendarApi('/api/gcal/start', {});
+        window.location.href = d.url;
+      } catch (e) { toast(e.message); }
+    }
+    async function gcalDisconnect() {
+      if (!confirm('Disconnect Google Calendar? Your events stay in Lumen and in the Google calendar, but they stop syncing.')) return;
+      try {
+        await calendarApi('/api/gcal/disconnect', {});
+        (state.events || []).forEach((e) => { delete e.gId; delete e.gEtag; delete e.gHash; });
+        state.calendar = { ...(state.calendar || {}), gConnected: false, gNeedsReconnect: false, gCal: '', gKnown: [], gError: '', gLast: '' };
+        saveState();
+        renderGcalCard();
+        toast('Google Calendar disconnected');
+      } catch (e) { toast(e.message); }
+    }
+    /* Back from Google's consent screen */
+    function handleGcalReturn() {
+      const q = new URLSearchParams(location.search);
+      const r = q.get('gcal');
+      if (!r) return;
+      history.replaceState(null, '', location.pathname + location.hash);
+      if (r === 'connected') { state.calendar = { ...(state.calendar || {}), gConnected: true, gNeedsReconnect: false, gError: '' }; saveState(true); switchView('sync'); toast('Google Calendar connected'); setTimeout(() => gcalSync(false), 800); }
+      else toast(r === 'denied' ? 'Google Calendar was not connected' : 'Could not connect Google Calendar. Please try again.');
+    }
+
     function initCalendarCard() {
+      $('#gcal-connect')?.addEventListener('click', gcalConnect);
+      $('#gcal-now')?.addEventListener('click', () => gcalSync(false));
+      $('#gcal-off')?.addEventListener('click', gcalDisconnect);
       $('#cal-feed-show')?.addEventListener('click', () => showCalendarFeed(false));
       $('#cal-feed-rotate')?.addEventListener('click', () => { if (confirm('Make a new link? Apple Calendar will stop updating until you subscribe with the new one.')) showCalendarFeed(true); });
       $('#cal-feed-copy')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#cal-feed-url').value); toast('Link copied'); } catch { $('#cal-feed-url').select(); } });
@@ -11921,6 +12021,7 @@ create policy "Users manage own Lumen data"
 
     // Boot
     initCalendarCard();
+    handleGcalReturn();
     captureQuickSaveParams();
     applyTheme();
     updateSidebarStats();
@@ -11928,7 +12029,11 @@ create policy "Users manage own Lumen data"
     renderHome();
     handleSupabaseOAuthCallback().then(() => {
       const pulled = hasCloudConfig() && !window.location.hash.includes('access_token=') ? autoPullFromCloud(true) : Promise.resolve();
-      Promise.resolve(pulled).then(() => { if ((state.calendar || {}).importUrl && state.sync.supaSession?.access_token) importCalendarFromUrl(true); });
+      Promise.resolve(pulled).then(() => {
+        if ((state.calendar || {}).importUrl && state.sync.supaSession?.access_token) importCalendarFromUrl(true);
+        if ((state.calendar || {}).gConnected || (state.calendar || {}).gCal) gcalSync(true);
+      });
+      setInterval(() => { if (document.visibilityState === 'visible' && (state.calendar || {}).gConnected) gcalSync(true); }, 5 * 60 * 1000);
       launchPendingQuickSave();
     });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -12132,7 +12237,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v90';
+    const APP_VERSION = 'v91';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

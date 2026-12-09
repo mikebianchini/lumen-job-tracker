@@ -1,6 +1,16 @@
 {
-  "latest": "v90",
+  "latest": "v91",
   "releases": [
+    {
+      "version": "v91",
+      "date": "2026-12-09",
+      "title": "Google Calendar sync",
+      "highlights": [
+        "Connect Google Calendar and Lumen keeps a Lumen Job Search calendar in step with your events, both ways",
+        "Changes made in Google or on your phone show up in Lumen within minutes, and the reverse",
+        "Find it in Settings under Calendar sync"
+      ]
+    },
     {
       "version": "v90",
       "date": "2026-12-09",
