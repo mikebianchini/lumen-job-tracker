@@ -3927,6 +3927,14 @@
     .home-quick-row .btn { height: 44px; padding: 0 16px; }
     .home-quick .tq-preview { margin-top: 8px; min-height: 0; }
     .home-quick .tq-preview:empty { display: none; }
+    /* Add a person from Home: type a sentence, check the preview, save */
+    .hq-person { margin-top: 10px; padding: 14px; border-radius: var(--radius-lg); background: var(--glass-bg); border: 1px solid var(--glass-border-subtle); display: flex; flex-direction: column; gap: 10px; }
+    .hq-person-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+    .hq-person-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hq-person-grid .field { margin: 0; min-width: 0; }
+    .hq-person-grid .field.wide { grid-column: 1 / -1; }
+    .hq-person-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+    @media (max-width: 560px) { .hq-person-grid { grid-template-columns: 1fr; } .hq-person-actions .btn { flex: 1; } }
     .home-tabs { display: none; }
     .tab-n { margin-left: 6px; padding: 0 6px; min-width: 18px; border-radius: 999px; background: var(--glass-bg-subtle); color: var(--text-secondary); font-size: 12px; font-weight: 700; line-height: 18px; text-align: center; }
     .seg-btn.active .tab-n { background: var(--accent-soft); color: var(--accent-text); }
@@ -5835,14 +5843,16 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <button type="button" class="nl-more" data-nl-toggle hidden>${ui.homeSummaryOpen ? 'Show less' : 'Read more'}</button>
           <div class="home-quick">
             <div class="home-quick-row">
-              <input id="home-quick-input" class="input" type="text" autocomplete="off" enterkeyhint="done" aria-label="Add a task or event" placeholder="${t === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm'}" />
+              <input id="home-quick-input" class="input" type="text" autocomplete="off" enterkeyhint="done" aria-label="Add a task, event or person" placeholder="${homeQuickPlaceholder(t)}" />
               <div class="seg" role="group" aria-label="Add as">
                 <button type="button" class="seg-btn ${t === 'task' ? 'active' : ''}" data-hq-type="task" aria-pressed="${t === 'task'}">Task</button>
                 <button type="button" class="seg-btn ${t === 'event' ? 'active' : ''}" data-hq-type="event" aria-pressed="${t === 'event'}">Event</button>
+                <button type="button" class="seg-btn ${t === 'person' ? 'active' : ''}" data-hq-type="person" aria-pressed="${t === 'person'}">${ico('user', 13)} Person</button>
               </div>
-              <button type="button" class="btn btn-primary" id="home-quick-add">Add</button>
+              <button type="button" class="btn btn-primary" id="home-quick-add">${t === 'person' ? 'Preview' : 'Add'}</button>
             </div>
             <div class="tq-preview" id="home-quick-preview" aria-live="polite"></div>
+            <div id="home-person-draft"></div>
           </div>
         </section>
 
@@ -5860,6 +5870,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <div id="home-more-body"></div>
         </details>
         <div class="home-foot"><button type="button" class="btn btn-ghost btn-sm" data-home-arrange>${ico('layers', 14)} Rearrange sections</button></div>`;
+      renderHomePersonDraft();
       const sumEl = dash.querySelector('.nl-summary');
       const moreBtn = dash.querySelector('[data-nl-toggle]');
       if (sumEl && moreBtn) moreBtn.hidden = !window.matchMedia('(max-width: 980px)').matches || (!ui.homeSummaryOpen && sumEl.scrollHeight <= sumEl.clientHeight + 1);
@@ -5934,11 +5945,15 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           ui.homeQuickManual = true;
           document.querySelectorAll('[data-hq-type]').forEach((b) => { const on = b.dataset.hqType === ui.homeQuickType; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
           const input = document.getElementById('home-quick-input');
-          if (input) { input.placeholder = ui.homeQuickType === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm'; input.focus(); }
+          syncHomeQuickType();
+          if (input) input.focus();
           updateHomeQuickPreview();
           return;
         }
         if (t.closest('#home-quick-add')) { submitHomeQuick(); return; }
+        if (t.closest('[data-hp-save]')) { saveHomePersonDraft(); return; }
+        if (t.closest('[data-hp-cancel]')) { ui.homePersonDraft = null; renderHomePersonDraft(); document.getElementById('home-quick-input')?.focus(); return; }
+        if (t.closest('[data-hp-more]')) { const d = ui.homePersonDraft; if (d) { ui.homePersonDraft = null; renderHomePersonDraft(); openPersonModal({ name: d.name, title: d.title, company: d.company, roleType: d.roleType, email: d.email, phone: d.phone, linkedin: d.linkedin, lastContact: '', followUpDate: '', notes: '' }); } return; }
         const op = t.closest('[data-open-person]');
         if (op && !t.closest('a, button, select, label, input')) { ui.selectedPersonId = op.dataset.openPerson; switchView('people'); ui.mobileDetailOpen = true; renderPeople(); return; }
         const opb = t.closest('button[data-open-person]');
@@ -5946,9 +5961,15 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const oj = t.closest('[data-open-job]');
         if (oj) { ui.selectedJobId = oj.dataset.openJob; switchView('jobs'); ui.mobileDetailOpen = true; renderJobs(); return; }
       });
-      document.addEventListener('input', (e) => { if (e.target && e.target.id === 'home-quick-input') updateHomeQuickPreview(); });
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'home-quick-input') updateHomeQuickPreview();
+        const f = e.target && e.target.dataset && e.target.dataset.hpField;
+        if (f && ui.homePersonDraft) ui.homePersonDraft[f] = e.target.value;
+      });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && e.target && e.target.id === 'home-quick-input') { e.preventDefault(); submitHomeQuick(); }
+        else if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.hpField && e.target.tagName !== 'TEXTAREA') { e.preventDefault(); saveHomePersonDraft(); }
+        else if (e.key === 'Escape' && ui.homePersonDraft && e.target && e.target.closest && e.target.closest('#home-person-draft')) { ui.homePersonDraft = null; renderHomePersonDraft(); document.getElementById('home-quick-input')?.focus(); }
       });
       document.addEventListener('toggle', (e) => { if (e.target && e.target.id === 'home-more') ui.homeMoreOpen = e.target.open; }, true);
     })();
@@ -5958,19 +5979,195 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const el = document.getElementById('home-quick-preview');
       if (!input || !el) return;
       if (!ui.homeQuickManual && input.value.trim()) {
-        const det = parseQuickTask(input.value).type;
+        const det = looksLikePerson(input.value) ? 'person' : parseQuickTask(input.value).type;
         if (det !== ui.homeQuickType) { ui.homeQuickType = det; syncHomeQuickType(); }
       }
+      if (ui.homeQuickType === 'person') { el.innerHTML = input.value.trim() ? personChipsHTML(parsePersonText(input.value)) : '<span class="tq-hint">Tip: type who you met, e.g. "Met Sarah Chen, recruiter at Stripe, follow up next week". You will review it before it is saved.</span>'; return; }
       el.innerHTML = input.value.trim() ? quickPreviewHTML(resolvedQuick(input.value, ui.homeQuickType, {}, ui.homeQuickManual)) : '';
+    }
+    function homeQuickPlaceholder(t) {
+      return t === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am'
+        : t === 'person' ? 'Add a person, e.g. Met Sarah Chen, recruiter at Stripe, follow up next week'
+        : 'Add a task, e.g. Call Maya tomorrow at 3pm';
+    }
+
+    /* ---- Add a person from one sentence ---- */
+    /* @person-parser:start */
+    const PERSON_TITLE_WORDS = /\b(recruiter|recruiting|talent|sourcer|manager|engineer|developer|designer|director|head|lead|vp|vice president|president|founder|co-?founder|ceo|cto|cfo|coo|cpo|partner|analyst|consultant|scientist|researcher|architect|producer|strategist|specialist|coordinator|associate|executive|officer|principal|intern|professor|advisor|mentor|writer|editor)\b/i;
+    function titleCaseWords(t) { return String(t || '').replace(/\b([a-z])([a-z']*)/g, (m, a, b) => (/^(of|and|the|at|for|in|to)$/.test(m) ? m : a.toUpperCase() + b)); }
+    function looksLikePerson(raw) {
+      const t = String(raw || '').trim();
+      return /^(met|meet)\s+[a-z]/i.test(t) && !/^meet(ing)?\s+(at|on|with)\b/i.test(t) && /^met\b/i.test(t)
+        || /^(add|new)\s+(a\s+)?(contact|person)\b/i.test(t)
+        || /^(spoke|talked|chatted)\s+(to|with)\s+[a-z]/i.test(t)
+        || /^(got\s+)?(an\s+)?intro(duced)?\s+(to|with)\b/i.test(t)
+        || /[\w.+-]+@[\w-]+\.[\w.-]+/.test(t) && !/\b(email|e-mail|send|reply|message)\b/i.test(t)
+        || /linkedin\.com\/in\//i.test(t);
+    }
+    function parsePersonText(raw) {
+      let text = String(raw || '').trim();
+      const out = { name: '', title: '', company: '', roleType: '', email: '', phone: '', linkedin: '', note: '', followUp: '', metToday: false };
+      if (!text) return out;
+      let m;
+      if ((m = text.match(/https?:\/\/(?:[\w-]+\.)?linkedin\.com\/in\/[^\s,;)]+/i))) { out.linkedin = m[0].replace(/[.]+$/, ''); text = text.replace(m[0], ' '); }
+      if ((m = text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/))) { out.email = m[0]; text = text.replace(m[0], ' '); }
+      if ((m = text.match(/(?:\+?\d[\d\s().-]{8,}\d)/))) { out.phone = m[0].trim(); text = text.replace(m[0], ' '); }
+      /* follow-up clause: "follow up next week", "remind me Friday", "check in in 2 weeks" */
+      if ((m = text.match(/(?:[,;.]\s*|\s+(?:and\s+)?)((?:follow[ -]?up|remind me|check in|circle back|reach back out|reconnect|catch up|ping (?:her|him|them))\b.*)$/i))) {
+        const due = parseQuickTask(m[1]).due;
+        if (due) out.followUp = due; else out.note = m[1].trim();
+        text = text.slice(0, m.index);
+      }
+      text = text.replace(/\s{2,}/g, ' ').trim().replace(/[,;.\s]+$/, '');
+      if (/^(met|spoke\s+(?:to|with)|talked\s+(?:to|with)|chatted\s+(?:to|with)|coffee\s+with|lunch\s+with|intro(?:duced)?\s+(?:to|with)|got an intro to)\b/i.test(text)) out.metToday = true;
+      text = text.replace(/^(?:i\s+)?(?:just\s+)?(?:met|meeting|spoke\s+(?:to|with)|talked\s+(?:to|with)|chatted\s+(?:to|with)|coffee\s+with|lunch\s+with|got\s+(?:an\s+)?intro(?:duced)?\s+(?:to|with)|intro(?:duced)?\s+(?:to|with)|add(?:\s+a)?\s+(?:new\s+)?(?:contact|person)(?:\s*[:\-–])?|new\s+(?:contact|person)(?:\s*[:\-–])?)\s+/i, '').trim();
+      /* name: a run of capitalised words, else the first two words */
+      const nameRe = /^((?:\p{Lu}[\p{L}'’.-]*)(?:\s+\p{Lu}[\p{L}'’.-]*){0,3})/u;
+      let rest = '';
+      if ((m = text.match(nameRe)) && !/^(?:The|A|An|At|From)\b/.test(m[1])) {
+        let words = m[1].split(/\s+/);
+        /* "Maya Patel Stripe recruiter" is ambiguous; keep at most first and last names */
+        if (words.length > 3 || (words.length === 3 && PERSON_TITLE_WORDS.test(words[2]))) words = words.slice(0, 2);
+        out.name = words.join(' ');
+        rest = text.slice(text.indexOf(words[words.length - 1]) + words[words.length - 1].length);
+      } else {
+        const w = text.split(/\s+/);
+        const n = Math.min(2, w.findIndex((x) => /^(at|from|is|a|an|the|,)$/i.test(x)) === -1 ? 2 : w.findIndex((x) => /^(at|from|is|a|an|the|,)$/i.test(x)));
+        out.name = titleCaseWords(w.slice(0, Math.max(1, n)).join(' ').replace(/[,;]+$/, ''));
+        rest = w.slice(Math.max(1, n)).join(' ');
+      }
+      rest = rest.replace(/^[\s,;:()\-–—]+/, '').replace(/^(?:is|who is|she'?s|he'?s|they'?re|works?\s+as|works?\s+at|currently)\s+/i, '').replace(/^(?:an?|the)\s+/i, '');
+      const chunks = rest.split(/\s*[,;]\s*|\s+[-–—]\s+|\s*\(|\)\s*/).map((c) => c.trim()).filter(Boolean);
+      const first = chunks.shift() || '';
+      const at = first.match(/^(.*?)\s+(?:at|@|from)\s+(.+)$/i);
+      if (at) { out.title = at[1].trim(); out.company = at[2].trim(); }
+      else if (/^(?:at|@|from|with|of)\s+/i.test(first)) out.company = first.replace(/^(?:at|@|from|with|of)\s+/i, '').trim();
+      else if (/^(?:referral|referrer|friend|peer|mentor|colleague|classmate|contact)$/i.test(first)) { /* a label, not a company */ }
+      else if (PERSON_TITLE_WORDS.test(first)) out.title = first;
+      else out.company = first;
+      if (!out.title && chunks.length && PERSON_TITLE_WORDS.test(chunks[0]) && !/^(?:at|@|from)\s/i.test(chunks[0])) {
+        const parts = chunks.shift().split(/\s+(?=for\b)/i);
+        out.title = parts[0];
+        if (parts[1]) chunks.unshift(parts[1]);
+      }
+      if (!out.company && (m = (rest + ' ' + chunks.join(' ')).match(/\b(?:works?\s+(?:at|for)|at|@|from)\s+(\p{Lu}[\p{L}&.'’-]*(?:\s+\p{Lu}[\p{L}&.'’-]*)*)/u))) out.company = m[1];
+      /* company runs to the first connecting word; the rest becomes a note */
+      if ((m = out.company.match(/^(.+?)\s+(?:and|who|she|he|they|about|on|where|but|so|because|after|before|when|via|through)\s+(.+)$/i))) { out.company = m[1].trim(); out.note = [m[2].trim(), out.note].filter(Boolean).join('. '); }
+      if (!at && out.company && PERSON_TITLE_WORDS.test(out.company) && !out.title) { out.title = out.company; out.company = ''; }
+      out.title = titleCaseWords(out.title.replace(/[.]+$/, ''));
+      out.company = out.company.replace(/[.]+$/, '');
+      if (out.company && out.company === out.company.toLowerCase()) out.company = titleCaseWords(out.company);
+      const extra = chunks.join('. ');
+      if (extra) out.note = [extra, out.note].filter(Boolean).join('. ');
+      const hay = (out.title + ' ' + raw).toLowerCase();
+      const wanted = /recruit|talent|sourcer/.test(hay) ? 'Recruiter' : /hiring manager|hiring/.test(hay) ? 'Hiring Manager' : /referr/.test(hay) ? 'Referral' : 'Peer / Coffee Chat';
+      out.roleType = (typeof PEOPLE_ROLES !== 'undefined' && PEOPLE_ROLES.length ? (PEOPLE_ROLES.find((r) => r.toLowerCase() === wanted.toLowerCase()) || PEOPLE_ROLES.find((r) => r.toLowerCase().includes(wanted.split(' ')[0].toLowerCase())) || PEOPLE_ROLES[0]) : wanted);
+      return out;
+    }
+    /* @person-parser:end */
+    function personChipsHTML(d) {
+      const bits = [`<span class="tq-chip">${ico('user', 12)} ${esc(d.name || 'Name?')}</span>`];
+      if (d.title) bits.push(`<span class="tq-chip">${esc(d.title)}</span>`);
+      if (d.company) bits.push(`<span class="tq-chip">${ico('briefcase', 12)} ${esc(d.company)}</span>`);
+      if (d.roleType && d.roleType.toLowerCase() !== String(d.title || '').toLowerCase()) bits.push(`<span class="tq-chip">${esc(d.roleType)}</span>`);
+      if (d.followUp) bits.push(`<span class="tq-chip">${ico('calendar', 12)} Follow up ${esc(taskDue({ due: d.followUp }).label)}</span>`);
+      return bits.join('');
+    }
+    /* Optional: refine with the user's own OpenAI or Gemini key (the same one Resume Studio uses). Local parsing is the fallback. */
+    async function parsePersonWithAI(raw, local) {
+      const key = String(state.sync?.aiApiKey || '').trim();
+      if (!key) return null;
+      const prompt = `Extract one networking contact from the note below. Reply with ONLY a JSON object with string keys: name, title, company, email, phone, linkedin, category (one of: ${PEOPLE_ROLES.join(' | ')}), note (anything else worth remembering, short), followUp (a date as YYYY-MM-DD or empty; today is ${localToday()}). Use empty strings for unknown values. Do not invent details.\n\nNOTE: ${raw}`;
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 12000);
+      try {
+        let txt = '';
+        if (key.startsWith('sk-')) {
+          const res = await fetch('https://api.openai.com/v1/chat/completions', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` }, body: JSON.stringify({ model: 'gpt-4o-mini', temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'user', content: prompt }] }) });
+          const data = await res.json();
+          if (data.error) return null;
+          txt = data.choices?.[0]?.message?.content || '';
+        } else {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } }) });
+          const data = await res.json();
+          if (!res.ok || data.error) return null;
+          txt = (data.candidates?.[0]?.content?.parts || []).map((p) => p.text || '').join('');
+        }
+        const j = JSON.parse(txt.replace(/^```(?:json)?|```$/g, '').trim());
+        if (!j || !String(j.name || '').trim()) return null;
+        const s2 = (v) => String(v == null ? '' : v).trim();
+        const cat = PEOPLE_ROLES.find((r) => r.toLowerCase() === s2(j.category).toLowerCase()) || local.roleType;
+        const fu = /^\d{4}-\d{2}-\d{2}$/.test(s2(j.followUp)) && toISO(parseISO(s2(j.followUp))) === s2(j.followUp) ? s2(j.followUp) : local.followUp;
+        return { ...local, name: s2(j.name), title: s2(j.title) || local.title, company: s2(j.company) || local.company, email: s2(j.email) || local.email, phone: s2(j.phone) || local.phone, linkedin: s2(j.linkedin) || local.linkedin, roleType: cat, note: s2(j.note), followUp: fu };
+      } catch { return null; } finally { clearTimeout(timer); }
+    }
+    function renderHomePersonDraft() {
+      const host = document.getElementById('home-person-draft');
+      if (!host) return;
+      const d = ui.homePersonDraft;
+      if (!d) { host.innerHTML = ''; return; }
+      const f = (key, label, ph, type = 'text', wide = false) => `<div class="field ${wide ? 'wide' : ''}"><label for="hp-${key}">${label}</label><input id="hp-${key}" class="input" type="${type}" data-hp-field="${key}" value="${esc(d[key] || '')}" placeholder="${esc(ph)}" /></div>`;
+      host.innerHTML = `<div class="hq-person" role="group" aria-label="Review new contact">
+        <div class="hq-person-head"><span>${ico('user', 15)} Review before saving${d.ai ? ' · read with your AI key' : ''}</span></div>
+        <div class="hq-person-grid">
+          ${f('name', 'Full name *', 'Jordan Lee')}
+          ${f('company', 'Company', 'Stripe')}
+          ${f('title', 'Title', 'Recruiter')}
+          <div class="field"><label for="hp-roleType">Category</label><select id="hp-roleType" class="select" data-hp-field="roleType">${roleOptionsHTML(d.roleType, false)}</select></div>
+          ${f('email', 'Email', 'name@company.com', 'email')}
+          ${f('phone', 'Phone', '(555) 123-4567', 'tel')}
+          ${f('followUp', 'Follow up on', '', 'date')}
+          ${f('note', 'Note', 'How you met, what to ask next time', 'text')}
+        </div>
+        <div class="hq-person-actions">
+          <button type="button" class="btn btn-ghost" data-hp-cancel>Cancel</button>
+          <button type="button" class="btn" data-hp-more>More details</button>
+          <button type="button" class="btn btn-primary" data-hp-save>Save contact</button>
+        </div>
+      </div>`;
+    }
+    async function submitHomePerson() {
+      const input = document.getElementById('home-quick-input');
+      const raw = input.value.trim();
+      const local = parsePersonText(raw);
+      ui.homePersonDraft = { ...local, ai: false };
+      if (String(state.sync?.aiApiKey || '').trim()) {
+        const btn = document.getElementById('home-quick-add');
+        if (btn) { btn.disabled = true; btn.textContent = 'Reading…'; }
+        const ai = await parsePersonWithAI(raw, local);
+        if (ai) ui.homePersonDraft = { ...ai, ai: true };
+        const b2 = document.getElementById('home-quick-add');
+        if (b2) { b2.disabled = false; b2.textContent = 'Preview'; }
+      }
+      renderHomePersonDraft();
+      document.getElementById('hp-name')?.focus();
+    }
+    function saveHomePersonDraft() {
+      const d = ui.homePersonDraft;
+      if (!d) return;
+      if (!String(d.name || '').trim()) { const el = document.getElementById('hp-name'); el?.classList.add('input-error'); el?.focus(); toast('Please enter a name'); return; }
+      const person = createPersonRecord({ name: d.name.trim(), company: (d.company || '').trim(), title: (d.title || '').trim(), roleType: d.roleType || PEOPLE_ROLES[0] || '', email: (d.email || '').trim(), phone: (d.phone || '').trim(), linkedin: (d.linkedin || '').trim(), lastContact: d.metToday ? localToday() : '', followUpDate: '', notes: '' }, (d.note || '').trim());
+      if (d.followUp) addTask({ title: `Follow up with ${person.name}`, kind: person.email ? 'email' : 'message', due: d.followUp, personId: person.id });
+      ui.homePersonDraft = null;
+      const input = document.getElementById('home-quick-input');
+      if (input) input.value = '';
+      ui.homeQuickManual = false;
+      saveState();
+      renderCurrentView();
+      toast(`${person.name} added${d.followUp ? ' · follow-up set' : ''}`, { label: 'View', run: () => { ui.selectedPersonId = person.id; ui.mobileDetailOpen = true; switchView('people'); renderPeople(); } });
+      setTimeout(() => document.getElementById('home-quick-input')?.focus(), 50);
     }
     function syncHomeQuickType() {
       document.querySelectorAll('[data-hq-type]').forEach((b) => { const on = b.dataset.hqType === ui.homeQuickType; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
       const input = document.getElementById('home-quick-input');
-      if (input) input.placeholder = ui.homeQuickType === 'event' ? 'Add an event, e.g. Coffee with Sam Friday at 10am' : 'Add a task, e.g. Call Maya tomorrow at 3pm';
+      if (input) input.placeholder = homeQuickPlaceholder(ui.homeQuickType);
+      const add = document.getElementById('home-quick-add');
+      if (add) add.textContent = ui.homeQuickType === 'person' ? 'Preview' : 'Add';
     }
     function submitHomeQuick() {
       const input = document.getElementById('home-quick-input');
       if (!input || !input.value.trim()) { input?.focus(); return; }
+      if (ui.homeQuickType === 'person') { submitHomePerson(); return; }
       const { r, when } = createQuickItem(input.value, ui.homeQuickType, {}, ui.homeQuickManual);
       ui.homeQuickManual = false;
       toast(r.type === 'event' ? `Event added · ${when}` : (r.due ? `Task added · ${when}` : 'Task added'));
@@ -9728,6 +9925,26 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       return fallback;
     }
 
+    /* One place that creates a contact (used by the New Contact form and Home quick-add) */
+    function createPersonRecord(payload, noteText) {
+      const newPerson = { id: uid('person'), ...payload };
+      state.people.unshift(newPerson);
+      if (noteText) addPersonNote(newPerson, noteText, 'Note', { logContact: false });
+      logActivity({
+        kind: 'person',
+        title: `Added contact ${payload.name}`,
+        detail: [payload.roleType, payload.title, payload.company].filter(Boolean).join(' · '),
+        targetType: 'person',
+        targetId: newPerson.id
+      });
+      // Auto-link if company matches an existing job
+      state.jobs.forEach((j) => {
+        if (payload.company && j.company.toLowerCase() === payload.company.toLowerCase()) {
+          j.personIds = [...new Set([...(j.personIds || []), newPerson.id])];
+        }
+      });
+      return newPerson;
+    }
     window.openPersonModal = function (existing = null) {
       const p = existing || {
         name: '', title: '', company: '', roleType: 'Recruiter', email: '', linkedin: '',
@@ -9852,22 +10069,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           if (noteText) addPersonNote(existing, noteText, 'Note', { logContact: false });
           toast(noteText ? 'Contact updated, note added' : 'Contact updated');
         } else {
-          const newPerson = { id: uid('person'), ...payload };
-          state.people.unshift(newPerson);
-          if (noteText) addPersonNote(newPerson, noteText, 'Note', { logContact: false });
-          logActivity({
-            kind: 'person',
-            title: `Added contact ${payload.name}`,
-            detail: [payload.roleType, payload.title, payload.company].filter(Boolean).join(' · '),
-            targetType: 'person',
-            targetId: newPerson.id
-          });
-          // Auto-link if company matches an existing job
-          state.jobs.forEach((j) => {
-            if (payload.company && j.company.toLowerCase() === payload.company.toLowerCase()) {
-              j.personIds = [...new Set([...(j.personIds || []), newPerson.id])];
-            }
-          });
+          const newPerson = createPersonRecord(payload, noteText);
           ui.selectedPersonId = newPerson.id;
           ui.mobileDetailOpen = true;
           toast('Contact added');
@@ -11656,8 +11858,8 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v88';
-    const APP_VERSION_DATE = '2026-12-08';
+    const APP_VERSION = 'v89';
+    const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
       if (!el) return;
