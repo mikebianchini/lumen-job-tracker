@@ -1544,7 +1544,26 @@
 
     .sync-hero {
       margin-bottom: 14px;
+      /* Stack the app info above the appearance controls so neither squeezes the other */
+      flex-direction: column;
+      align-items: stretch;
+      gap: 14px;
     }
+
+    .sync-app-showcase > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .sync-hero-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 14px;
+      border-top: 1px solid var(--divider);
+    }
+    .sync-hero-controls > .bg-picker { flex: 0 1 auto; flex-wrap: wrap; min-width: 0; }
 
     .sync-app-showcase {
       display: flex;
@@ -4802,7 +4821,7 @@
               </div>
             </div>
           </div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;">
+          <div class="sync-hero-controls">
             <button type="button" class="btn btn-sm" id="settings-theme-btn">Light / Dark</button>
             <div class="bg-picker" title="Which side of the top bar the account and settings buttons sit on">
               <span style="font-size: 12px; font-weight: 600; color: var(--text-tertiary);">Top buttons</span>
@@ -12254,7 +12273,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v93';
+    const APP_VERSION = 'v94';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

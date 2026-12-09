@@ -1,6 +1,14 @@
 {
-  "latest": "v93",
+  "latest": "v94",
   "releases": [
+    {
+      "version": "v94",
+      "date": "2026-12-09",
+      "title": "Tidier Settings header",
+      "highlights": [
+        "The app info and appearance controls at the top of Settings no longer squeeze each other or run off the edge"
+      ]
+    },
     {
       "version": "v93",
       "date": "2026-12-09",
