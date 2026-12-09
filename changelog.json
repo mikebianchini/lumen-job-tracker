@@ -1,6 +1,15 @@
 {
-  "latest": "v96",
+  "latest": "v97",
   "releases": [
+    {
+      "version": "v97",
+      "date": "2026-12-09",
+      "title": "Google Calendar confirmation",
+      "highlights": [
+        "After you connect Google Calendar, Lumen shows a confirmation with how many events synced",
+        "The status line in Settings shows a green check while connected"
+      ]
+    },
     {
       "version": "v96",
       "date": "2026-12-09",

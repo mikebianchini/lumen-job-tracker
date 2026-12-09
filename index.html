@@ -9943,7 +9943,13 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         if (changed) { gcalFlags.applying = true; try { saveState(); } finally { gcalFlags.applying = false; } renderCurrentView(); }
         else saveState(true);
         renderGcalCard();
-        if (!silent) toast(changed ? `Google Calendar synced · ${changed} change${changed === 1 ? '' : 's'}` : 'Google Calendar is up to date');
+        if (cal.gWelcome) {
+          state.calendar = { ...state.calendar, gWelcome: false };
+          saveState(true);
+          renderGcalCard();
+          const sent = (state.events || []).filter((e) => e.gId).length;
+          toast(`Google Calendar connected \u00b7 "Lumen Job Search" calendar ready${sent ? ' \u00b7 ' + sent + ' event' + (sent === 1 ? '' : 's') + ' synced' : ''}`, { label: 'View', run: () => switchView('sync') });
+        } else if (!silent) toast(changed ? `Google Calendar synced · ${changed} change${changed === 1 ? '' : 's'}` : 'Google Calendar is up to date');
       } catch (e) {
         if (!silent) { state.calendar = { ...cal, gError: e.message }; renderGcalCard(); toast(e.message); }
       } finally { gcalFlags.busy = false; }
@@ -9962,9 +9968,9 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $('#gcal-connect').textContent = cal.gNeedsReconnect ? 'Reconnect Google Calendar' : 'Connect Google Calendar';
       $('#gcal-now').style.display = cal.gConnected ? '' : 'none';
       $('#gcal-off').style.display = cal.gConnected ? '' : 'none';
-      el.style.color = cal.gError ? 'var(--red)' : 'var(--text-tertiary)';
+      el.style.color = cal.gError ? 'var(--red)' : cal.gConnected ? 'var(--green, #2e9e5b)' : 'var(--text-tertiary)';
       el.textContent = cal.gError ? cal.gError
-        : cal.gConnected ? `Connected to the "Lumen Job Search" calendar${cal.gLast ? ' · last synced ' + new Date(cal.gLast).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''}`
+        : cal.gConnected ? `\u2713 Connected to the "Lumen Job Search" calendar${cal.gLast ? ' · last synced ' + new Date(cal.gLast).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''}`
         : cal.gNeedsReconnect ? 'Google stopped honouring the connection. Connect again to resume.'
         : signedIn ? '' : 'Sign in to Lumen first, then connect Google Calendar.';
     }
@@ -9991,7 +9997,13 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const r = q.get('gcal');
       if (!r) return;
       history.replaceState(null, '', location.pathname + location.hash);
-      if (r === 'connected') { state.calendar = { ...(state.calendar || {}), gConnected: true, gNeedsReconnect: false, gError: '' }; saveState(true); switchView('sync'); toast('Google Calendar connected'); setTimeout(() => gcalSync(false), 800); }
+      if (r === 'connected') {
+        /* gWelcome makes the first successful sync show the confirmation, even if the toast would have fired behind the sign-in gate */
+        state.calendar = { ...(state.calendar || {}), gConnected: true, gNeedsReconnect: false, gError: '', gWelcome: true };
+        saveState(true);
+        setTimeout(() => switchView('sync'), 300);
+        setTimeout(() => { toast('Google Calendar connected'); gcalSync(false); }, 1200);
+      }
       else toast(r === 'denied' ? 'Google Calendar was not connected' : 'Could not connect Google Calendar. Please try again.');
     }
 
@@ -12494,7 +12506,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v96';
+    const APP_VERSION = 'v97';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
