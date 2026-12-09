@@ -1,6 +1,16 @@
 {
-  "latest": "v88",
+  "latest": "v89",
   "releases": [
+    {
+      "version": "v89",
+      "date": "2026-12-09",
+      "title": "Add people from Home",
+      "highlights": [
+        "New Person option in the Home quick-add bar",
+        "Type a sentence like Met Sarah Chen, recruiter at Stripe, follow up next week and review the details before saving",
+        "Sets a follow-up task automatically when you mention one"
+      ]
+    },
     {
       "version": "v88",
       "date": "2026-12-08",
