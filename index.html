@@ -4464,6 +4464,157 @@
     @media (max-width: 400px) and (pointer: coarse) {
       .task-row .task-actions .task-act[data-open-person] { display: none; }
     }
+
+    /* v95: Liquid Glass bottom tab bar.
+       One consolidated layer: translucent blurred material, specular rim, a glass pill behind the
+       selected tab, a polished Add button, and solid fallbacks. Behaviour and markup are unchanged. */
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar {
+      --lg-tab-bg-a: rgba(255, 255, 255, 0.66);
+      --lg-tab-bg-b: rgba(247, 248, 252, 0.46);
+      --lg-tab-rim: rgba(255, 255, 255, 0.7);
+      --lg-tab-ring: rgba(255, 255, 255, 0.92);
+      --lg-pill-a: rgba(255, 255, 255, 0.9);
+      --lg-pill-b: rgba(255, 255, 255, 0.55);
+      --lg-pill-edge: rgba(255, 255, 255, 0.95);
+      --lg-label: #3b3b40;
+      width: min(440px, calc(100% - 28px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+      bottom: max(14px, calc(env(safe-area-inset-bottom, 0px) + 6px));
+      gap: 2px; padding: 6px; border-radius: 999px; isolation: isolate;
+      background: linear-gradient(180deg, var(--lg-tab-bg-a) 0%, var(--lg-tab-bg-b) 100%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.03); backdrop-filter: blur(28px) saturate(180%) brightness(1.03);
+      border: 0;
+      box-shadow:
+        inset 0 0 0 1px var(--lg-tab-rim),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px rgba(20, 30, 60, 0.07),
+        0 1px 2px rgba(20, 30, 60, 0.08),
+        0 8px 24px -6px rgba(20, 30, 60, 0.22),
+        0 22px 44px -16px rgba(20, 30, 60, 0.28);
+    }
+    [data-theme="dark"] body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar {
+      --lg-tab-bg-a: rgba(58, 61, 76, 0.62);
+      --lg-tab-bg-b: rgba(26, 28, 38, 0.5);
+      --lg-tab-rim: rgba(255, 255, 255, 0.16);
+      --lg-tab-ring: rgba(36, 38, 50, 0.95);
+      --lg-pill-a: rgba(255, 255, 255, 0.2);
+      --lg-pill-b: rgba(255, 255, 255, 0.08);
+      --lg-pill-edge: rgba(255, 255, 255, 0.3);
+      --lg-label: #d9dae2;
+      box-shadow:
+        inset 0 0 0 1px var(--lg-tab-rim),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+        0 1px 2px rgba(0, 0, 0, 0.4),
+        0 10px 28px -6px rgba(0, 0, 0, 0.6),
+        0 24px 48px -16px rgba(0, 0, 0, 0.7);
+    }
+    /* Specular sheen: a soft light band across the top edge, like light catching the glass */
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+      background:
+        radial-gradient(120% 90% at 18% -30%, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0) 55%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 46%);
+    }
+    [data-theme="dark"] body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar::before {
+      background:
+        radial-gradient(120% 90% at 18% -30%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 55%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 46%);
+    }
+
+    /* Tabs: 44pt+ targets, icon over label, a glass pill behind the selected one */
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab {
+      position: relative; isolation: isolate; min-height: 56px; min-width: 44px; padding: 7px 2px 6px; gap: 2px;
+      justify-content: flex-end; align-self: stretch; border-radius: 999px; background: none; box-shadow: none;
+      color: var(--lg-label); font-size: 12px; font-weight: 600; letter-spacing: 0.01em; line-height: 1.2;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab svg {
+      width: 22px; height: 22px; padding: 0; background: none; box-shadow: none; stroke-width: 1.8; animation: none;
+    }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab.active { color: var(--accent-text); background: none; box-shadow: none; }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab.active svg { stroke-width: 2.1; transform: none; }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before {
+      content: ""; position: absolute; inset: 1px 2px; z-index: -1; border-radius: 999px; pointer-events: none;
+      background: linear-gradient(180deg, var(--lg-pill-a) 0%, var(--lg-pill-b) 100%);
+      box-shadow: inset 0 0 0 1px var(--lg-pill-edge), inset 0 1.5px 0 rgba(255, 255, 255, 0.9), 0 4px 12px -4px rgba(20, 30, 60, 0.22);
+      opacity: 0; transform: scale(0.82);
+    }
+    [data-theme="dark"] body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before {
+      box-shadow: inset 0 0 0 1px var(--lg-pill-edge), inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px -4px rgba(0, 0, 0, 0.55);
+    }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab.active::before { opacity: 1; transform: none; }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab:focus-visible { outline: 2px solid var(--accent-text); outline-offset: -2px; }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab.tab-add { color: var(--lg-label); }
+
+    /* Add: a glossy crimson glass button */
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-add svg {
+      width: 40px; height: 40px; padding: 9px; margin-top: -7px; border-radius: 50%; stroke-width: 2.4; color: #fff;
+      background: linear-gradient(180deg, #f2224f 0%, #d90a3c 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -1.5px 1px rgba(90, 0, 20, 0.22),
+        0 0 0 1px rgba(150, 0, 35, 0.35),
+        0 6px 14px -4px rgba(217, 10, 60, 0.6);
+    }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-add::before { display: none; }
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-add[aria-expanded="true"] svg { transform: rotate(45deg); }
+
+    /* Badge: tucked against the top-right of the icon, ringed in the bar's own tone, AA contrast (white on #d90a3c) */
+    body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-badge {
+      top: 3px; right: auto; left: calc(50% + 5px); min-width: 18px; height: 18px; padding: 0 5px;
+      background: #d90a3c; color: #fff; font-size: 12px; font-weight: 700; line-height: 18px;
+      box-shadow: 0 0 0 2px var(--lg-tab-ring), 0 2px 4px rgba(150, 0, 35, 0.35);
+      pointer-events: none;
+    }
+
+    /* Hover only where a real pointer exists (desktop), never sticky on touch */
+    @media (hover: hover) and (pointer: fine) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab:not(.active):not(.tab-add):hover::before { opacity: 0.5; transform: none; }
+    }
+
+    /* Motion: transform and opacity only, tied to user action, nothing idle */
+    @media (prefers-reduced-motion: no-preference) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab { transition: transform 0.18s var(--ease-spring), color 0.2s ease; }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before { transition: opacity 0.22s ease, transform 0.34s cubic-bezier(0.34, 1.4, 0.64, 1); }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab svg { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab:active { transform: scale(0.93); }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab.active:not(.tab-add) svg { animation: tabPop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-add:active svg { transform: scale(0.9); }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-add[aria-expanded="true"]:active svg { transform: rotate(45deg) scale(0.9); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab, body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before,
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab svg { transition: none; animation: none; }
+    }
+
+    /* Narrow phones: keep labels readable, never below 11px */
+    @media (max-width: 360px) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab { font-size: 11px; letter-spacing: 0; }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .tab-badge { left: calc(50% + 3px); }
+    }
+
+    /* Let a hint of content show through the glass: a lighter fade behind the bar than before */
+    body:not(.signed-out)::after {
+      background: linear-gradient(to top, color-mix(in srgb, var(--bg-solid) 80%, transparent) 0%, color-mix(in srgb, var(--bg-solid) 45%, transparent) 50%, transparent 100%);
+    }
+
+    /* Solid fallbacks: no backdrop-filter support, reduced transparency, or increased contrast */
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar { background: var(--glass-bg); --lg-tab-ring: var(--glass-bg); }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar::before { display: none; }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before { background: var(--accent-soft); }
+      body:not(.signed-out)::after { background: var(--bg-solid); opacity: 0.9; }
+    }
+    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar {
+        background: var(--glass-bg); --lg-tab-ring: var(--glass-bg); --lg-label: var(--text-primary);
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+        box-shadow: inset 0 0 0 1px var(--divider, rgba(0, 0, 0, 0.2)), 0 10px 28px -8px rgba(0, 0, 0, 0.35);
+      }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar::before { display: none; }
+      body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-text); }
+      body:not(.signed-out)::after { background: var(--bg-solid); }
+    }
   </style>
 </head>
 <body class="signed-out">
@@ -12273,7 +12424,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v94';
+    const APP_VERSION = 'v95';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

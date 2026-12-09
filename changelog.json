@@ -1,6 +1,15 @@
 {
-  "latest": "v94",
+  "latest": "v95",
   "releases": [
+    {
+      "version": "v95",
+      "date": "2026-12-09",
+      "title": "Liquid Glass tab bar",
+      "highlights": [
+        "The bottom tab bar is now a clearer glass pill, with a soft highlight behind the tab you are on and a glossier Add button",
+        "Solid background when your device asks for reduced transparency"
+      ]
+    },
     {
       "version": "v94",
       "date": "2026-12-09",
