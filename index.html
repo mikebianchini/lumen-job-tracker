@@ -6069,7 +6069,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const bits = [`<span class="tq-chip">${ico('user', 12)} ${esc(d.name || 'Name?')}</span>`];
       if (d.title) bits.push(`<span class="tq-chip">${esc(d.title)}</span>`);
       if (d.company) bits.push(`<span class="tq-chip">${ico('briefcase', 12)} ${esc(d.company)}</span>`);
-      if (d.roleType) bits.push(`<span class="tq-chip">${esc(d.roleType)}</span>`);
+      if (d.roleType && d.roleType.toLowerCase() !== String(d.title || '').toLowerCase()) bits.push(`<span class="tq-chip">${esc(d.roleType)}</span>`);
       if (d.followUp) bits.push(`<span class="tq-chip">${ico('calendar', 12)} Follow up ${esc(taskDue({ due: d.followUp }).label)}</span>`);
       return bits.join('');
     }
