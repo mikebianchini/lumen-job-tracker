@@ -1,6 +1,14 @@
 {
-  "latest": "v92",
+  "latest": "v93",
   "releases": [
+    {
+      "version": "v93",
+      "date": "2026-12-09",
+      "title": "Shorter version history",
+      "highlights": [
+        "Version & updates now shows the latest three releases, with a button to show older ones"
+      ]
+    },
     {
       "version": "v92",
       "date": "2026-12-09",
