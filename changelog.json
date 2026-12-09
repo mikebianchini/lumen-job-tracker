@@ -1,6 +1,16 @@
 {
-  "latest": "v91",
+  "latest": "v92",
   "releases": [
+    {
+      "version": "v92",
+      "date": "2026-12-09",
+      "title": "Smarter person quick-add",
+      "highlights": [
+        "LinkedIn field in the Home quick-add review form",
+        "Better reading of casual sentences: where you met is kept as a note, not a company",
+        "A coffee or call date later in the sentence now sets the follow-up"
+      ]
+    },
     {
       "version": "v91",
       "date": "2026-12-09",

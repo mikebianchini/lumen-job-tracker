@@ -6055,39 +6055,52 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         || /[\w.+-]+@[\w-]+\.[\w.-]+/.test(t) && !/\b(email|e-mail|send|reply|message)\b/i.test(t)
         || /linkedin\.com\/in\//i.test(t);
     }
+    const PERSON_PLACE_RE = /\b(conference|event|meetup|summit|fair|party|webinar|workshop|panel|mixer|expo|networking|office hours|hackathon|bootcamp|class|session)\b/i;
+    const PERSON_MEET_CUE = /\b(coffee|lunch|dinner|drinks|brunch|call|chat|catch[ -]?up|meet(?:ing)?(?:\s+up|\s+again)?|zoom|talk|intro|follow[ -]?up|check in|circle back|reconnect|reach out|remind me)\b/i;
     function parsePersonText(raw) {
       let text = String(raw || '').trim();
-      const out = { name: '', title: '', company: '', roleType: '', email: '', phone: '', linkedin: '', note: '', followUp: '', metToday: false };
+      const out = { name: '', title: '', company: '', roleType: '', email: '', phone: '', linkedin: '', note: '', followUp: '', followUpTime: '', metToday: false };
       if (!text) return out;
       let m;
-      if ((m = text.match(/https?:\/\/(?:[\w-]+\.)?linkedin\.com\/in\/[^\s,;)]+/i))) { out.linkedin = m[0].replace(/[.]+$/, ''); text = text.replace(m[0], ' '); }
+      if ((m = text.match(/(?:https?:\/\/)?(?:[\w-]+\.)?linkedin\.com\/in\/[^\s,;)]+/i))) { out.linkedin = m[0].replace(/[.]+$/, ''); if (!/^https?:/i.test(out.linkedin)) out.linkedin = 'https://' + out.linkedin; text = text.replace(m[0], ' '); }
       if ((m = text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/))) { out.email = m[0]; text = text.replace(m[0], ' '); }
       if ((m = text.match(/(?:\+?\d[\d\s().-]{8,}\d)/))) { out.phone = m[0].trim(); text = text.replace(m[0], ' '); }
-      /* follow-up clause: "follow up next week", "remind me Friday", "check in in 2 weeks" */
-      if ((m = text.match(/(?:[,;.]\s*|\s+(?:and\s+)?)((?:follow[ -]?up|remind me|check in|circle back|reach back out|reconnect|catch up|ping (?:her|him|them))\b.*)$/i))) {
-        const due = parseQuickTask(m[1]).due;
-        if (due) out.followUp = due; else out.note = m[1].trim();
+      /* sentences: the first describes the person, the rest are notes (and may hold a date to follow up) */
+      const sentences = text.replace(/\b(Dr|Mr|Mrs|Ms|Prof|Sr|Jr|St)\./g, '$1\u0000').split(/(?<=[.!?])\s+/).map((x) => x.replace(/\u0000/g, '.').trim()).filter(Boolean);
+      text = (sentences.shift() || '').replace(/[.!?]+$/, '');
+      const extraNotes = [];
+      sentences.forEach((sn) => {
+        const q = parseQuickTask(sn);
+        if (q.due && PERSON_MEET_CUE.test(sn) && !out.followUp) { out.followUp = q.due; out.followUpTime = q.time || ''; }
+        extraNotes.push(sn.replace(/[.!?]+$/, ''));
+      });
+      /* follow-up clause in the first sentence: "follow up next week", "remind me Friday", "grab coffee Tuesday" */
+      if ((m = text.match(/(?:[,;]\s*|\s+(?:and\s+)?)((?:follow[ -]?up|remind me|check in|circle back|reach back out|reconnect|catch up|ping (?:her|him|them)|(?:(?:i'?m going to|i will|i'll|plan to|going to)\s+)?(?:grab|have|get)\s+(?:coffee|lunch|drinks|dinner))\b.*)$/i))) {
+        const q = parseQuickTask(m[1]);
+        if (q.due) { if (!out.followUp) { out.followUp = q.due; out.followUpTime = q.time || ''; } }
+        else extraNotes.unshift(m[1].trim());
         text = text.slice(0, m.index);
       }
       text = text.replace(/\s{2,}/g, ' ').trim().replace(/[,;.\s]+$/, '');
       if (/^(met|spoke\s+(?:to|with)|talked\s+(?:to|with)|chatted\s+(?:to|with)|coffee\s+with|lunch\s+with|intro(?:duced)?\s+(?:to|with)|got an intro to)\b/i.test(text)) out.metToday = true;
       text = text.replace(/^(?:i\s+)?(?:just\s+)?(?:met|meeting|spoke\s+(?:to|with)|talked\s+(?:to|with)|chatted\s+(?:to|with)|coffee\s+with|lunch\s+with|got\s+(?:an\s+)?intro(?:duced)?\s+(?:to|with)|intro(?:duced)?\s+(?:to|with)|add(?:\s+a)?\s+(?:new\s+)?(?:contact|person)(?:\s*[:\-–])?|new\s+(?:contact|person)(?:\s*[:\-–])?)\s+/i, '').trim();
-      /* name: a run of capitalised words, else the first two words */
+      /* name: a run of capitalised words, else the lowercase words up to a connecting word */
       const nameRe = /^((?:\p{Lu}[\p{L}'’.-]*)(?:\s+\p{Lu}[\p{L}'’.-]*){0,3})/u;
       let rest = '';
       if ((m = text.match(nameRe)) && !/^(?:The|A|An|At|From)\b/.test(m[1])) {
         let words = m[1].split(/\s+/);
-        /* "Maya Patel Stripe recruiter" is ambiguous; keep at most first and last names */
         if (words.length > 3 || (words.length === 3 && PERSON_TITLE_WORDS.test(words[2]))) words = words.slice(0, 2);
         out.name = words.join(' ');
         rest = text.slice(text.indexOf(words[words.length - 1]) + words[words.length - 1].length);
       } else {
         const w = text.split(/\s+/);
-        const n = Math.min(2, w.findIndex((x) => /^(at|from|is|a|an|the|,)$/i.test(x)) === -1 ? 2 : w.findIndex((x) => /^(at|from|is|a|an|the|,)$/i.test(x)));
-        out.name = titleCaseWords(w.slice(0, Math.max(1, n)).join(' ').replace(/[,;]+$/, ''));
-        rest = w.slice(Math.max(1, n)).join(' ');
+        const STOP = /^(?:at|from|is|who|with|works?|[,;])$/i;
+        let n = 1; /* "the" or any first word belongs to the name */
+        while (n < w.length && n < 3 && !STOP.test(w[n]) && !/[,;]$/.test(w[n - 1]) && !PERSON_TITLE_WORDS.test(w[n]) && !/^(?:an?|the)$/i.test(w[n])) n++;
+        out.name = titleCaseWords(w.slice(0, n).join(' ').replace(/[,;]+$/, '')).replace(/^./, (c) => c.toUpperCase());
+        rest = w.slice(n).join(' ');
       }
-      rest = rest.replace(/^[\s,;:()\-–—]+/, '').replace(/^(?:is|who is|she'?s|he'?s|they'?re|works?\s+as|works?\s+at|currently)\s+/i, '').replace(/^(?:an?|the)\s+/i, '');
+      rest = rest.replace(/^[\s,;:()\-–—]+/, '').replace(/^(?:is|who is|she'?s|he'?s|they'?re|works?\s+as|works?\s+at|currently)\s+/i, '').replace(/^(?:an?|the)\s+/i, (x) => (/^(?:an?|the)\s+\S+\s+(?:at|@|from)\s/i.test(rest.replace(/^[\s,;:()\-–—]+/, '')) ? '' : x));
       const chunks = rest.split(/\s*[,;]\s*|\s+[-–—]\s+|\s*\(|\)\s*/).map((c) => c.trim()).filter(Boolean);
       const first = chunks.shift() || '';
       const at = first.match(/^(.*?)\s+(?:at|@|from)\s+(.+)$/i);
@@ -6101,15 +6114,17 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         out.title = parts[0];
         if (parts[1]) chunks.unshift(parts[1]);
       }
-      if (!out.company && (m = (rest + ' ' + chunks.join(' ')).match(/\b(?:works?\s+(?:at|for)|at|@|from)\s+(\p{Lu}[\p{L}&.'’-]*(?:\s+\p{Lu}[\p{L}&.'’-]*)*)/u))) out.company = m[1];
+      if (!out.company && (m = (rest + ' ' + chunks.join(' ')).match(/\b(?:works?\s+(?:at|for)|at|@|from)\s+(\p{Lu}[\p{L}&.'’-]*(?:\s+\p{Lu}[\p{L}&.'’-]*)*)/u)) && !PERSON_PLACE_RE.test(m[1])) out.company = m[1];
       /* company runs to the first connecting word; the rest becomes a note */
-      if ((m = out.company.match(/^(.+?)\s+(?:and|who|she|he|they|about|on|where|but|so|because|after|before|when|via|through)\s+(.+)$/i))) { out.company = m[1].trim(); out.note = [m[2].trim(), out.note].filter(Boolean).join('. '); }
+      let noteBits = [];
+      if ((m = out.company.match(/^(.+?)\s+(?:and|who|she|he|they|about|on|where|but|so|because|after|before|when|via|through)\s+(.+)$/i))) { out.company = m[1].trim(); noteBits.push(m[2].trim()); }
+      /* "at the rock conference" is where you met, not an employer */
+      if (out.company && (/^(?:the|a|an|this|that|my|our|some)\s/i.test(out.company) || PERSON_PLACE_RE.test(out.company))) { noteBits.unshift('Met at ' + out.company.replace(/^(?:at|@|from)\s+/i, '')); out.company = ''; }
       if (!at && out.company && PERSON_TITLE_WORDS.test(out.company) && !out.title) { out.title = out.company; out.company = ''; }
       out.title = titleCaseWords(out.title.replace(/[.]+$/, ''));
       out.company = out.company.replace(/[.]+$/, '');
       if (out.company && out.company === out.company.toLowerCase()) out.company = titleCaseWords(out.company);
-      const extra = chunks.join('. ');
-      if (extra) out.note = [extra, out.note].filter(Boolean).join('. ');
+      out.note = [...noteBits, chunks.join('. '), ...extraNotes].filter(Boolean).join('. ');
       const hay = (out.title + ' ' + raw).toLowerCase();
       const wanted = /recruit|talent|sourcer/.test(hay) ? 'Recruiter' : /hiring manager|hiring/.test(hay) ? 'Hiring Manager' : /referr/.test(hay) ? 'Referral' : 'Peer / Coffee Chat';
       out.roleType = (typeof PEOPLE_ROLES !== 'undefined' && PEOPLE_ROLES.length ? (PEOPLE_ROLES.find((r) => r.toLowerCase() === wanted.toLowerCase()) || PEOPLE_ROLES.find((r) => r.toLowerCase().includes(wanted.split(' ')[0].toLowerCase())) || PEOPLE_ROLES[0]) : wanted);
@@ -6128,7 +6143,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
     async function parsePersonWithAI(raw, local) {
       const key = String(state.sync?.aiApiKey || '').trim();
       if (!key) return null;
-      const prompt = `Extract one networking contact from the note below. Reply with ONLY a JSON object with string keys: name, title, company, email, phone, linkedin, category (one of: ${PEOPLE_ROLES.join(' | ')}), note (anything else worth remembering, short), followUp (a date as YYYY-MM-DD or empty; today is ${localToday()}). Use empty strings for unknown values. Do not invent details.\n\nNOTE: ${raw}`;
+      const prompt = `Extract one networking contact from the note below. Reply with ONLY a JSON object with string keys: name, title, company, email, phone, linkedin, category (one of: ${PEOPLE_ROLES.join(' | ')}), note (anything else worth remembering, short), followUp (a date as YYYY-MM-DD or empty; today is ${localToday()}). Use empty strings for unknown values. Use ONLY what is written in the note. Never add a company, title, email or any fact from your own knowledge, even if you recognise a name. Do not invent details.\n\nNOTE: ${raw}`;
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 12000);
       try {
@@ -6149,7 +6164,8 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         const s2 = (v) => String(v == null ? '' : v).trim();
         const cat = PEOPLE_ROLES.find((r) => r.toLowerCase() === s2(j.category).toLowerCase()) || local.roleType;
         const fu = /^\d{4}-\d{2}-\d{2}$/.test(s2(j.followUp)) && toISO(parseISO(s2(j.followUp))) === s2(j.followUp) ? s2(j.followUp) : local.followUp;
-        return { ...local, name: s2(j.name), title: s2(j.title) || local.title, company: s2(j.company) || local.company, email: s2(j.email) || local.email, phone: s2(j.phone) || local.phone, linkedin: s2(j.linkedin) || local.linkedin, roleType: cat, note: s2(j.note), followUp: fu };
+        const inRaw = (v) => v && raw.toLowerCase().includes(v.toLowerCase());
+        return { ...local, name: s2(j.name), title: (inRaw(s2(j.title)) ? s2(j.title) : '') || local.title, company: (inRaw(s2(j.company)) ? s2(j.company) : '') || local.company, email: s2(j.email) || local.email, phone: s2(j.phone) || local.phone, linkedin: s2(j.linkedin) || local.linkedin, roleType: cat, note: s2(j.note), followUp: fu };
       } catch { return null; } finally { clearTimeout(timer); }
     }
     function renderHomePersonDraft() {
@@ -6167,6 +6183,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
           <div class="field"><label for="hp-roleType">Category</label><select id="hp-roleType" class="select" data-hp-field="roleType">${roleOptionsHTML(d.roleType, false)}</select></div>
           ${f('email', 'Email', 'name@company.com', 'email')}
           ${f('phone', 'Phone', '(555) 123-4567', 'tel')}
+          ${f('linkedin', 'LinkedIn', 'https://www.linkedin.com/in/…', 'url', true)}
           ${f('followUp', 'Follow up on', '', 'date')}
           ${f('note', 'Note', 'How you met, what to ask next time', 'text')}
         </div>
@@ -6181,12 +6198,12 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       const input = document.getElementById('home-quick-input');
       const raw = input.value.trim();
       const local = parsePersonText(raw);
-      ui.homePersonDraft = { ...local, ai: false };
+      ui.homePersonDraft = { ...local, ai: false, followUpDate0: local.followUp };
       if (String(state.sync?.aiApiKey || '').trim()) {
         const btn = document.getElementById('home-quick-add');
         if (btn) { btn.disabled = true; btn.textContent = 'Reading…'; }
         const ai = await parsePersonWithAI(raw, local);
-        if (ai) ui.homePersonDraft = { ...ai, ai: true };
+        if (ai) ui.homePersonDraft = { ...ai, ai: true, followUpDate0: local.followUp };
         const b2 = document.getElementById('home-quick-add');
         if (b2) { b2.disabled = false; b2.textContent = 'Preview'; }
       }
@@ -6198,7 +6215,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (!d) return;
       if (!String(d.name || '').trim()) { const el = document.getElementById('hp-name'); el?.classList.add('input-error'); el?.focus(); toast('Please enter a name'); return; }
       const person = createPersonRecord({ name: d.name.trim(), company: (d.company || '').trim(), title: (d.title || '').trim(), roleType: d.roleType || PEOPLE_ROLES[0] || '', email: (d.email || '').trim(), phone: (d.phone || '').trim(), linkedin: (d.linkedin || '').trim(), lastContact: d.metToday ? localToday() : '', followUpDate: '', notes: '' }, (d.note || '').trim());
-      if (d.followUp) addTask({ title: `Follow up with ${person.name}`, kind: person.email ? 'email' : 'message', due: d.followUp, personId: person.id });
+      if (d.followUp) addTask({ title: `Follow up with ${person.name}`, kind: person.email ? 'email' : 'message', due: d.followUp, time: d.followUpTime && d.followUp === d.followUpDate0 ? d.followUpTime : '', personId: person.id });
       ui.homePersonDraft = null;
       const input = document.getElementById('home-quick-input');
       if (input) input.value = '';
@@ -12237,7 +12254,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v91';
+    const APP_VERSION = 'v92';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
