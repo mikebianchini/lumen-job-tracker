@@ -1,14 +1,34 @@
 {
-  "latest": "v90",
+  "latest": "v92",
   "releases": [
     {
-      "version": "v90",
+      "version": "v92",
       "date": "2026-12-09",
       "title": "Smarter person quick-add",
       "highlights": [
         "LinkedIn field in the Home quick-add review form",
         "Better reading of casual sentences: where you met is kept as a note, not a company",
         "A coffee or call date later in the sentence now sets the follow-up"
+      ]
+    },
+    {
+      "version": "v91",
+      "date": "2026-12-09",
+      "title": "Google Calendar sync",
+      "highlights": [
+        "Connect Google Calendar and Lumen keeps a Lumen Job Search calendar in step with your events, both ways",
+        "Changes made in Google or on your phone show up in Lumen within minutes, and the reverse",
+        "Find it in Settings under Calendar sync"
+      ]
+    },
+    {
+      "version": "v90",
+      "date": "2026-12-09",
+      "title": "Apple Calendar sync",
+      "highlights": [
+        "Subscribe Apple Calendar to Lumen so your events show up on iPhone and Mac",
+        "Import an Apple Calendar (public link or .ics file) so meetings you add there appear in Lumen",
+        "Find it in Settings under Calendar sync"
       ]
     },
     {
