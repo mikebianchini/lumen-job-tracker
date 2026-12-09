@@ -73,6 +73,15 @@
       --radius-pill: 999px;
 
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* v96 motion tokens: one scale for every transition and entrance */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-fast: 0.15s;
+      --dur-base: 0.22s;
+      --dur-slow: 0.34s;
+      --lift-sm: -1px;
+      --lift-md: -2px;
     }
 
     [data-theme="dark"] {
@@ -4614,6 +4623,67 @@
       body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar::before { display: none; }
       body:not(.signed-out) nav.mobile-tabbar.mobile-tabbar .mobile-tab::before { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent-text); }
       body:not(.signed-out)::after { background: var(--bg-solid); }
+    }
+
+    /* v96: motion and hover polish, round two.
+       Builds on the v68/v80/v95 motion rules. Shared tokens live in :root (--dur-*, --ease-*, --lift-*).
+       Transform, opacity and shadow only, so nothing shifts layout. Hover only on real pointers.
+       Everything animated is inside no-preference; the global reduced-motion rule also zeroes durations. */
+
+    /* Touch devices: never leave a card lifted after a tap */
+    @media (hover: none) {
+      .kpi-card:hover, .agenda-row:hover, .network-orb-tile:hover, .funnel-seg:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kpi-card:hover, .agenda-row:hover, .network-orb-tile:hover, .funnel-seg:hover { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes popIn { from { opacity: 0; transform: translateY(6px) scale(0.97); } to { opacity: 1; transform: none; } }
+      @keyframes focusIn { from { outline-offset: 6px; outline-color: transparent; } }
+
+      /* Tab and page changes: the whole view fades in (opacity only, so fixed children are unaffected) */
+      .view-enter { animation: viewIn var(--dur-slow) var(--ease-out) both; }
+
+      /* Menus and popovers pop in from their anchor */
+      .task-menu { animation: popIn var(--dur-base) var(--ease-out) both; transform-origin: top right; }
+
+      /* Expanding panels: the content fades in when a section is opened. A transition (not an animation), so a
+         re-render of an already-open section does not replay it, and there is no height animation to shift layout. */
+      @supports selector(::details-content) {
+        details::details-content { opacity: 0; transition: opacity var(--dur-base) var(--ease-out), content-visibility var(--dur-base) allow-discrete; }
+        details[open]::details-content { opacity: 1; }
+      }
+
+      /* Keyboard focus ring eases in */
+      :is(.btn, .pill, .icon-btn, .seg-btn, .view-seg-btn, .cat-tab, .prep-chip, .nav-btn, .mobile-tab, .kpi-card, .agenda-row, .kanban-card, .task-act, .crm-act):focus-visible { animation: focusIn var(--dur-fast) var(--ease-out); }
+
+      /* Consistent transitions for rows and chips that had none or a bare ease */
+      .timeline-item { transition: background var(--dur-fast) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+      .kanban-card { transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), opacity var(--dur-fast) ease; }
+      .prep-chip, .linked-pill, .chip-link { transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-base) var(--ease-out); }
+      .task-menu button, .tm-pick { transition: background var(--dur-fast) ease, color var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+      .crm-row td { transition: background var(--dur-fast) ease; }
+      .kpi-card, .network-orb-tile, .agenda-row { transition-property: background-color, border-color, box-shadow, transform; transition-duration: var(--dur-base); transition-timing-function: var(--ease-out); }
+      .cat-tab { transition: color var(--dur-fast) ease, border-color var(--dur-fast) ease, opacity var(--dur-fast) ease, transform var(--dur-fast) var(--ease-out); }
+
+      /* Press feedback for the rest of the tappable surfaces */
+      .kpi-card:active, .agenda-row:active, .network-orb-tile:active, .kanban-card:active, .prep-chip:active, .cat-tab:active, .timeline-item:active { transform: scale(0.98); }
+
+      @media (hover: hover) and (pointer: fine) {
+        .kanban-card:hover { transform: translateY(var(--lift-sm)); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.3); }
+        .kanban-card.dragging:hover { transform: none; box-shadow: none; }
+        .kpi-card:hover { box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.3); }
+        .agenda-row:hover { box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.28); }
+        .network-orb-tile:hover { box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.28); }
+        .prep-chip:not(.done):hover, .linked-pill:hover { transform: translateY(var(--lift-sm)); }
+        .timeline-item:hover { transform: translateX(2px); }
+        .task-menu button:hover, .tm-pick:hover { transform: translateX(2px); }
+        .cat-tab:not(.active):hover { transform: translateY(var(--lift-sm)); }
+        .account-chip:hover { transform: translateY(var(--lift-sm)); }
+      }
     }
   </style>
 </head>
@@ -12424,7 +12494,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v95';
+    const APP_VERSION = 'v96';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

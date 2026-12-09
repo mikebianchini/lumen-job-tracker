@@ -1,6 +1,16 @@
 {
-  "latest": "v95",
+  "latest": "v96",
   "releases": [
+    {
+      "version": "v96",
+      "date": "2026-12-09",
+      "title": "Smoother motion",
+      "highlights": [
+        "Tab and page changes fade in, menus pop in, and expanding sections ease open",
+        "Cards, chips and rows lift gently when you hover them with a mouse, and nothing sticks after a tap",
+        "Everything is switched off when your device asks for reduced motion"
+      ]
+    },
     {
       "version": "v95",
       "date": "2026-12-09",
