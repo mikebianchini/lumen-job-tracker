@@ -12254,7 +12254,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v92';
+    const APP_VERSION = 'v93';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');
@@ -12374,17 +12374,29 @@ create policy "Users manage own Lumen data"
       }
       const list = document.getElementById('changelog-list');
       if (!_changelog) { list.innerHTML = '<div class="cl-empty">Changelog unavailable right now.</div>'; return; }
-      list.innerHTML = _changelog.releases.map((r, i) => {
+      const CL_RECENT = 3;
+      const hidden = _clShowAll ? 0 : Math.max(0, _changelog.releases.length - CL_RECENT);
+      const shown = hidden ? _changelog.releases.slice(0, CL_RECENT) : _changelog.releases;
+      const toggle = _changelog.releases.length > CL_RECENT
+        ? `<button type="button" class="btn btn-ghost btn-sm" id="cl-toggle" aria-expanded="${!hidden}">${hidden ? `Show ${hidden} older versions` : 'Show fewer'}</button>`
+        : '';
+      list.innerHTML = shown.map((r, i) => {
         const cur = r.version === APP_VERSION;
         const future = vnum(r.version) > vnum(APP_VERSION);
         const isNew = Boolean(PREV_SEEN) && vnum(r.version) > vnum(PREV_SEEN) && vnum(r.version) <= vnum(APP_VERSION);
         const pills = (cur ? '<span class="cl-pill cur">Installed</span>' : '') + (future ? '<span class="cl-pill upd">Update</span>' : '') + (isNew ? '<span class="cl-pill new">New</span>' : '');
         const items = (r.highlights || []).map((h) => `<li>${esc(h)}</li>`).join('');
-        return `<details class="cl-item" ${i === 0 || isNew || cur ? 'open' : ''}>
+        return `<details class="cl-item" ${i === 0 ? 'open' : ''}>
           <summary><span class="cl-ver">${esc(r.version)}</span><span class="cl-title">${esc(r.title)}</span>${pills}<span class="cl-date">${esc(fmtReleaseDate(r.date))}</span></summary>
           <ul>${items}</ul></details>`;
-      }).join('');
+      }).join('') + toggle;
     }
+    let _clShowAll = false;
+    document.getElementById('changelog-list')?.addEventListener('click', (e) => {
+      if (!e.target.closest('#cl-toggle')) return;
+      _clShowAll = !_clShowAll;
+      renderVersionCard();
+    });
 
     async function checkForUpdate(opts = {}) {
       _lastUpdateCheck = Date.now();
