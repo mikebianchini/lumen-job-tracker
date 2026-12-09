@@ -22,6 +22,13 @@ The app checks `changelog.json` (on the deployed site) to learn the latest versi
 4. Run `node scripts/check-version.js`. It fails if the three disagree, which would show a permanent false "update available" notice.
 5. Merge to `main`; Cloudflare Pages deploys it. Confirm a "Cloudflare Pages" check appears on the merge commit and passes; if it never appears, push another commit to retrigger the build.
 
+## Calendar sync (Apple Calendar)
+
+Settings has a **Calendar sync** card. It needs no extra setup beyond the cloud sync above.
+
+- **Lumen to Apple Calendar.** `/cal/<user id>.<signature>.ics` is a read-only feed of your Lumen events (60 days back onward). The link is signed with `JWT_SECRET`; "Make a new link" bumps `calRev` in the user's `meta` and stops the old one. Apple refreshes subscribed calendars about hourly.
+- **Apple Calendar to Lumen.** Paste a calendar's Public Calendar link (webcal on icloud.com) or pick an `.ics` file. The page is parsed in the browser (next 120 days, simple repeat rules, EXDATE and moved occurrences) and fetched through `/api/ical`, which requires sign-in and only reaches `icloud.com` hosts. Imported events carry `src: 'ical'`, are refreshed on open, and are never put back in the feed.
+
 ## Cloud sync and sign-in (Cloudflare)
 
 Optional but recommended for a private app: add a plain-text variable `ALLOWED_EMAILS` (comma-separated addresses) so only those people can create an account or request a sign-in link. Leave it unset and anyone with the URL can sign up. Bindings, secrets and variables are set per environment: if you want preview deployments to work with sign-in, add them under Preview as well as Production.

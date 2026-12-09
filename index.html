@@ -4921,6 +4921,46 @@
             </div>
           </div>
 
+          <!-- Calendar -->
+          <div class="sync-card glass" id="calendar-card">
+            <span class="sync-tag" style="background: var(--amber-soft); color: var(--amber);">Apple Calendar</span>
+            <div>
+              <h2 style="font-size: 17px; font-weight: 680; letter-spacing: -0.02em;">Calendar sync</h2>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px; line-height: 1.5;">
+                Add an event in either place and it shows up in the other. Both directions are one-way feeds, so Apple Calendar can take about an hour to show a change made in Lumen.
+              </p>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div style="font-weight:680; font-size:14px;">Lumen to Apple Calendar</div>
+              <p style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin:0;">Subscribe once and your Lumen events appear in Calendar on your iPhone and Mac. Edit them in Lumen; Calendar shows them read-only.</p>
+              <div class="u-row8" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="cal-feed-show">Get my calendar link</button>
+              </div>
+              <div id="cal-feed-out" style="display:none; flex-direction:column; gap:8px;">
+                <input id="cal-feed-url" class="input" type="text" readonly aria-label="Calendar subscription link" />
+                <div class="u-row8" style="flex-wrap:wrap;">
+                  <a class="btn btn-sm" id="cal-feed-open" href="#">Subscribe in Calendar</a>
+                  <button type="button" class="btn btn-sm" id="cal-feed-copy">Copy link</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="cal-feed-rotate">Make a new link</button>
+                </div>
+                <p style="font-size:12px; color:var(--text-tertiary); margin:0; line-height:1.45;">Anyone with this link can see your event titles and notes, so keep it private. On Mac: File, New Calendar Subscription, paste the link.</p>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; border-top:1px solid var(--divider); padding-top:14px;">
+              <div style="font-weight:680; font-size:14px;">Apple Calendar to Lumen</div>
+              <p style="font-size:13px; color:var(--text-secondary); line-height:1.5; margin:0;">In Calendar, share the calendar you want and turn on <strong>Public Calendar</strong>, then paste its link here. Lumen pulls the next four months each time you open it. Edit those events in Calendar; what you link to a job or person in Lumen is kept.</p>
+              <div class="field">
+                <label for="cal-import-url">Public calendar link</label>
+                <input id="cal-import-url" class="input" type="text" placeholder="webcal://p12-caldav.icloud.com/published/…" autocomplete="off" />
+              </div>
+              <div class="u-row8" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" id="cal-import-btn">Import now</button>
+                <label class="btn btn-sm" style="cursor:pointer;">Import a .ics file<input id="cal-import-file" type="file" accept=".ics,text/calendar" style="display:none;" /></label>
+              </div>
+              <div id="cal-import-status" style="font-size:12px; color:var(--text-tertiary);"></div>
+            </div>
+          </div>
+
           <!-- Option 1: Google Sheets (Admin Only) -->
           <div class="sync-card glass" id="admin-gsheets-card" style="display:none;">
             <span class="sync-tag" style="background: var(--green-soft); color: var(--green);">Admin · Google Sheets</span>
@@ -8578,6 +8618,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
         homeOrder: state.homeOrder || ['tasks', 'kpis', 'timeline', 'upcoming', 'recent', 'nudges'],
         homeLayout: state.homeLayout || null,
         profile: state.profile || {},
+        calendar: state.calendar ? { importUrl: state.calendar.importUrl || '' } : undefined,
         baseResume: state.baseResume,
         baseResumeName: state.baseResumeName,
         updatedAt: state.updatedAt || new Date().toISOString()
@@ -8601,6 +8642,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (Array.isArray(data.homeOrder) && data.homeOrder.length) state.homeOrder = data.homeOrder;
       if (Array.isArray(data.homeLayout) && data.homeLayout.length) state.homeLayout = data.homeLayout;
       if (data.profile && typeof data.profile === 'object') state.profile = { ...state.profile, ...data.profile };
+      if (data.calendar && typeof data.calendar.importUrl === 'string') state.calendar = { ...(state.calendar || {}), importUrl: data.calendar.importUrl };
       if (typeof data.baseResume === 'string') state.baseResume = data.baseResume;
       if (typeof data.baseResumeName === 'string') state.baseResumeName = data.baseResumeName;
       state.updatedAt = data.updatedAt || new Date().toISOString();
@@ -9353,6 +9395,7 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       $('#supa-url').value = state.sync.supaUrl || '';
       $('#supa-key').value = state.sync.supaKey || '';
       updateAuthUI();
+      renderCalendarCard();
     }
 
     async function pushToGoogleSheets() {
@@ -9380,6 +9423,235 @@ Product Design, Design Systems, Interaction Design, Prototyping, Figma, User Res
       if (!url || !key) return toast('Sync configuration missing');
       await autoPullFromCloud(true);
       await autoPushToCloud(false);
+    }
+
+    /* ==========================================================================
+       CALENDAR: Apple Calendar in (public calendar link or .ics file) and out (subscription feed)
+       ========================================================================== */
+    /* @ical:start */
+    const ICAL_WINDOW_DAYS = 120;
+    const ICAL_DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    const icalUnescape = (s) => String(s || '').replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
+    const icalPad = (n) => String(n).padStart(2, '0');
+    const icalDateStr = (d) => `${d.getFullYear()}-${icalPad(d.getMonth() + 1)}-${icalPad(d.getDate())}`;
+    function icalTzOffsetMs(utcMs, tz) {
+      const p = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' })
+        .formatToParts(new Date(utcMs)).forEach((x) => { p[x.type] = Number(x.value); });
+      return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(utcMs / 1000) * 1000;
+    }
+    /* "20261209T140000" with optional Z or TZID, as a Date in the viewer's own clock. All-day values have no time. */
+    function icalParseDate(value, params) {
+      const m = /^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/.exec(String(value || '').trim());
+      if (!m) return null;
+      const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      if (m[4] === undefined) return { date: new Date(y, mo - 1, d), allDay: true };
+      const [hh, mm, ss] = [Number(m[4]), Number(m[5]), Number(m[6] || 0)];
+      const tz = (params.TZID || '').replace(/^"|"$/g, '');
+      if (m[7]) return { date: new Date(Date.UTC(y, mo - 1, d, hh, mm, ss)), allDay: false };
+      if (tz) {
+        try {
+          const guess = Date.UTC(y, mo - 1, d, hh, mm, ss);
+          return { date: new Date(guess - icalTzOffsetMs(guess, tz)), allDay: false };
+        } catch { /* unknown zone: treat as local */ }
+      }
+      return { date: new Date(y, mo - 1, d, hh, mm, ss), allDay: false };
+    }
+    function icalNthWeekday(year, month, dow, n) {
+      if (n > 0) {
+        const first = new Date(year, month, 1);
+        return new Date(year, month, 1 + ((dow - first.getDay() + 7) % 7) + (n - 1) * 7);
+      }
+      const last = new Date(year, month + 1, 0);
+      return new Date(year, month, last.getDate() - ((last.getDay() - dow + 7) % 7) + (n + 1) * 7);
+    }
+    /* Start times of a repeating event inside [from, to], as Dates on the local wall clock. Simple rules only; anything else gives the first occurrence. */
+    function icalOccurrences(start, rrule, exdates, from, to) {
+      const out = [];
+      const keep = (d) => { if (d >= from && d <= to && !exdates.has(icalDateStr(d))) out.push(d); };
+      if (!rrule) { keep(start); return out; }
+      const r = {};
+      rrule.split(';').forEach((kv) => { const [k, v] = kv.split('='); if (k) r[k.toUpperCase()] = v || ''; });
+      const interval = Math.max(1, Number(r.INTERVAL) || 1);
+      const count = Number(r.COUNT) || Infinity;
+      const until = r.UNTIL ? (icalParseDate(r.UNTIL, {}) || {}).date : null;
+      const at = (y, mo, d) => new Date(y, mo, d, start.getHours(), start.getMinutes(), start.getSeconds());
+      let n = 0;
+      let guard = 0;
+      const take = (d) => {
+        if (d < start) return true;
+        if (until && d > new Date(until.getTime() + 86400000)) return false;
+        if (++n > count || d > to) return false;
+        keep(d);
+        return true;
+      };
+      const byday = (r.BYDAY || '').split(',').filter(Boolean).map((x) => /^([+-]?\d+)?([A-Z]{2})$/.exec(x)).filter(Boolean).map((m) => ({ n: Number(m[1] || 0), dow: ICAL_DAYS.indexOf(m[2]) })).filter((x) => x.dow >= 0);
+      if (r.FREQ === 'DAILY') {
+        for (let i = 0; guard++ < 5000; i += interval) if (!take(at(start.getFullYear(), start.getMonth(), start.getDate() + i))) break;
+      } else if (r.FREQ === 'WEEKLY') {
+        const days = byday.length ? byday.map((x) => x.dow).sort((a, b) => a - b) : [start.getDay()];
+        const weekStart = start.getDate() - start.getDay();
+        outer: for (let w = 0; guard++ < 2000; w += interval) {
+          for (const dow of days) if (!take(at(start.getFullYear(), start.getMonth(), weekStart + w * 7 + dow))) break outer;
+        }
+      } else if (r.FREQ === 'MONTHLY') {
+        for (let i = 0; guard++ < 1200; i += interval) {
+          const y = start.getFullYear(); const mo = start.getMonth() + i;
+          let d;
+          if (byday.length && byday[0].n) { const t = icalNthWeekday(y, mo, byday[0].dow, byday[0].n); d = at(t.getFullYear(), t.getMonth(), t.getDate()); }
+          else { d = at(y, mo, start.getDate()); if (d.getDate() !== start.getDate()) continue; }
+          if (!take(d)) break;
+        }
+      } else if (r.FREQ === 'YEARLY') {
+        for (let i = 0; guard++ < 200; i += interval) { const d = at(start.getFullYear() + i, start.getMonth(), start.getDate()); if (d.getMonth() !== start.getMonth()) continue; if (!take(d)) break; }
+      } else keep(start);
+      return out;
+    }
+    const icalHash = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); };
+
+    /* Turns .ics text into Lumen events between from and to. Events Lumen itself exported are skipped. */
+    function parseIcal(text, from, to) {
+      const lines = String(text || '').replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '').split('\n');
+      const raw = [];
+      let cur = null;
+      for (const line of lines) {
+        if (/^BEGIN:VEVENT/i.test(line)) { cur = { props: [] }; continue; }
+        if (/^END:VEVENT/i.test(line)) { if (cur) raw.push(cur); cur = null; continue; }
+        if (!cur) continue;
+        const i = line.indexOf(':');
+        if (i < 1) continue;
+        const [name, ...ps] = line.slice(0, i).split(';');
+        const params = {};
+        ps.forEach((p) => { const [k, v] = p.split('='); if (k) params[k.toUpperCase()] = v || ''; });
+        cur.props.push({ name: name.toUpperCase(), params, value: line.slice(i + 1) });
+      }
+      const get = (ev, n) => ev.props.find((p) => p.name === n);
+      const overridden = new Set();
+      raw.forEach((ev) => { const rid = get(ev, 'RECURRENCE-ID'); const uid = get(ev, 'UID'); if (rid && uid) { const d = icalParseDate(rid.value, rid.params); if (d) overridden.add(uid.value + '|' + icalDateStr(d.date)); } });
+      const out = [];
+      for (const ev of raw) {
+        const uid = (get(ev, 'UID') || {}).value;
+        const ds = get(ev, 'DTSTART');
+        if (!uid || !ds || /@lumen$/i.test(uid)) continue;
+        if (/CANCELLED/i.test((get(ev, 'STATUS') || {}).value || '')) continue;
+        const start = icalParseDate(ds.value, ds.params);
+        if (!start) continue;
+        const title = icalUnescape((get(ev, 'SUMMARY') || {}).value || '').trim() || 'Untitled event';
+        const exdates = new Set();
+        ev.props.filter((p) => p.name === 'EXDATE').forEach((p) => p.value.split(',').forEach((v) => { const d = icalParseDate(v, p.params); if (d) exdates.add(icalDateStr(d.date)); }));
+        const isOverride = Boolean(get(ev, 'RECURRENCE-ID'));
+        const rr = isOverride ? null : (get(ev, 'RRULE') || {}).value;
+        const notes = [icalUnescape((get(ev, 'LOCATION') || {}).value), icalUnescape((get(ev, 'URL') || {}).value), icalUnescape((get(ev, 'DESCRIPTION') || {}).value)].filter(Boolean).join('\n').slice(0, 1000);
+        for (const d of icalOccurrences(start.date, rr, exdates, from, to)) {
+          const date = icalDateStr(d);
+          if (!isOverride && overridden.has(uid + '|' + date)) continue;
+          out.push({
+            id: 'ical_' + icalHash(uid + '|' + date + (isOverride ? '|o' : '')),
+            src: 'ical', title: title.slice(0, 200), date, time: start.allDay ? '' : `${icalPad(d.getHours())}:${icalPad(d.getMinutes())}`,
+            type: /interview/i.test(title) ? 'Interview' : /coffee/i.test(title) ? 'Coffee Chat' : 'Meeting',
+            round: '', jobId: '', personId: '', notes, completed: false
+          });
+        }
+      }
+      return out;
+    }
+    /* Adds, updates and removes upcoming imported events. What you set in Lumen (linked job or person, done) is kept. */
+    function mergeImportedEvents(existing, incoming, todayStr, toStr) {
+      const byId = new Map(incoming.map((e) => [e.id, e]));
+      let added = 0; let updated = 0; let removed = 0;
+      const next = [];
+      for (const e of existing) {
+        if (e.src !== 'ical') { next.push(e); continue; }
+        const fresh = byId.get(e.id);
+        if (fresh) {
+          byId.delete(e.id);
+          if (e.title !== fresh.title || e.date !== fresh.date || e.time !== fresh.time || e.notes !== fresh.notes) updated++;
+          next.push({ ...e, title: fresh.title, date: fresh.date, time: fresh.time, notes: fresh.notes });
+        } else if (e.date >= todayStr && e.date <= toStr && !e.completed) removed++;
+        else next.push(e);
+      }
+      for (const fresh of byId.values()) { next.push(fresh); added++; }
+      return { events: next, added, updated, removed };
+    }
+    /* @ical:end */
+
+    function importCalendarText(text, label) {
+      const from = new Date(); from.setHours(0, 0, 0, 0);
+      const to = new Date(from.getTime() + ICAL_WINDOW_DAYS * 86400000);
+      const incoming = parseIcal(text, from, to);
+      const r = mergeImportedEvents(Array.isArray(state.events) ? state.events : [], incoming, icalDateStr(from), icalDateStr(to));
+      state.events = r.events;
+      state.calendar = { ...(state.calendar || {}), lastImport: new Date().toISOString(), lastImportCount: incoming.length };
+      saveState();
+      renderCurrentView();
+      renderCalendarCard();
+      return r;
+    }
+    function calendarSummary(r) {
+      const bits = [r.added && `${r.added} added`, r.updated && `${r.updated} updated`, r.removed && `${r.removed} removed`].filter(Boolean);
+      return bits.length ? bits.join(', ') : 'Already up to date';
+    }
+    async function calendarApi(path, body) {
+      const sess = await ensureValidSupaSession();
+      if (!sess?.access_token) throw new Error('Sign in to Lumen first.');
+      const res = await fetch(`${state.sync.supaUrl.trim().replace(/\/$/, '')}${path}`, {
+        method: body ? 'POST' : 'GET',
+        headers: { Authorization: `Bearer ${sess.access_token}`, 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+      return data;
+    }
+    async function importCalendarFromUrl(silent = false) {
+      const url = (silent ? (state.calendar || {}).importUrl : $('#cal-import-url')?.value || (state.calendar || {}).importUrl || '').trim();
+      if (!url) { if (!silent) toast('Paste your Apple Calendar public link first'); return; }
+      state.calendar = { ...(state.calendar || {}), importUrl: url };
+      try {
+        const data = await calendarApi('/api/ical', { url });
+        const r = importCalendarText(data.text);
+        if (!silent) toast(`Calendar imported · ${calendarSummary(r)}`);
+      } catch (e) {
+        state.calendar = { ...(state.calendar || {}), lastError: e.message };
+        saveState(true);
+        renderCalendarCard();
+        if (!silent) toast(e.message);
+      }
+    }
+    function renderCalendarCard() {
+      const out = $('#cal-feed-out');
+      if (!out) return;
+      const cal = state.calendar || {};
+      const input = $('#cal-import-url');
+      if (input && document.activeElement !== input) input.value = cal.importUrl || '';
+      const status = $('#cal-import-status');
+      if (status) {
+        status.textContent = cal.lastError ? cal.lastError : cal.lastImport ? `Last imported ${new Date(cal.lastImport).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · ${cal.lastImportCount || 0} upcoming events` : '';
+        status.style.color = cal.lastError ? 'var(--red)' : 'var(--text-tertiary)';
+      }
+    }
+    async function showCalendarFeed(rotate = false) {
+      const box = $('#cal-feed-out');
+      try {
+        const data = await calendarApi('/api/calendar', rotate ? { action: 'rotate' } : null);
+        const webcal = data.url.replace(/^https?:/, 'webcal:');
+        box.style.display = 'flex';
+        $('#cal-feed-url').value = webcal;
+        $('#cal-feed-open').href = webcal;
+        if (rotate) toast('New link made. The old one no longer works');
+      } catch (e) { toast(e.message); }
+    }
+    function initCalendarCard() {
+      $('#cal-feed-show')?.addEventListener('click', () => showCalendarFeed(false));
+      $('#cal-feed-rotate')?.addEventListener('click', () => { if (confirm('Make a new link? Apple Calendar will stop updating until you subscribe with the new one.')) showCalendarFeed(true); });
+      $('#cal-feed-copy')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText($('#cal-feed-url').value); toast('Link copied'); } catch { $('#cal-feed-url').select(); } });
+      $('#cal-import-btn')?.addEventListener('click', () => importCalendarFromUrl(false));
+      $('#cal-import-file')?.addEventListener('change', async (e) => {
+        const f = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        try { toast(`Imported · ${calendarSummary(importCalendarText(await f.text()))}`); } catch { toast('Could not read that file'); }
+      });
     }
 
     /* ==========================================================================
@@ -11648,13 +11920,15 @@ create policy "Users manage own Lumen data"
     }
 
     // Boot
+    initCalendarCard();
     captureQuickSaveParams();
     applyTheme();
     updateSidebarStats();
     updateAuthUI();
     renderHome();
     handleSupabaseOAuthCallback().then(() => {
-      if (hasCloudConfig() && !window.location.hash.includes('access_token=')) autoPullFromCloud(true);
+      const pulled = hasCloudConfig() && !window.location.hash.includes('access_token=') ? autoPullFromCloud(true) : Promise.resolve();
+      Promise.resolve(pulled).then(() => { if ((state.calendar || {}).importUrl && state.sync.supaSession?.access_token) importCalendarFromUrl(true); });
       launchPendingQuickSave();
     });
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
@@ -11858,7 +12132,7 @@ create policy "Users manage own Lumen data"
     })();
 
     /* App version label (Sync & Cloud). Keep APP_VERSION in step with CACHE_NAME in sw.js. */
-    const APP_VERSION = 'v89';
+    const APP_VERSION = 'v90';
     const APP_VERSION_DATE = '2026-12-09';
     (function showAppVersion() {
       const el = document.getElementById('app-version');

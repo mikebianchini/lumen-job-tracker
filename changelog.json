@@ -1,6 +1,16 @@
 {
-  "latest": "v89",
+  "latest": "v90",
   "releases": [
+    {
+      "version": "v90",
+      "date": "2026-12-09",
+      "title": "Apple Calendar sync",
+      "highlights": [
+        "Subscribe Apple Calendar to Lumen so your events show up on iPhone and Mac",
+        "Import an Apple Calendar (public link or .ics file) so meetings you add there appear in Lumen",
+        "Find it in Settings under Calendar sync"
+      ]
+    },
     {
       "version": "v89",
       "date": "2026-12-09",
