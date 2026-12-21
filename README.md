@@ -10,7 +10,7 @@ A calm, Apple Liquid Glass web app (PWA) for tracking job applications, networki
 - **Sync & Cloud**: Built-in connectors for **Google Sheets (Apps Script)**, **Supabase**, and **JSON/CSV** local backup.
 
 ## Deploying for Web + Mobile Access
-1. **GitHub Pages / Vercel / Netlify**: Push this folder to a repo and enable Pages (zero build step required — pure HTML/CSS/JS).
+1. **Cloudflare Pages** (production, needed for sign-in/sync Functions + D1): connect the repo; no build step. GitHub Pages is intentionally disabled (every push triggered a `pages-build-deployment` Jekyll run that burned Actions minutes). Vercel/Netlify also work for the static app without cloud sync.
 2. **Install on iPhone**: Open your deployed URL in Safari → tap **Share** → **Add to Home Screen**.
 3. **Enable Cross-Device Sync**: Open **Sync & Cloud** inside Lumen and connect either **Supabase** (recommended for real-time desktop + iPhone sync) or **Google Sheets**.
 
